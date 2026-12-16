@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/html5-qrcode.min.js"></script>
 <script src="lib/jsQR.js"></script>
+<script src="config.js"></script>
 <style>
   :root {
     --fundo: #07051a; --violeta: #7c5cff; --violeta-forte: #4a24ff; --lilas: #c4b5ff;
@@ -300,7 +301,7 @@
     var m = txt.match(/macros\/s\/([\w-]{20,})/) || txt.match(/[?&]s=([\w-]{20,})/) || txt.match(/^([\w-]{30,})$/);
     return m ? 'https://script.google.com/macros/s/' + m[1] + '/exec' : '';
   }
-  estado.servidor = urlDe(location.search) || urlDe(location.hash) || ler('qr_servidor');
+  estado.servidor = urlDe(location.search) || urlDe(location.hash) || ler('qr_servidor') || (window.RASTAG && RASTAG.api) || '';
   var apiTeste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; // só para testes locais
   if (apiTeste) estado.servidor = decodeURIComponent(apiTeste);
   if (estado.servidor) guardar('qr_servidor', estado.servidor);
