@@ -564,6 +564,7 @@
   function validarLocal(codigo) {
     var p = indice[codigo];
     if (!p) return { estado: 'invalido', codigo: codigo, local: true };
+    if (p.desactivado) return { estado: 'invalido', desactivado: true, codigo: codigo, nome: p.nome, local: true };
     if (p.presente) return Object.assign({}, p, { estado: 'repetido', local: true });
     var agora = Date.now();
     p.presente = true; p.hora = horaDe(agora); p.validadoPor = estado.porta;
@@ -586,7 +587,7 @@
       (r.resultados || []).forEach(function (x) { feitos[x.id] = true; if (x.estado === 'duplicado') duplicados++; });
       estado.fila = estado.fila.filter(function (x) { return !feitos[x.id]; });
       guardar('qr_fila', estado.fila);
-      juntarPresentes(r.presentes);
+      juntarPresentes(r.presentes, r.completo, r.desactivados);
       if (duplicados) aviso(duplicados + ' entrada(s) já tinham sido feitas noutra porta. Ficou registado em Ocorrências.', 6000);
       else if (lote.length) aviso(lote.length + ' entrada(s) enviadas para a folha.');
       desenharRede(); contador(); desenharLeituras();
@@ -595,18 +596,29 @@
   }
 
   // Entradas feitas noutras portas, para este telemóvel saber sem rede quem já entrou
-  function juntarPresentes(mapa) {
+  // completo = o servidor mandou todos os presentes: quem não vem na lista teve a entrada anulada no painel
+  function juntarPresentes(mapa, completo, desactivados) {
     if (!mapa) return;
     Object.keys(mapa).forEach(function (c) {
       var p = indice[c];
       if (p && !p.presente) { p.presente = true; p.hora = mapa[c][0]; p.validadoPor = mapa[c][1]; }
     });
+    if (completo) {
+      var naFila = {};
+      estado.fila.forEach(function (x) { naFila[limpar(x.codigo)] = true; });
+      var off = {};
+      (desactivados || []).forEach(function (c) { off[c] = true; });
+      estado.lista.forEach(function (p) {
+        if (p.presente && !mapa[p.codigo] && !naFila[p.codigo]) { p.presente = false; p.hora = ''; p.validadoPor = ''; }
+        p.desactivado = !!off[p.codigo];
+      });
+    }
     guardar('qr_lista', estado.lista);
   }
   function verEstado() {
     if (!estado.pin || document.hidden || estado.aEnviar) return;
     if (estado.fila.length) { enviarFila(); return; }
-    servidor({ accao: 'estado', pin: estado.pin }, 9000).then(function (r) { if (r.presentes) { juntarPresentes(r.presentes); contador(); } }).catch(function () {});
+    servidor({ accao: 'estado', pin: estado.pin }, 9000).then(function (r) { if (r.presentes) { juntarPresentes(r.presentes, r.completo, r.desactivados); contador(); } }).catch(function () {});
   }
   setInterval(verEstado, 20000);
   setInterval(actualizarLista, 5 * 60000);
@@ -682,11 +694,13 @@
       som('aviso'); vibrar([120, 80, 120]); registar(r, 'var(--aviso)');
     } else {
       fundo = 'o-invalido'; duracao = 3500;
-      var motivo = r.semLeitura ? 'Não foi possível ler o QR na foto. Tente outra vez, mais perto e com luz.' : 'Este código não está na lista.';
-      html = '<div class="res centro">' + ICONES.invalido + '<p class="titulo-grande">Não validado</p><p class="extra">' + motivo + '</p>' +
+      var motivo = r.semLeitura ? 'Não foi possível ler o QR na foto. Tente outra vez, mais perto e com luz.'
+        : r.desactivado ? (r.nome ? esc(r.nome) + '<br>' : '') + 'Este convite foi desactivado pela coordenação. Não deixar entrar; chamar a coordenação.'
+        : 'Este código não está na lista.';
+      html = '<div class="res centro">' + ICONES.invalido + '<p class="titulo-grande">' + (r.desactivado ? 'Convite desactivado' : 'Não validado') + '</p><p class="extra">' + motivo + '</p>' +
         (r.codigo ? '<p class="extra">' + esc(r.codigo) + '</p>' : '') + '<div class="toque">Toque para continuar</div></div>';
       som('erro'); vibrar([300]);
-      if (!r.semLeitura) registar({ nome: r.codigo || 'Código inválido' }, 'var(--erro)');
+      if (!r.semLeitura) registar({ nome: r.desactivado ? (r.nome || r.codigo) + ' (desactivado)' : (r.codigo || 'Código inválido') }, 'var(--erro)');
     }
     el.innerHTML = '<div class="fundo ' + fundo + (/o-n/.test(fundo) ? ' escuro' : '') + '"><div class="orbe"></div><div class="estrias"></div></div>' + html;
     el.scrollTop = 0; el.classList.remove('escondido');
