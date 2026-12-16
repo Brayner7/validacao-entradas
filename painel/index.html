@@ -280,6 +280,8 @@
       $('ecraPainel').classList.remove('escondido');
       mostrarAvisos();
       confirmarToken();
+      // Este telemóvel está no painel: volta a receber os avisos
+      if (ler('painel_avisos_token')) servidor('modo', p, { token: ler('painel_avisos_token'), modo: 'painel' }).catch(function () {});
       actualizar();
       setInterval(actualizar, 8000);
     }).catch(function () { $('erroPin').textContent = 'Sem ligação. Tente de novo.'; });

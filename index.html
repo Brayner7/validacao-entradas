@@ -368,6 +368,9 @@
     if (estado.logo) { $('logoTopo').src = estado.logo; $('logoTopo').classList.remove('escondido'); }
     mostrarEcra('ecraScanner');
     contador(); desenharRede(); desenharLeituras();
+    // Este telemóvel está na porta: deixa de receber os avisos do painel enquanto valida
+    var tokenAvisos = ler('painel_avisos_token');
+    if (tokenAvisos) servidor({ accao: 'modo', pin: estado.pin, token: tokenAvisos, modo: 'scanner' }, 20000).catch(function () {});
     ligarCamara();
   }
 
@@ -459,7 +462,7 @@
     $('carregar').classList.remove('escondido');
     var tentarServidor = navigator.onLine !== false && !estado.fila.length;
     var p = tentarServidor
-      ? servidor({ accao: 'validar', codigo: codigo, pin: estado.pin, porta: estado.porta, adiarAviso: true }, 9000).catch(function () { return null; })
+      ? servidor({ accao: 'validar', codigo: codigo, pin: estado.pin, porta: estado.porta, adiarAviso: true, token: ler('painel_avisos_token') }, 9000).catch(function () { return null; })
       : Promise.resolve(null);
     p.then(function (r) {
       $('carregar').classList.add('escondido');
@@ -469,7 +472,7 @@
         if (q && (r.estado === 'ok' || r.estado === 'repetido')) { q.presente = true; q.hora = r.hora; q.validadoPor = r.validadoPor || (r.estado === 'ok' ? estado.porta : q.validadoPor); guardar('qr_lista', estado.lista); }
         mostrar(r);
         // O aviso à coordenação sai num segundo pedido, para o ecrã não esperar por ele
-        if (r.avisar) servidor({ accao: 'avisar', codigo: r.codigo || codigo, pin: estado.pin }, 25000).catch(function () {});
+        if (r.avisar) servidor({ accao: 'avisar', codigo: r.codigo || codigo, pin: estado.pin, token: ler('painel_avisos_token') }, 25000).catch(function () {});
       } else {
         mostrar(validarLocal(codigo));
       }
