@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="RASTAG Painel">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icone-192.png">
-<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="RASTAG">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icone-192.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -147,6 +147,9 @@
   .avisos.ok .ic svg { stroke: var(--ok); }
   .avisos.aviso .ic { background: rgba(243,196,107,.18); }
   .avisos.aviso .ic svg { stroke: var(--ouro); }
+  .voltar { background: none; color: var(--lilas); padding: 6px 2px; font-size: 14px; font-weight: 600; width: auto; }
+  .topo .voltar { font-size: 26px; line-height: 1; padding: 0 4px 4px 0; }
+  .entrada .voltar { margin-bottom: 12px; }
   .marca { display: flex; justify-content: center; margin-top: 26px; opacity: .55; }
   .marca svg { height: 14px; width: auto; }
 
@@ -177,6 +180,7 @@
 <body>
 
 <section id="ecraPin" class="entrada">
+  <button class="voltar" data-inicio>‹ Início</button>
   <div class="canelado"><div class="orbe"></div><div class="estrias"></div>
     <div class="rotulo">Coordenação</div>
     <h1>Painel<br>de entradas</h1>
@@ -184,11 +188,12 @@
   <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">
   <button id="btnEntrar">Entrar</button>
   <div id="erroPin" class="erro"></div>
-  <div id="semLigacao" class="erro escondido">Abra esta app pelo link que recebeu da coordenação.</div>
+  <div id="semLigacao" class="erro escondido">Falta ligar ao evento. <a href="../" style="color:#c4b5ff">Abra o início</a> e cole o link que recebeu da coordenação.</div>
 </section>
 
 <div id="ecraPainel" class="painel escondido">
   <div class="topo">
+    <button class="voltar" data-inicio title="Início">‹</button>
     <img id="logo" class="escondido" alt="">
     <div class="titulo">
       <h1 id="evento">Evento</h1>
@@ -265,7 +270,7 @@
     $('erroPin').textContent = '';
     servidor('entrarPainel', p).then(function (r) {
       if (!r || !r.ok) { $('erroPin').textContent = 'PIN errado.'; guardar('painel_pin', ''); return; }
-      pin = p; guardar('painel_pin', p);
+      pin = p; guardar('painel_pin', p); guardar('qr_modo', 'painel');
       niveis = r.niveis || niveis;
       $('evento').textContent = r.evento || 'Evento';
       $('sub').textContent = [r.local, r.data, r.hora].filter(Boolean).join(' · ');
@@ -492,6 +497,10 @@
     var m = u.match(/iPhone|iPad|Android [\d.]+; [^;)]+|Android|Windows|Macintosh/);
     return (m ? m[0] : 'Navegador') + (instalada ? ' (app)' : '');
   }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-inicio]'), function (b) {
+    b.onclick = function () { guardar('qr_modo', ''); location.href = '../'; };
+  });
 
   var guardado = ler('painel_pin');
   if (guardado) entrar(guardado);
