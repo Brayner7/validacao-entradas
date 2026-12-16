@@ -224,8 +224,8 @@
     <img id="logoPin" class="escondido" alt="">
     <div><div class="rotulo">RASTAG · Equipa da porta</div><h1>Validação<br>de entradas</h1></div>
   </div>
-  <label for="porta">Quem está a validar</label>
-  <input id="porta" placeholder="Ex.: Carla, porta principal" autocomplete="off">
+  <label for="porta">O seu nome (opcional)</label>
+  <input id="porta" placeholder="Ex.: Carla" autocomplete="off">
   <label for="pin">PIN</label>
   <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
   <div style="height:20px"></div>
@@ -405,7 +405,7 @@
   }
 
   /* ================= entrar ================= */
-  $('btnEntrar').onclick = function () { entrar($('pin').value.trim(), $('porta').value.trim() || 'Porta'); };
+  $('btnEntrar').onclick = function () { entrar($('pin').value.trim(), $('porta').value.trim()); };
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
 
   function entrar(pin, porta) {
@@ -413,7 +413,10 @@
     $('btnEntrar').disabled = true; $('erroPin').textContent = '';
     servidor({ accao: 'entrar', pin: pin }, 20000).then(function (r) {
       $('btnEntrar').disabled = false;
-      if (!r || !r.ok) { $('erroPin').textContent = 'PIN errado.'; return; }
+      if (!r || !r.ok) { $('erroPin').textContent = 'PIN errado ou sem acesso ao scanner.'; return; }
+      // O acesso da porta já traz o nome (ex.: "Porta principal"); quem escreveu o seu nome fica com ele
+      if (!porta) porta = (r.sessao && r.sessao.nome) || 'Porta';
+      else if (r.sessao && r.sessao.nome && !r.sessao.generico && r.sessao.papel === 'Porta' && porta.indexOf(r.sessao.nome) === -1) porta = porta + ', ' + r.sessao.nome;
       estado.pin = pin; estado.porta = porta;
       guardar('qr_pin', pin); guardar('qr_porta', porta);
       receberLista(r);
@@ -422,7 +425,7 @@
       $('btnEntrar').disabled = false;
       // Sem rede: só entra se este telemóvel já tinha a lista e o PIN é o mesmo
       if (estado.lista.length && pin === ler('qr_pin_ultimo')) {
-        estado.pin = pin; estado.porta = porta; guardar('qr_pin', pin); guardar('qr_porta', porta);
+        estado.pin = pin; estado.porta = porta || ler('qr_porta') || 'Porta'; guardar('qr_pin', pin); guardar('qr_porta', estado.porta);
         abrirScanner(); aviso('Sem rede. A usar a lista guardada neste telemóvel.');
       } else {
         $('erroPin').textContent = 'Sem ligação. Para entrar pela primeira vez neste telemóvel é preciso rede.';

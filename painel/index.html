@@ -147,6 +147,30 @@
   .estado.off { background: rgba(239,68,68,.12); color: #fca5a5; }
   .mais { display: block; margin: 12px auto 0; padding: 11px 20px; font-size: 14px; background: var(--vidro); color: var(--texto); border: 1px solid var(--linha); }
 
+  /* Barra da administração */
+  .adminbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 14px; border-radius: 20px; background: var(--vidro); border: 1px solid var(--linha); }
+  .adminbar .quem-sou { flex: 1; min-width: 160px; font-size: 13.5px; color: var(--suave); }
+  .adminbar .quem-sou b { color: var(--texto); }
+  .adminbar button { padding: 11px 16px; font-size: 14px; }
+  .adminbar button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); }
+  .papel { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(124,92,255,.22); color: var(--lilas); margin-left: 6px; vertical-align: 1px; }
+  .form { display: grid; gap: 10px; margin-top: 14px; }
+  .form label { font-size: 12.5px; color: var(--suave); display: grid; gap: 5px; }
+  .form input, .form select { padding: 12px 14px; font-size: 15px; border-radius: 14px; border: 1px solid var(--linha); background: rgba(255,255,255,.05); color: var(--texto); font-family: inherit; width: 100%; }
+  .form select option { color: #111; }
+  .form .duas2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form .nota2 { font-size: 12px; color: var(--suave); margin: -2px 0 0; }
+  .pinbig { text-align: center; margin: 14px 0; }
+  .pinbig small { display: block; color: var(--suave); font-size: 12.5px; }
+  .pinbig b { font: 800 40px Inter; letter-spacing: .18em; }
+  .acesso-li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid var(--linha); }
+  .acesso-li:first-child { border-top: 0; }
+  .acesso-li .quem { flex: 1; min-width: 0; }
+  .acesso-li .quem b { font-size: 15px; }
+  .acesso-li .quem span { display: block; font-size: 12.5px; color: var(--suave); }
+  .acesso-li button { padding: 8px 12px; font-size: 13px; background: var(--vidro); color: var(--texto); border: 1px solid var(--linha); }
+  .acesso-li.off { opacity: .55; }
+
   /* Ficha do convidado */
   .ficha { position: fixed; inset: 0; z-index: 30; background: rgba(4,2,16,.72); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
   .ficha .caixa-ficha { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: #120b33; border: 1px solid var(--linha); border-radius: 26px 26px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); animation: sobe .25s ease-out; }
@@ -249,6 +273,11 @@
     </div>
   </div>
 
+  <div id="adminbar" class="adminbar escondido">
+    <div class="quem-sou" id="quemSou2"></div>
+    <button id="btnNovoConvite">+ Novo convite</button>
+    <button class="seg" id="btnAcessos">Acessos</button>
+  </div>
   <div id="avisos" class="avisos escondido"></div>
   <div id="alerta"></div>
 
@@ -325,7 +354,7 @@
   /* ---------- entrada ---------- */
   $('btnEntrar').onclick = function () { entrar($('pin').value.trim()); };
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
-  var equipa = [], pushNoServidor = false;
+  var equipa = [], pushNoServidor = false, sessao = null, admin = false, limite = 0;
   function entrar(p) {
     if (!api) { $('semLigacao').classList.remove('escondido'); return; }
     if (!p) { $('erroPin').textContent = 'Escreva o PIN.'; return; }
@@ -338,6 +367,9 @@
       $('sub').textContent = [r.local, r.data, r.hora].filter(Boolean).join(' · ');
       if (r.logotipo) { $('logo').src = r.logotipo; $('logo').classList.remove('escondido'); }
       equipa = r.equipa || []; pushNoServidor = !!r.push;
+      sessao = r.sessao || { nome: 'Coordenação', papel: 'Coordenação', generico: true };
+      admin = !!r.admin; limite = r.limite || 0;
+      desenharSessao();
       $('ecraPin').classList.add('escondido');
       $('ecraPainel').classList.remove('escondido');
       mostrarAvisos();
@@ -351,8 +383,8 @@
 
   /* ---------- dados ---------- */
   function actualizar(forcar) {
-    if (document.hidden && dados && !forcar) return;
-    servidor('obterPainel', pin).then(function (r) {
+    if (document.hidden && dados && !forcar) return Promise.resolve();
+    return servidor('obterPainel', pin).then(function (r) {
       if (!r || r.erro) { $('vivo').classList.add('parado'); $('estadoVivo').textContent = 'PIN mudou. Recarregue.'; return; }
       $('vivo').classList.remove('parado');
       $('estadoVivo').textContent = 'Ao vivo · actualizado às ' + r.agora;
@@ -430,6 +462,7 @@
     }).join('');
 
     desenharConvidados();
+    if (sessao) desenharSessao();
     procurar();
     if (fichaAberta && estadoDe(linhaDe(fichaAberta)) + '|' + !!linhaDe(fichaAberta) !== fichaEstado) desenharFicha();
   }
@@ -499,11 +532,12 @@
     var situacao = e === 'presente' ? '<div class="situacao sim">Entrou às <b>' + esc(l[2]) + '</b>' + (l[9] ? ' · ' + esc(l[9]) : '') + '</div>'
       : e === 'desactivado' ? '<div class="situacao off"><b>Convite desactivado.</b> Se alguém o tentar usar, a porta recusa.</div>'
       : '<div class="situacao">Ainda não entrou.</div>';
+    var bQR = '<button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Ver QR') + '</button>';
     var botoes = e === 'presente'
-      ? '<button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Ver QR') + '</button><button class="perigo" data-op="anular">Anular entrada</button>'
+      ? bQR + (admin ? '<button class="perigo" data-op="anular">Anular entrada</button>' : '')
       : e === 'desactivado'
-      ? '<button data-op="reactivar">Reactivar convite</button><button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Ver QR') + '</button>'
-      : '<button data-op="validar">Validar entrada</button><button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Ver QR') + '</button><button class="perigo" data-op="desactivar">Desactivar convite</button>';
+      ? (admin ? '<button data-op="reactivar">Reactivar convite</button>' : '') + bQR
+      : '<button data-op="validar">Validar entrada</button>' + bQR + (admin ? '<button class="perigo" data-op="desactivar">Desactivar convite</button>' : '');
     var qr = '';
     if (verQR) {
       qr = '<div class="qrbox"><div class="qr" id="qrFicha"></div><div class="cod">' + esc(l[7]) + '</div></div>' +
@@ -532,6 +566,7 @@
     botao.disabled = true; botao.textContent = 'Um momento...';
     servidor('painelAccao', pin, { operacao: op, codigo: l[7], quem: ler('painel_avisos_nome') || 'Coordenação', token: ler('painel_avisos_token') }).then(function (r) {
       if (!r || !r.ok) { desenharFicha((r && r.erro && r.erro !== 'pin') ? r.erro : 'Não foi possível. Tente de novo.', true); return; }
+      if (botao) botao.disabled = false;
       // Actualiza já no ecrã e depois confirma com o servidor
       l[8] = r.estado || ''; l[1] = r.estado === 'presente' ? 1 : 0; l[2] = r.estado === 'presente' ? r.hora : ''; l[9] = r.estado === 'presente' ? 'Painel' : '';
       var feito = { validar: 'Entrada validada.', desactivar: 'Convite desactivado.', reactivar: 'Convite reactivado.', anular: 'Entrada anulada.' }[op];
@@ -635,6 +670,109 @@
     });
   }
 
+  /* ---------- sessão e administração ---------- */
+  function desenharSessao() {
+    var bar = $('adminbar');
+    bar.classList.remove('escondido');
+    var quem = sessao.principal ? '<b>Administrador principal</b>' : sessao.generico ? '' : '<b>' + esc(sessao.nome) + '</b>';
+    $('quemSou2').innerHTML = (quem ? 'Entrou como ' + quem : 'Entrou') + (sessao.principal ? '' : '<span class="papel">' + esc(sessao.papel) + '</span>') +
+      (admin && dados ? '<br>' + dados.usados + (limite ? ' de ' + limite : '') + ' convites' : '');
+    $('btnNovoConvite').classList.toggle('escondido', !admin);
+    $('btnAcessos').classList.toggle('escondido', !admin);
+  }
+  function abrirModal(html) { fichaAberta = null; $('ficha').classList.remove('escondido'); $('caixaFicha').innerHTML = html; var f = $('btnFechar'); if (f) f.onclick = fecharFicha; }
+  function linkApp() {
+    var m = String(api).match(/macros\/s\/([\w-]+)\/exec/);
+    return new URL('../', location.href).href + (m ? '?s=' + m[1] : '');
+  }
+
+  $('btnNovoConvite').onclick = function () { formConvite(); };
+  function formConvite(msg) {
+    var nv = (niveis || []).map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i === 2 ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(n) + '</option>'; }).join('');
+    abrirModal('<div class="cab"><h3>Novo convite</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div class="sub2">' + (dados ? dados.usados + (limite ? ' de ' + limite : '') + ' convites usados' : '') + '</div>' +
+      '<div class="form">' +
+      '<label>Nome *<input id="nNome" autocomplete="off" placeholder="Ex.: Dra. Ana Lopes"></label>' +
+      '<div class="duas2"><label>Cargo<input id="nCargo" autocomplete="off"></label><label>Empresa<input id="nEmpresa" autocomplete="off"></label></div>' +
+      '<div class="duas2"><label>Tratamento<input id="nTrat" autocomplete="off" placeholder="Ex.: Senhora Directora"></label><label>Categoria<input id="nCat" autocomplete="off" placeholder="Ex.: Parceiros"></label></div>' +
+      '<div class="duas2"><label>Nível<select id="nNivel">' + nv + '</select></label><label>Acompanhantes<input id="nAcomp" inputmode="numeric" placeholder="0"></label></div>' +
+      '<div class="duas2"><label>Telefone<input id="nTel" inputmode="tel" autocomplete="off"></label><label>Email<input id="nEmail" inputmode="email" autocomplete="off"></label></div>' +
+      '<div class="duas2"><label>Zona<input id="nZona" autocomplete="off"></label><label>Mesa<input id="nMesa" autocomplete="off"></label></div>' +
+      '<p class="nota2">Sem mesa, o sistema escolhe o lugar pelas regras do evento.</p>' +
+      '<div class="botoes"><button id="btnCriar">Criar convite</button></div>' +
+      '<div class="msg' + (msg ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div></div>');
+    $('nNome').focus();
+    $('btnCriar').onclick = function () {
+      var v = function (id) { return $(id).value.trim(); };
+      if (!v('nNome')) { mensagemFicha('Escreva o nome do convidado.', true); return; }
+      var b = $('btnCriar'); b.disabled = true; b.textContent = 'A criar...';
+      servidor('convidadoNovo', pin, { dados: { nome: v('nNome'), cargo: v('nCargo'), empresa: v('nEmpresa'), tratamento: v('nTrat'), categoria: v('nCat'),
+        nivel: v('nNivel'), acompanhantes: v('nAcomp'), telefone: v('nTel'), email: v('nEmail'), zona: v('nZona'), mesa: v('nMesa') } }).then(function (r) {
+        if (!r || !r.ok) { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha((r && r.erro) || 'Não foi possível criar.', true); return; }
+        // Abre a ficha do convidado novo, já com o QR e o botão de partilhar o convite
+        return actualizar(true).then(function () { abrirFicha(r.codigo); verQR = true; desenharFicha('Convite criado' + (r.mesa ? ': ' + [r.zona, 'mesa ' + r.mesa].filter(Boolean).join(', ') : '') + '. Partilhe o PDF com o convidado.'); });
+      }).catch(function () { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha('Sem ligação. Tente de novo.', true); });
+    };
+  }
+
+  $('btnAcessos').onclick = function () { listaAcessos(); };
+  var PAPEL_TXT = { 'Porta': 'Só o scanner', 'Coordenação': 'Scanner, painel e avisos', 'Administração': 'Tudo, incluindo convites e acessos' };
+  function listaAcessos(msg) {
+    abrirModal('<div class="cab"><h3>Acessos</h3><button class="fechar" id="btnFechar">×</button></div><div class="sub2">Um PIN para cada porta e para cada pessoa. Quem sai, desactiva-se só o seu acesso.</div>' +
+      '<div class="botoes" style="margin-top:14px"><button id="btnNovoAcesso">+ Novo acesso</button></div><div id="listaAcessos" style="margin-top:10px"><p class="sub2">A carregar...</p></div><div class="msg" id="msgFicha">' + esc(msg || '') + '</div>');
+    $('btnNovoAcesso').onclick = function () { formAcesso(); };
+    servidor('acessos', pin).then(function (r) {
+      if (!r || !r.ok) { $('listaAcessos').innerHTML = '<p class="sub2">Sem permissão.</p>'; return; }
+      var ordem = { 'Administração': 0, 'Coordenação': 1, 'Porta': 2 };
+      var l = r.acessos.sort(function (a, b) { return (b.activo - a.activo) || ordem[a.papel] - ordem[b.papel] || a.nome.localeCompare(b.nome); });
+      $('listaAcessos').innerHTML = l.length ? l.map(function (a) {
+        return '<div class="acesso-li' + (a.activo ? '' : ' off') + '"><div class="quem"><b>' + esc(a.nome) + '</b><span class="papel">' + esc(a.papel) + '</span>' +
+          '<span>' + (a.activo ? 'PIN <b data-pin="' + esc(a.pin) + '">••••••</b>' : 'Desactivado') + (a.funcao ? ' · ' + esc(a.funcao) : '') + '</span></div>' +
+          (a.activo ? '<button data-ver="' + esc(a.pin) + '">Ver</button><button data-part="' + esc(a.pin) + '">Partilhar</button><button data-off="' + esc(a.pin) + '">Desactivar</button>'
+            : '<button data-on="' + esc(a.pin) + '">Reactivar</button>') + '</div>';
+      }).join('') : '<p class="sub2">Ainda não há acessos. Crie um para cada porta e para cada pessoa da coordenação.</p>';
+      var porPin = {}; l.forEach(function (a) { porPin[a.pin] = a; });
+      Array.prototype.forEach.call($('listaAcessos').querySelectorAll('button'), function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute('data-ver') || b.getAttribute('data-part') || b.getAttribute('data-off') || b.getAttribute('data-on');
+          var a = porPin[k];
+          if (b.hasAttribute('data-ver')) { var el = $('listaAcessos').querySelector('[data-pin="' + k + '"]'); el.textContent = el.textContent === k ? '••••••' : k; return; }
+          if (b.hasAttribute('data-part')) { partilharAcesso(a); return; }
+          var on = b.hasAttribute('data-on');
+          if (!on && !confirm('Desactivar o acesso de ' + a.nome + '? Deixa de conseguir entrar.')) return;
+          b.disabled = true;
+          servidor('acessoEstado', pin, { alvo: k, activar: on }).then(function (r) { listaAcessos(r && r.ok ? (on ? 'Acesso reactivado.' : 'Acesso desactivado.') : (r && r.erro) || 'Não foi possível.'); });
+        };
+      });
+    }).catch(function () { $('listaAcessos').innerHTML = '<p class="sub2">Sem ligação.</p>'; });
+  }
+  function formAcesso() {
+    abrirModal('<div class="cab"><h3>Novo acesso</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div class="form"><label>Nome da pessoa ou da porta *<input id="aNome" autocomplete="off" placeholder="Ex.: Porta principal, ou Elisabeth"></label>' +
+      '<label>Papel<select id="aPapel"><option value="Porta">Porta: só o scanner</option><option value="Coordenação">Coordenação: scanner, painel e avisos</option><option value="Administração">Administração: tudo, incluindo convites e acessos</option></select></label>' +
+      '<label>Função (opcional)<input id="aFuncao" autocomplete="off" placeholder="Ex.: Protocolo"></label>' +
+      '<p class="nota2">A função serve para os avisos: "Avisar nível 2: Protocolo" avisa todas as pessoas com essa função.</p>' +
+      '<div class="botoes"><button id="btnCriarAcesso">Criar acesso</button><button class="seg" id="btnVoltarAcessos">Voltar</button></div><div class="msg" id="msgFicha"></div></div>');
+    $('btnVoltarAcessos').onclick = function () { listaAcessos(); };
+    $('btnCriarAcesso').onclick = function () {
+      var b = this; b.disabled = true;
+      servidor('acessoNovo', pin, { nome: $('aNome').value.trim(), papel: $('aPapel').value, funcao: $('aFuncao').value.trim() }).then(function (r) {
+        if (!r || !r.ok) { b.disabled = false; mensagemFicha((r && r.erro) || 'Não foi possível.', true); return; }
+        abrirModal('<div class="cab"><h3>' + esc(r.nome) + '<span class="papel">' + esc(r.papel) + '</span></h3><button class="fechar" id="btnFechar">×</button></div>' +
+          '<div class="sub2">' + esc(PAPEL_TXT[r.papel]) + '</div><div class="pinbig"><small>PIN</small><b>' + esc(r.pin) + '</b></div>' +
+          '<div class="botoes"><button id="btnPartAcesso">Partilhar acesso</button><button class="seg" id="btnVoltarAcessos">Ver todos os acessos</button></div><div class="msg" id="msgFicha"></div>');
+        $('btnPartAcesso').onclick = function () { partilharAcesso(r); };
+        $('btnVoltarAcessos').onclick = function () { listaAcessos(); };
+      }).catch(function () { b.disabled = false; mensagemFicha('Sem ligação.', true); });
+    };
+  }
+  function partilharAcesso(a) {
+    var texto = 'Acesso RASTAG' + ($('evento').textContent ? ' para ' + $('evento').textContent : '') + ' (' + a.papel + ').\n' +
+      '1. Abra ' + linkApp() + '\n2. Instale a app no telemóvel\n3. Toque em ' + (a.papel === 'Porta' ? 'Scanner' : 'Painel') + ' e entre com o PIN ' + a.pin;
+    if (navigator.share) navigator.share({ text: texto }).catch(function () {});
+    else (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () { mensagemFicha('Mensagem copiada.'); }, function () { prompt('Copie:', texto); });
+  }
+
   /* ---------- procurar ---------- */
   $('procurar').addEventListener('input', procurar);
   document.addEventListener('click', function (e) { if (!e.target.closest('.procura')) $('resultados').classList.add('escondido'); });
@@ -707,6 +845,12 @@
     if (nome && Notification.permission === 'granted') {
       cartao('ok', '<div class="ic">' + VISTO + '</div><div class="tx"><b>Avisos activos neste telemóvel</b><span>Recebe os avisos de ' + esc(nome) + ', mesmo com a app fechada.' + (msg ? ' ' + esc(msg) : '') + '</span></div><button class="leve" id="btnMudar">Mudar</button>');
       $('btnMudar').onclick = function () { guardar('painel_avisos_nome', ''); mostrarAvisos(); };
+      return;
+    }
+    if (sessao && !sessao.generico && !sessao.principal) {
+      cartao('', '<div class="ic">' + SINO + '</div><div class="tx"><b>Receber avisos neste telemóvel</b><span>' + (msg ? esc(msg) : 'Quando um convidado importante entrar, o telemóvel avisa, mesmo bloqueado.') + '</span></div>' +
+        '<div class="acoes"><input type="hidden" id="quemSou" value="' + esc(sessao.nome) + '"><button id="btnActivar">Activar avisos</button></div>');
+      $('btnActivar').onclick = activarAvisos;
       return;
     }
     var opcoes = equipa.map(function (p) { return '<option value="' + esc(p.nome) + '">' + esc(p.nome) + (p.funcao ? ' (' + esc(p.funcao) + ')' : '') + '</option>'; }).join('');
