@@ -459,7 +459,7 @@
     $('carregar').classList.remove('escondido');
     var tentarServidor = navigator.onLine !== false && !estado.fila.length;
     var p = tentarServidor
-      ? servidor({ accao: 'validar', codigo: codigo, pin: estado.pin, porta: estado.porta }, 5000).catch(function () { return null; })
+      ? servidor({ accao: 'validar', codigo: codigo, pin: estado.pin, porta: estado.porta, adiarAviso: true }, 9000).catch(function () { return null; })
       : Promise.resolve(null);
     p.then(function (r) {
       $('carregar').classList.add('escondido');
@@ -468,6 +468,8 @@
         var q = indice[limpar(r.codigo || codigo)];
         if (q && (r.estado === 'ok' || r.estado === 'repetido')) { q.presente = true; q.hora = r.hora; q.validadoPor = r.validadoPor || (r.estado === 'ok' ? estado.porta : q.validadoPor); guardar('qr_lista', estado.lista); }
         mostrar(r);
+        // O aviso à coordenação sai num segundo pedido, para o ecrã não esperar por ele
+        if (r.avisar) servidor({ accao: 'avisar', codigo: r.codigo || codigo, pin: estado.pin }, 25000).catch(function () {});
       } else {
         mostrar(validarLocal(codigo));
       }
@@ -562,7 +564,7 @@
     return '<div class="fazer">' + (titulo ? '<h3>O que fazer</h3>' : '') + (p.length > 1 ? '<ol>' + p.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<p>' + esc(p[0]) + '</p>') + '</div>';
   }
   function avisados(r) {
-    if (r.local) return '<div class="avisados falhou"><b>Sem rede:</b> avisar a coordenação por telefone. O email sai quando a rede voltar.</div>';
+    if (r.local) return '<div class="avisados falhou"><b>Sem ligação ao sistema:</b> o aviso à coordenação sai quando a entrada for enviada. Se for urgente, avisar por telefone.</div>';
     if (r.avisoFalhou) return '<div class="avisados falhou"><b>Aviso não enviado.</b> Avisar a coordenação por telefone.</div>';
     if (r.avisados && r.avisados.length) return '<div class="avisados"><b>' + esc(r.avisados.join(', ')) + '</b> ' + (r.avisados.length > 1 ? 'avisados' : 'avisado(a)') + ' às ' + esc(r.hora) + '</div>';
     return '';
@@ -571,7 +573,7 @@
   var temporizador = null;
   function mostrar(r) {
     var el = $('resultado'), html = '', fundo = '', duracao = 0;
-    var guardado = r.local && r.estado === 'ok' ? '<div class="guardado">Guardado no telemóvel. Vai para a folha quando houver rede.</div>' : '';
+    var guardado = r.local && r.estado === 'ok' ? '<div class="guardado">Guardado no telemóvel. Vai para a folha quando a ligação voltar.</div>' : '';
     if (r.estado === 'ok' && r.nivel <= 2) {
       fundo = 'o-n' + r.nivel;
       html = '<div class="res"><span class="valida">' + VISTO + 'Entrada válida</span><span class="nivel n' + r.nivel + '">' + esc(r.nomeNivel) + '</span>' +
