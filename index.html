@@ -102,8 +102,22 @@
   .opcao b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
   .opcao span { display: block; font-size: 13.5px; color: var(--suave); margin-top: 3px; line-height: 1.35; }
   .opcao i { margin-left: auto; font-style: normal; color: var(--suave); font-size: 22px; }
-  .instalar { margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: rgba(243,196,107,.1); border: 1px solid rgba(243,196,107,.3); font-size: 13.5px; line-height: 1.45; color: #f5dcaa; }
-  .instalar b { color: #fff; display: block; margin-bottom: 2px; }
+  .instalar { margin-top: 16px; padding: 16px; border-radius: 20px; background: rgba(243,196,107,.09); border: 1px solid rgba(243,196,107,.3); font-size: 14px; line-height: 1.45; color: #f5dcaa; }
+  .instalar > b { color: #fff; display: block; font-size: 15.5px; margin-bottom: 4px; }
+  .passos { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+  .passos li { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 14.5px; }
+  .passos li > i { width: 24px; height: 24px; flex: none; border-radius: 50%; background: rgba(243,196,107,.22); color: var(--ouro); font: 700 12.5px Inter; font-style: normal; display: grid; place-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 9px; background: rgba(255,255,255,.12); font-weight: 600; white-space: nowrap; }
+  .ico { width: 18px; height: 18px; vertical-align: -3px; }
+  .instalar .acoes2 { display: flex; gap: 8px; margin-top: 12px; }
+  .instalar .acoes2 button { padding: 12px; font-size: 14.5px; }
+  .seta-baixo { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ouro); font-size: 12.5px; font-weight: 700; pointer-events: none; animation: saltar 1.2s ease-in-out infinite; }
+  .seta-baixo svg { width: 34px; height: 34px; }
+  .seta-baixo.direita { left: auto; right: 14px; transform: none; animation-name: saltar2; }
+  @keyframes saltar2 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+  @keyframes saltar { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
+  .btn-instalar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+  .btn-instalar svg { width: 20px; height: 20px; }
   .voltar { background: none; color: var(--lilas); width: auto; padding: 4px 0 12px; font-weight: 600; font-size: 14px; display: inline-block; }
   .sair { background: none; color: var(--suave); width: auto; padding: 8px 0; font-weight: 500; font-size: 13px; margin: 22px auto 0; display: block; }
   .aviso-topo { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 20; max-width: 92vw; padding: 12px 16px; border-radius: 14px; background: rgba(30,20,70,.96); border: 1px solid var(--linha); font-size: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
@@ -172,7 +186,23 @@
     <button class="opcao" id="btnModoScanner"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30 V16 a6 6 0 0 1 6 -6 H30 M70 10 H84 a6 6 0 0 1 6 6 V30 M90 70 V84 a6 6 0 0 1 -6 6 H70 M30 90 H16 a6 6 0 0 1 -6 -6 V70"/></g><path d="M38 71 V29 H56 a11.5 11.5 0 0 1 0 23 H38 M52 52 L64 71" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>Scanner</b><span>Validar convites na porta</span></div><i>›</i></button>
     <button class="opcao" id="btnModoPainel"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor" opacity=".3"><rect x="8" y="8" width="24" height="24" rx="6"/><rect x="38" y="8" width="24" height="24" rx="6"/><rect x="38" y="38" width="24" height="24" rx="6"/><rect x="68" y="38" width="24" height="24" rx="6"/><rect x="8" y="68" width="24" height="24" rx="6"/><rect x="68" y="68" width="24" height="24" rx="6"/></g><g fill="currentColor"><rect x="8" y="38" width="24" height="24" rx="6"/><rect x="38" y="68" width="24" height="24" rx="6"/><rect x="68" y="8" width="24" height="24" rx="6"/></g></svg></div><div><b>Painel</b><span>Coordenação: entradas ao vivo e avisos</span></div><i>›</i></button>
   </div>
-  <div class="instalar escondido" id="dicaInstalar"><b>Instale a app no iPhone</b>Toque em Partilhar e depois em "Adicionar ao ecrã principal". Abra o RASTAG pelo ícone: os avisos do painel só funcionam assim.</div>
+  <button class="btn-instalar escondido" id="btnInstalar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13"/><path d="M6 12l6 6 6-6"/><path d="M5 21h14"/></svg>Instalar a app RASTAG</button>
+  <div class="instalar escondido" id="dicaIphone"><b>Instale a app no iPhone</b>Os avisos do painel só funcionam com a app no ecrã principal.
+    <ol class="passos">
+      <li class="escondido" id="passoPontos"><i>1</i><span>Toque em <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span> em baixo, à direita</span></li>
+      <li><i id="numPartilhar">1</i><span>Toque em <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>Partilhar</span> <span id="ondePartilhar">em baixo</span></span></li>
+      <li><i id="numAdicionar">2</i><span>Escolha <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Adicionar ao ecrã principal</span></span></li>
+      <li><i id="numAbrir">3</i><span>Abra o RASTAG pelo ícone</span></li>
+    </ol>
+  </div>
+  <div class="instalar escondido" id="dicaNavegador"><b>Abra este link no <span id="nomeNavegador">navegador</span></b>Dentro desta app não é possível instalar o RASTAG.
+    <ol class="passos">
+      <li><i>1</i><span>Toque em <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span> no canto do ecrã</span></li>
+      <li><i>2</i><span>Escolha "Abrir no <span class="nomeNavegador2">navegador</span>"</span></li>
+    </ol>
+    <div class="acoes2"><button class="secundario" id="btnCopiarLink">Copiar link</button><button class="escondido" id="btnAbrirChrome">Abrir no Chrome</button></div>
+  </div>
+  <div class="seta-baixo escondido" id="setaPartilhar">Partilhar<svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13"/><path d="M6 12l6 6 6-6"/><path d="M5 21h14"/></svg></div>
 </section>
 
 <!-- 0. Sem ligação ao sistema configurada -->
@@ -302,7 +332,58 @@
   /* ================= início: Scanner ou Painel ================= */
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var instalada = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  if (ios && !instalada) $('dicaInstalar').classList.remove('escondido');
+  /* ---------- ajudar a instalar a app ---------- */
+  var ua = navigator.userAgent;
+  var android = /android/i.test(ua);
+  // Browsers dentro de outras apps (Instagram, Facebook, TikTok, LinkedIn...): aí não dá para instalar
+  var dentroDeApp = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Line\/|Snapchat|Twitter|GSA\//i.test(ua) || (android && /; wv\)/.test(ua));
+  if (!instalada) {
+    if (dentroDeApp) {
+      var nav = ios ? 'Safari' : 'Chrome';
+      $('nomeNavegador').textContent = nav;
+      Array.prototype.forEach.call(document.querySelectorAll('.nomeNavegador2'), function (e) { e.textContent = nav; });
+      $('dicaNavegador').classList.remove('escondido');
+      if (android) $('btnAbrirChrome').classList.remove('escondido');
+    } else if (ios) {
+      $('dicaIphone').classList.remove('escondido');
+      var ipad = /ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var chromeIos = /CriOS|EdgiOS|FxiOS/.test(ua);
+      var versao = +((ua.match(/OS (\d+)_/) || [])[1] || 0);
+      if (ipad || chromeIos) $('ondePartilhar').textContent = chromeIos ? 'no canto de cima' : 'em cima';
+      else if (versao >= 26) {
+        // iOS 26: o Partilhar está dentro do menu "⋯", em baixo à direita
+        $('passoPontos').classList.remove('escondido');
+        $('numPartilhar').textContent = '2'; $('numAdicionar').textContent = '3'; $('numAbrir').textContent = '4';
+        $('ondePartilhar').textContent = '';
+        $('setaPartilhar').firstChild.textContent = 'Toque em ⋯';
+        $('setaPartilhar').classList.add('direita');
+        $('setaPartilhar').classList.remove('escondido');
+      } else $('setaPartilhar').classList.remove('escondido'); // Safari do iPhone: o Partilhar está em baixo, ao centro
+    }
+  }
+  $('btnCopiarLink').onclick = function () {
+    var feito = function () { $('btnCopiarLink').textContent = 'Link copiado'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(feito, function () { prompt('Copie o link:', location.href); });
+    else prompt('Copie o link:', location.href);
+  };
+  $('btnAbrirChrome').onclick = function () {
+    location.href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
+  };
+  // Android e computador: o Chrome deixa mostrar um botão que abre a janela de instalação
+  var pedidoInstalar = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); pedidoInstalar = e;
+    if (!dentroDeApp) $('btnInstalar').classList.remove('escondido');
+  });
+  window.addEventListener('appinstalled', function () { $('btnInstalar').classList.add('escondido'); });
+  $('btnInstalar').onclick = function () {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    pedidoInstalar.userChoice.then(function (r) { if (r.outcome === 'accepted') $('btnInstalar').classList.add('escondido'); pedidoInstalar = null; });
+  };
+  // A seta só faz sentido no início
+  var mostrarEcraOriginal = mostrarEcra;
+  mostrarEcra = function (id) { mostrarEcraOriginal(id); if (id !== 'ecraInicio') $('setaPartilhar').classList.add('escondido'); };
   $('btnModoScanner').onclick = function () { guardar('qr_modo', 'scanner'); modoScanner(); };
   $('btnModoPainel').onclick = function () { guardar('qr_modo', 'painel'); location.href = 'painel/'; };
   $('btnVoltarPin').onclick = function () { mostrarEcra('ecraInicio'); };
