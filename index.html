@@ -301,7 +301,8 @@
     var m = txt.match(/macros\/s\/([\w-]{20,})/) || txt.match(/[?&]s=([\w-]{20,})/) || txt.match(/^([\w-]{30,})$/);
     return m ? 'https://script.google.com/macros/s/' + m[1] + '/exec' : '';
   }
-  estado.servidor = urlDe(location.search) || urlDe(location.hash) || ler('qr_servidor') || (window.RASTAG && RASTAG.api) || '';
+  // O endereço publicado na app manda; o guardado no telemóvel só serve se a app não tiver nenhum
+  estado.servidor = urlDe(location.search) || urlDe(location.hash) || (window.RASTAG && RASTAG.api) || ler('qr_servidor') || '';
   var apiTeste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; // só para testes locais
   if (apiTeste) estado.servidor = decodeURIComponent(apiTeste);
   if (estado.servidor) guardar('qr_servidor', estado.servidor);

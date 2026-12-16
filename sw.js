@@ -1,6 +1,6 @@
 /* Guarda a app no telemóvel para abrir e funcionar sem rede.
    Mudar a VERSAO sempre que se publicar uma versão nova. */
-const VERSAO = 'rastag-v12';
+const VERSAO = 'rastag-v13';
 const APP = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'lib/html5-qrcode.min.js', 'lib/jsQR.js'];
 
 self.addEventListener('install', e => {
@@ -15,6 +15,10 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return; // pedidos ao sistema (POST) vão sempre à rede
   const url = new URL(req.url);
+  if (/config\.js$/.test(url.pathname)) {
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSAO).then(x => x.put(req, c)); return r; }).catch(() => caches.match(req)));
+    return;
+  }
   if (url.pathname.indexOf('/painel') !== -1) return; // o painel tem o seu próprio service worker
   if (/\/c\/?$|\/c\/index\.html$/.test(url.pathname)) return; // a página pública do convite vai sempre à rede
   if (url.hostname.indexOf('google') !== -1 && url.hostname.indexOf('fonts') === -1) return;

@@ -1,6 +1,6 @@
 /* RASTAG Painel: recebe os avisos (push) mesmo com a app fechada e guarda a app para abrir depressa.
    Mudar a VERSAO sempre que se publicar uma versão nova. */
-const VERSAO = 'rastag-painel-v9';
+const VERSAO = 'rastag-painel-v10';
 const APP = ['./', 'index.html', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,6 +16,10 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname.indexOf('google') !== -1 && url.hostname.indexOf('fonts') === -1 && url.hostname.indexOf('gstatic') === -1) return;
+  if (/config\.js$/.test(url.pathname)) {
+    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSAO).then(x => x.put(req, c)); return r; }).catch(() => caches.match(req)));
+    return;
+  }
   if (req.mode === 'navigate') {
     // Só a página do painel fica guardada como index.html (o convite.html, usado para o PDF, tem a sua própria cópia)
     const painel = /\/painel\/(index\.html)?$/.test(url.pathname);

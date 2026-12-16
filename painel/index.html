@@ -341,7 +341,7 @@
     var m = txt.match(/macros\/s\/([\w-]{20,})/) || txt.match(/[?&]s=([\w-]{20,})/) || txt.match(/^([\w-]{30,})$/);
     return m ? 'https://script.google.com/macros/s/' + m[1] + '/exec' : '';
   }
-  var api = urlDe(location.search) || urlDe(location.hash) || ler('qr_servidor') || (window.RASTAG && RASTAG.api) || '';
+  var api = urlDe(location.search) || urlDe(location.hash) || (window.RASTAG && RASTAG.api) || ler('qr_servidor') || '';
   var apiTeste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; // só para testes locais
   if (apiTeste) api = decodeURIComponent(apiTeste);
   if (api) guardar('qr_servidor', api);
