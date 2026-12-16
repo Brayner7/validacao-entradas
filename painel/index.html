@@ -174,8 +174,7 @@
   .ficha .qrbox .qr img, .ficha .qrbox .qr canvas { display: block; width: 190px; height: 190px; }
   .ficha .qrbox .cod { font: 700 18px Inter; letter-spacing: .12em; margin-top: 8px; }
   .ficha .partilha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-  .ficha .partilha button, .ficha .partilha a { padding: 12px; font-size: 14px; text-align: center; border-radius: 999px; font-weight: 700; text-decoration: none; }
-  .ficha .partilha a { background: #25d366; color: #052e16; }
+  .ficha .partilha button { padding: 12px; font-size: 14px; text-align: center; border-radius: 999px; font-weight: 700; }
 
   /* Avisos neste telemóvel */
   .avisos { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 16px; border-radius: 20px; background: var(--vidro); border: 1px solid var(--linha); }
@@ -271,7 +270,7 @@
 
   <div class="bloco convidados">
     <h2>Convidados</h2>
-    <p class="dica-conv">Toque num nome para validar a entrada, desactivar o convite ou recuperar o QR.</p>
+    <p class="dica-conv">Toque num nome para validar a entrada, desactivar o convite ou ver o QR.</p>
     <div class="filtros">
       <input id="filtroConv" placeholder="Procurar por nome, cargo, empresa ou código" autocomplete="off">
       <div class="chips" id="chips">
@@ -501,20 +500,14 @@
       : e === 'desactivado' ? '<div class="situacao off"><b>Convite desactivado.</b> Se alguém o tentar usar, a porta recusa.</div>'
       : '<div class="situacao">Ainda não entrou.</div>';
     var botoes = e === 'presente'
-      ? '<button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Recuperar QR') + '</button><button class="perigo" data-op="anular">Anular entrada</button>'
+      ? '<button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Ver QR') + '</button><button class="perigo" data-op="anular">Anular entrada</button>'
       : e === 'desactivado'
-      ? '<button data-op="reactivar">Reactivar convite</button><button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Recuperar QR') + '</button>'
-      : '<button data-op="validar">Validar entrada</button><button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Recuperar QR') + '</button><button class="perigo" data-op="desactivar">Desactivar convite</button>';
+      ? '<button data-op="reactivar">Reactivar convite</button><button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Ver QR') + '</button>'
+      : '<button data-op="validar">Validar entrada</button><button class="seg" data-op="qr">' + (verQR ? 'Esconder QR' : 'Ver QR') + '</button><button class="perigo" data-op="desactivar">Desactivar convite</button>';
     var qr = '';
     if (verQR) {
-      var tel = String(l[13] || '').replace(/\D/g, '');
-      if (tel.length === 9 && tel.charAt(0) === '9') tel = '244' + tel;
-      var texto = 'Olá, ' + l[0] + '. Aqui está o seu convite' + (dados && $('evento').textContent ? ' para ' + $('evento').textContent : '') + ':' + (l[14] ? ' ' + l[14] : ' código ' + l[7]);
       qr = '<div class="qrbox"><div class="qr" id="qrFicha"></div><div class="cod">' + esc(l[7]) + '</div></div>' +
-        '<div class="partilha">' + (l[14] ? '<button class="seg" data-op="copiar">Copiar link</button>' : '') +
-        (navigator.share ? '<button class="seg" data-op="partilhar">Partilhar</button>' : '') +
-        (tel.length >= 9 ? '<a href="https://wa.me/' + tel + '?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
-        (l[14] ? '<button class="seg" data-op="abrir">Abrir convite</button>' : '') + '</div>';
+        '<div class="partilha"><button class="seg" data-op="copiar">Copiar código</button><button data-op="partilhar">Partilhar convite</button></div>';
     }
     $('caixaFicha').innerHTML =
       '<div class="cab"><h3>' + esc(l[0]) + tag(l[5]) + '</h3><button class="fechar" id="btnFechar">×</button></div>' +
@@ -533,9 +526,8 @@
   };
   function operar(op, l, botao) {
     if (op === 'qr') { verQR = !verQR; desenharFicha(); return; }
-    if (op === 'copiar') { (navigator.clipboard ? navigator.clipboard.writeText(l[14]) : Promise.reject()).then(function () { desenharFicha('Link copiado.'); }, function () { prompt('Copie o link:', l[14]); }); return; }
-    if (op === 'partilhar') { navigator.share({ title: 'Convite', text: 'Convite de ' + l[0], url: l[14] || undefined }).catch(function () {}); return; }
-    if (op === 'abrir') { window.open(l[14], '_blank'); return; }
+    if (op === 'copiar') { (navigator.clipboard ? navigator.clipboard.writeText(l[7]) : Promise.reject()).then(function () { mensagemFicha('Código ' + l[7] + ' copiado.'); }, function () { prompt('Copie o código:', l[7]); }); return; }
+    if (op === 'partilhar') { partilharConvite(l, botao); return; }
     if (CONFIRMAR[op] && !confirm(CONFIRMAR[op](l))) return;
     botao.disabled = true; botao.textContent = 'Um momento...';
     servidor('painelAccao', pin, { operacao: op, codigo: l[7], quem: ler('painel_avisos_nome') || 'Coordenação', token: ler('painel_avisos_token') }).then(function (r) {
@@ -547,6 +539,100 @@
       desenharConvidados();
       actualizar(true);
     }).catch(function () { desenharFicha('Sem ligação. Tente de novo.', true); });
+  }
+
+  function mensagemFicha(txt, erro) { var m = $('msgFicha'); if (m) { m.textContent = txt; m.classList.toggle('erro2', !!erro); } }
+
+  /* ---------- partilhar o convite em PDF ----------
+     O convite é montado no telemóvel (mesmo desenho da página do convite) e passa a PDF aqui;
+     o sistema só envia os dados. As bibliotecas só se descarregam na primeira vez. */
+  var pdfs = {};
+  function carregarScript(src) {
+    return new Promise(function (ok, falha) {
+      if (document.querySelector('script[src="' + src + '"]')) { ok(); return; }
+      var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    });
+  }
+  function bibliotecasPdf() {
+    return Promise.all([
+      window.jspdf ? 0 : carregarScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+    ]);
+  }
+  function montarPdf(d) {
+    return new Promise(function (ok, falha) {
+      var f = document.createElement('iframe');
+      f.setAttribute('aria-hidden', 'true');
+      f.style.cssText = 'position:fixed;left:-10000px;top:0;width:480px;height:1600px;border:0;';
+      window.__dadosConvite = Object.assign({}, d, { pdf: true });
+      var limite = setTimeout(function () { window.__conviteFeito = null; f.remove(); falha(new Error('tempo')); }, 20000);
+      window.__conviteFeito = function () {
+        window.__conviteFeito = null;
+        var doc = f.contentDocument, cartao = doc.getElementById('cartao');
+        // A conversão corre dentro da página do convite, para as letras saírem certas
+        f.contentWindow.html2canvas(cartao, { scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function (cv) {
+          clearTimeout(limite);
+          var w = cartao.offsetWidth, h = cartao.offsetHeight;
+          // O QR desenha-se por cima, directamente (a biblioteca deixava-o em branco)
+          var qr = doc.querySelector('#qr canvas'), rc = cartao.getBoundingClientRect();
+          if (qr) {
+            var rq = qr.getBoundingClientRect(), ctx = cv.getContext('2d');
+            ctx.setTransform(1, 0, 0, 1, 0, 0); // a biblioteca deixa a escala aplicada; desenhar em píxeis reais
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(qr, (rq.left - rc.left) * 3, (rq.top - rc.top) * 3, rq.width * 3, rq.height * 3);
+          }
+          var pdf = new jspdf.jsPDF({ unit: 'pt', format: [w * 0.75, h * 0.75], orientation: h > w ? 'portrait' : 'landscape', compress: true });
+          pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, w * 0.75, h * 0.75);
+          f.remove();
+          ok(pdf.output('blob'));
+        }, function (e) { clearTimeout(limite); f.remove(); falha(e); });
+      };
+      f.src = 'convite.html';
+      document.body.appendChild(f);
+    });
+  }
+  function textoConvite(d) {
+    var quando = [d.data, d.hora ? 'às ' + d.hora : ''].filter(Boolean).join(' ');
+    return 'Olá, ' + d.nome + '. Segue o seu convite' + (d.evento ? ' para ' + d.evento : '') +
+      (quando ? ', ' + quando : '') + (d.local ? ', em ' + d.local : '') + '. Apresente o QR à entrada.';
+  }
+  function nomeFicheiro(d) { return 'Convite - ' + String(d.nome || d.codigo).replace(/[\\/:*?"<>|]/g, '').trim() + '.pdf'; }
+  function enviar(item) {
+    var ficheiro = new File([item.blob], nomeFicheiro(item.d), { type: 'application/pdf' });
+    var texto = textoConvite(item.d);
+    if (navigator.canShare && navigator.canShare({ files: [ficheiro] })) {
+      return navigator.share({ files: [ficheiro], text: texto, title: 'Convite' });
+    }
+    // Computador: descarrega o PDF e copia a mensagem
+    var a = document.createElement('a'); a.href = URL.createObjectURL(item.blob); a.download = ficheiro.name; document.body.appendChild(a); a.click(); a.remove();
+    if (navigator.clipboard) navigator.clipboard.writeText(texto).catch(function () {});
+    return Promise.resolve('descarregado');
+  }
+  function partilharConvite(l, botao) {
+    var codigo = l[7];
+    var pronto = pdfs[codigo];
+    if (pronto) {
+      enviar(pronto).then(function (r) { if (r === 'descarregado') mensagemFicha('PDF descarregado. A mensagem ficou copiada.'); }, function (e) {
+        if (e && e.name !== 'AbortError') mensagemFicha('Não foi possível partilhar. Tente de novo.', true);
+      });
+      return;
+    }
+    botao.disabled = true; botao.textContent = 'A preparar o PDF...';
+    mensagemFicha('');
+    Promise.all([servidor('convite', pin, { codigo: codigo }), bibliotecasPdf()]).then(function (r) {
+      var d = r[0];
+      if (!d || !d.encontrado) throw new Error('sem dados');
+      return montarPdf(d).then(function (blob) { pdfs[codigo] = { blob: blob, d: d }; });
+    }).then(function () {
+      botao.disabled = false; botao.textContent = 'Partilhar convite';
+      // O iPhone só deixa partilhar logo a seguir a um toque: tenta já e, se recusar, fica um toque de distância
+      enviar(pdfs[codigo]).then(function (r) { if (r === 'descarregado') mensagemFicha('PDF descarregado. A mensagem ficou copiada.'); }, function (e) {
+        if (e && e.name === 'AbortError') return;
+        botao.textContent = 'Enviar o PDF'; mensagemFicha('O convite está pronto. Toque em "Enviar o PDF".');
+      });
+    }).catch(function () {
+      botao.disabled = false; botao.textContent = 'Partilhar convite';
+      mensagemFicha('Não foi possível preparar o PDF. Verifique a rede e tente de novo.', true);
+    });
   }
 
   /* ---------- procurar ---------- */
