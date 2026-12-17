@@ -280,10 +280,20 @@
   var $ = function (id) { return document.getElementById(id); };
 
   /* ================= guardar no telemóvel ================= */
-  function guardar(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
-  function ler(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-  function lerJson(k, padrao) { try { return JSON.parse(localStorage.getItem(k)) || padrao; } catch (e) { return padrao; } }
-  function apagar(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  /* ================= evento (vários clientes) =================
+     O link traz ?e=CODIGO. Tudo o que fica guardado no telemóvel é separado por evento. */
+  var EV = (function () {
+    var m = (location.search + '&' + location.hash).match(/[?&#]e=([A-Za-z0-9]{4,12})/);
+    var e = m ? m[1].toUpperCase() : '';
+    try { if (e) localStorage.setItem('rastag_ev', e); else e = localStorage.getItem('rastag_ev') || ''; } catch (x) {}
+    return e;
+  })();
+  var GERAIS = { qr_servidor: 1, rastag_ev: 1 };
+  function chave(k) { return EV && !GERAIS[k] ? EV + ':' + k : k; }
+  function guardar(k, v) { try { localStorage.setItem(chave(k), typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
+  function ler(k) { try { return localStorage.getItem(chave(k)) || ''; } catch (e) { return ''; } }
+  function lerJson(k, padrao) { try { return JSON.parse(localStorage.getItem(chave(k))) || padrao; } catch (e) { return padrao; } }
+  function apagar(k) { try { localStorage.removeItem(chave(k)); } catch (e) {} }
 
   var estado = {
     servidor: '', pin: ler('qr_pin'), porta: ler('qr_porta'),
@@ -308,6 +318,7 @@
   if (estado.servidor) guardar('qr_servidor', estado.servidor);
 
   function servidor(pedido, espera) {
+    if (EV) pedido.ev = EV;
     var ctl = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, espera || 9000);
     return fetch(estado.servidor, { method: 'POST', body: JSON.stringify(pedido), redirect: 'follow', signal: ctl ? ctl.signal : undefined })

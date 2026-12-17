@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>RASTAG · Eventos</title>
+<link rel="icon" href="../icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="../config.js"></script>
+<style>
+  :root { --fundo:#07051a; --violeta:#7c5cff; --lilas:#c4b5ff; --texto:#f6f4ff; --suave:#a49dc8; --linha:rgba(255,255,255,.09); --vidro:rgba(255,255,255,.05); --ok:#4ade80; --ouro:#f3c46b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fundo); color: var(--texto); font-family: Inter, -apple-system, Arial, sans-serif; }
+  body::before { content: ""; position: fixed; inset: -30% -10% auto 30%; height: 80vh; background: radial-gradient(closest-side, rgba(124,92,255,.22), transparent); pointer-events: none; }
+  .esc { display: none !important; }
+  main { position: relative; max-width: 1100px; margin: 0 auto; padding: 26px 20px 60px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: -.02em; }
+  h2 { font-size: 18px; margin: 0 0 12px; }
+  .topo { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .topo .sub { color: var(--suave); font-size: 13.5px; flex: 1; }
+  input, select { width: 100%; padding: 12px 14px; font-size: 15px; border-radius: 12px; border: 1px solid var(--linha); background: rgba(255,255,255,.05); color: var(--texto); font-family: inherit; }
+  select option { color: #111; }
+  button { padding: 12px 18px; font-size: 14.5px; font-weight: 700; border: 0; border-radius: 999px; background: var(--texto); color: #120a3a; cursor: pointer; font-family: inherit; }
+  button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); }
+  button:disabled { opacity: .5; }
+  .caixa { background: var(--vidro); border: 1px solid var(--linha); border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+  .entrada { max-width: 380px; margin: 12vh auto 0; }
+  .entrada button { width: 100%; margin-top: 12px; }
+  .erro { color: #fca5a5; font-size: 14px; min-height: 20px; margin-top: 10px; }
+  .ok { color: var(--ok); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); padding: 8px 8px; border-bottom: 1px solid var(--linha); }
+  td { padding: 11px 8px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+  tr[data-ev] { cursor: pointer; }
+  tr[data-ev]:hover td { background: rgba(255,255,255,.03); }
+  .cod { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: .08em; }
+  .estado { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); }
+  .estado.Activo { background: rgba(74,222,128,.14); color: var(--ok); }
+  .estado.Terminado { color: var(--suave); }
+  .grelha { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  label { font-size: 12.5px; color: var(--suave); display: grid; gap: 6px; }
+  .acoes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .destaque { font-size: 30px; font-weight: 800; letter-spacing: .12em; }
+  .nota { font-size: 12.5px; color: var(--suave); line-height: 1.5; }
+  pre { white-space: pre-wrap; background: rgba(255,255,255,.04); border-radius: 12px; padding: 14px; font: 13.5px/1.5 Inter; color: #e9e5ff; }
+  a { color: var(--lilas); }
+</style>
+</head>
+<body>
+<main>
+  <section id="ecraPin" class="entrada">
+    <h1>RASTAG · Eventos</h1>
+    <p class="nota">Área da equipa RASTAG.</p>
+    <input id="pin" type="password" inputmode="numeric" placeholder="PIN da área RASTAG" autocomplete="off">
+    <button id="btnEntrar">Entrar</button>
+    <div class="erro" id="erroPin"></div>
+  </section>
+
+  <section id="ecraLista" class="esc">
+    <div class="topo"><h1>Eventos</h1><div class="sub" id="contagem"></div><button id="btnNovo">+ Novo evento</button><button class="seg" id="btnSair">Sair</button></div>
+    <div class="caixa" id="caixaNovo" style="display:none">
+      <h2>Novo evento</h2>
+      <div class="grelha">
+        <label>Cliente *<input id="nCliente" placeholder="Ex.: Banco Atlântico"></label>
+        <label>Evento *<input id="nEvento" placeholder="Ex.: Gala de Fim de Ano"></label>
+        <label>Data<input id="nData" placeholder="Ex.: Sexta-feira, 22 de Janeiro de 2027"></label>
+        <label>Hora<input id="nHora" placeholder="Ex.: 19h00"></label>
+        <label>Local<input id="nLocal" placeholder="Ex.: Hotel Epic Sana"></label>
+        <label>Pacote<select id="nPacote"><option>Essencial</option><option selected>Protocolo</option><option>Gala</option></select></label>
+        <label>Limite de convites<input id="nLimite" inputmode="numeric" placeholder="Ex.: 150"></label>
+      </div>
+      <div class="acoes"><button id="btnCriar">Criar evento</button><button class="seg" id="btnCancelar">Cancelar</button></div>
+      <div class="erro" id="erroNovo"></div>
+    </div>
+    <div class="caixa" id="caixaCriado" style="display:none"></div>
+    <div class="caixa"><table><thead><tr><th>Código</th><th>Cliente</th><th>Evento</th><th>Data</th><th>Limite</th><th>Estado</th></tr></thead><tbody id="tabela"></tbody></table></div>
+  </section>
+
+  <section id="ecraEvento" class="esc">
+    <div class="topo"><button class="seg" id="btnVoltar">‹ Eventos</button><h1 id="evTitulo"></h1><div class="sub" id="evSub"></div></div>
+    <div class="caixa" id="evCorpo"></div>
+  </section>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var api = (window.RASTAG && RASTAG.api) || '';
+  var teste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; if (teste) api = decodeURIComponent(teste);
+  var pin = sessionStorage.getItem('rastag_pin') || '', eventos = [], app = '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pedir(o) { o.pin = pin; return fetch(api, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); }); }
+  function ver(id) { ['ecraPin', 'ecraLista', 'ecraEvento'].forEach(function (x) { $(x).classList.toggle('esc', x !== id); }); }
+
+  $('btnEntrar').onclick = function () { pin = $('pin').value.trim(); entrar(); };
+  $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('btnEntrar').click(); };
+  $('btnSair').onclick = function () { sessionStorage.removeItem('rastag_pin'); pin = ''; ver('ecraPin'); };
+  function entrar() {
+    $('erroPin').textContent = '';
+    pedir({ accao: 'rastagEntrar' }).then(function (r) {
+      if (!r.ok) { $('erroPin').textContent = 'PIN errado.'; sessionStorage.removeItem('rastag_pin'); ver('ecraPin'); return; }
+      sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista');
+    }).catch(function () { $('erroPin').textContent = 'Sem ligação.'; });
+  }
+  function lista() {
+    var act = eventos.filter(function (e) { return e.estado !== 'Terminado'; }).length;
+    $('contagem').textContent = eventos.length + ' evento(s), ' + act + ' em curso';
+    $('tabela').innerHTML = eventos.length ? eventos.slice().reverse().map(function (e) {
+      return '<tr data-ev="' + esc(e.codigo) + '"><td class="cod">' + esc(e.codigo) + '</td><td>' + esc(e.cliente) + '</td><td>' + esc(e.evento) + '</td><td>' + esc(e.data) + '</td><td>' + esc(e.limite || '·') + '</td><td><span class="estado ' + esc(e.estado) + '">' + esc(e.estado) + '</span></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="nota">Ainda não há eventos.</td></tr>';
+    Array.prototype.forEach.call(document.querySelectorAll('tr[data-ev]'), function (tr) { tr.onclick = function () { abrir(tr.getAttribute('data-ev')); }; });
+  }
+  $('btnNovo').onclick = function () { $('caixaNovo').style.display = ''; $('caixaCriado').style.display = 'none'; $('nCliente').focus(); };
+  $('btnCancelar').onclick = function () { $('caixaNovo').style.display = 'none'; };
+  $('btnCriar').onclick = function () {
+    var b = this; b.disabled = true; $('erroNovo').textContent = '';
+    pedir({ accao: 'rastagNovoEvento', cliente: $('nCliente').value, evento: $('nEvento').value, data: $('nData').value, hora: $('nHora').value, local: $('nLocal').value, pacote: $('nPacote').value, limite: $('nLimite').value })
+      .then(function (r) {
+        b.disabled = false;
+        if (!r.ok) { $('erroNovo').textContent = r.erro || 'Não foi possível.'; return; }
+        $('caixaNovo').style.display = 'none';
+        mostrarCriado(r, $('nCliente').value, $('nEvento').value);
+        return pedir({ accao: 'rastagEntrar' }).then(function (x) { if (x.ok) { eventos = x.eventos; lista(); } });
+      }).catch(function () { b.disabled = false; $('erroNovo').textContent = 'Sem ligação.'; });
+  };
+  function mensagemCliente(r, cliente, evento) {
+    return 'Olá. O RASTAG do evento "' + evento + '" está pronto.\n\n' +
+      '1. Abra ' + r.linkApp + ' no telemóvel\n' +
+      '2. Instale a app (Partilhar > Adicionar ao ecrã principal no iPhone; Instalar no Android)\n' +
+      '3. Toque em Painel e entre com o PIN de administrador: ' + r.pinAdmin + '\n\n' +
+      'No painel cria os acessos das portas e da coordenação, e os convites que faltarem.';
+  }
+  function mostrarCriado(r, cliente, evento) {
+    var msg = mensagemCliente(r, cliente, evento);
+    $('caixaCriado').style.display = '';
+    $('caixaCriado').innerHTML = '<h2 class="ok">Evento criado</h2><div class="grelha"><div><div class="nota">Código do evento</div><div class="destaque">' + esc(r.codigo) + '</div></div>' +
+      '<div><div class="nota">PIN do administrador do cliente</div><div class="destaque">' + esc(r.pinAdmin) + '</div></div></div>' +
+      '<p class="nota">Link da app: <a href="' + esc(r.linkApp) + '" target="_blank">' + esc(r.linkApp) + '</a><br>Folha do evento (só nós): <a href="' + esc(r.folha) + '" target="_blank">abrir</a>. Cole lá a lista de convidados e preencha a Config; depois, em "Gerar convites", o sistema cria os códigos e os lugares.</p>' +
+      '<pre id="msgCliente">' + esc(msg) + '</pre><div class="acoes"><button id="btnCopiarMsg">Copiar mensagem para o cliente</button></div>';
+    $('btnCopiarMsg').onclick = function () { navigator.clipboard.writeText(msg).then(function () { $('btnCopiarMsg').textContent = 'Copiada'; }); };
+  }
+  function abrir(cod) {
+    ver('ecraEvento'); $('evTitulo').textContent = cod; $('evSub').textContent = 'A carregar...'; $('evCorpo').innerHTML = '';
+    pedir({ accao: 'rastagEvento', ev: cod }).then(function (r) {
+      if (!r.ok) { $('evSub').textContent = r.erro || 'Erro'; return; }
+      var e = r.evento;
+      $('evTitulo').textContent = e.cliente + ' · ' + e.evento; $('evSub').textContent = e.codigo + ' · ' + (e.data || 'sem data') + ' · ' + (e.pacote || '');
+      var opc = ['Preparação', 'Activo', 'Terminado'].map(function (x) { return '<option' + (x === e.estado ? ' selected' : '') + '>' + x + '</option>'; }).join('');
+      $('evCorpo').innerHTML = '<div class="grelha">' +
+        '<div><div class="nota">Convidados</div><div class="destaque">' + r.convidados + (r.limite ? ' / ' + esc(r.limite) : '') + '</div></div>' +
+        '<div><div class="nota">Entraram</div><div class="destaque">' + r.resumo.presentes + '</div></div>' +
+        '<div><div class="nota">PIN do administrador</div><div class="destaque">' + esc(r.pinAdmin || '·') + '</div></div></div>' +
+        '<div class="grelha" style="margin-top:16px"><label>Estado<select id="eEstado">' + opc + '</select></label><label>Limite de convites<input id="eLimite" inputmode="numeric" value="' + esc(r.limite || '') + '"></label></div>' +
+        '<div class="acoes"><button id="eGuardar">Guardar estado e limite</button><button class="seg" id="eGerar">Gerar convites e lugares</button><a href="' + esc(r.folha) + '" target="_blank"><button class="seg">Abrir a folha</button></a><a href="' + esc(r.linkApp) + '" target="_blank"><button class="seg">Abrir a app do evento</button></a></div>' +
+        '<div class="erro" id="eMsg"></div>' +
+        '<p class="nota">Terminado: os PINs deixam de entrar e só os convites continuam a abrir. "Gerar convites e lugares" dá código e link a quem ainda não tem e distribui os lugares pelas regras.</p>';
+      $('eGuardar').onclick = function () {
+        Promise.all([pedir({ accao: 'rastagEstado', ev: cod, estado: $('eEstado').value }), pedir({ accao: 'rastagLimite', ev: cod, limite: $('eLimite').value })])
+          .then(function (x) { $('eMsg').innerHTML = x[0].ok && x[1].ok ? '<span class="ok">Guardado.</span>' : (x[0].erro || x[1].erro); return pedir({ accao: 'rastagEntrar' }); })
+          .then(function (x) { if (x && x.ok) { eventos = x.eventos; lista(); } });
+      };
+      $('eGerar').onclick = function () {
+        var b = this; b.disabled = true; $('eMsg').textContent = 'A gerar...';
+        pedir({ accao: 'rastagGerar', ev: cod }).then(function (x) { b.disabled = false; $('eMsg').innerHTML = x.ok ? '<span class="ok">' + esc(x.mensagens.join(' ')) + '</span>' : esc(x.erro); });
+      };
+    });
+  }
+  $('btnVoltar').onclick = function () { ver('ecraLista'); };
+  if (pin) entrar();
+})();
+</script>
+</body>
+</html>

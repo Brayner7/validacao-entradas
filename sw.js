@@ -1,6 +1,6 @@
 /* Guarda a app no telemóvel para abrir e funcionar sem rede.
    Mudar a VERSAO sempre que se publicar uma versão nova. */
-const VERSAO = 'rastag-v13';
+const VERSAO = 'rastag-v14';
 const APP = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'lib/html5-qrcode.min.js', 'lib/jsQR.js'];
 
 self.addEventListener('install', e => {
@@ -25,6 +25,8 @@ self.addEventListener('fetch', e => {
 
   // Página: tenta a rede (para receber versões novas) e, sem rede, usa a cópia guardada
   if (req.mode === 'navigate') {
+    // Só o início da app fica guardado como index.html (as outras páginas vão à rede)
+    if (!/\/(index\.html)?$/.test(url.pathname) || /\/(c|rastag|painel)\/$/.test(url.pathname)) return;
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(VERSAO).then(x => x.put('index.html', c)); return r; })
       .catch(() => caches.match('index.html')));
     return;
