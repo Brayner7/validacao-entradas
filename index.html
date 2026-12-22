@@ -47,6 +47,7 @@
   input { width: 100%; padding: 15px 16px; font-size: 17px; border-radius: 16px; font-family: inherit; border: 1px solid var(--linha); background: var(--vidro); color: var(--texto); outline: none; }
   input:focus { border-color: var(--violeta); box-shadow: 0 0 0 4px rgba(124,92,255,.18); }
   .pin { letter-spacing: .45em; text-align: center; font-size: 26px; }
+  .pin::placeholder { letter-spacing: normal; font-size: 16px; }
   button { width: 100%; padding: 16px; font-size: 16px; font-weight: 700; border: 0; border-radius: 999px; font-family: inherit; background: var(--texto); color: #120a3a; cursor: pointer; }
   button.secundario { background: var(--vidro); color: var(--texto); border: 1px solid var(--linha); font-weight: 600; }
   button:disabled { opacity: .5; }
@@ -239,7 +240,7 @@
     <div><div class="rotulo">RASTAG</div><h1>Entrar</h1></div>
   </div>
   <label for="pinConta">Cliente RASTAG: o PIN da sua conta</label>
-  <input id="pinConta" class="pin" type="password" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN de 6 caracteres">
+  <input id="pinConta" class="pin" type="password" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="6 caracteres">
   <div style="height:10px"></div>
   <button id="btnConta">Ver os meus eventos</button>
   <div id="erroConta" class="erro-texto"></div>
