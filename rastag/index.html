@@ -26,7 +26,7 @@
   button { padding: 12px 18px; font-size: 14.5px; font-weight: 700; border: 0; border-radius: 999px; background: var(--texto); color: #120a3a; cursor: pointer; font-family: inherit; }
   button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); }
   button:disabled { opacity: .5; }
-  .caixa { background: var(--vidro); border: 1px solid var(--linha); border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+  .caixa { overflow-x: auto; background: var(--vidro); border: 1px solid var(--linha); border-radius: 20px; padding: 20px; margin-bottom: 16px; }
   .entrada { max-width: 380px; margin: 12vh auto 0; }
   .entrada button { width: 100%; margin-top: 12px; }
   .erro { color: #fca5a5; font-size: 14px; min-height: 20px; margin-top: 10px; }
@@ -247,8 +247,10 @@
     var msg = mensagemCliente(r, cliente, evento);
     $('caixaCriado').style.display = '';
     $('caixaCriado').innerHTML = '<h2 class="ok">Evento criado</h2><div class="grelha"><div><div class="nota">Código do evento</div><div class="destaque">' + esc(r.codigo) + '</div></div>' +
-      '<div><div class="nota">PIN do administrador do cliente</div><div class="destaque">' + esc(r.pinAdmin) + '</div></div></div>' +
-      '<p class="nota">Link da app: <a href="' + esc(r.linkApp) + '" target="_blank">' + esc(r.linkApp) + '</a><br>Folha do evento (só nós): <a href="' + esc(r.folha) + '" target="_blank">abrir</a>. Cole lá a lista de convidados e preencha a Config; depois, em "Gerar convites", o sistema cria os códigos e os lugares.</p>' +
+      (cliente && cliente.pin
+        ? '<div><div class="nota">PIN da conta do cliente</div><div class="destaque">' + esc(cliente.pin) + '</div></div></div><p class="nota">O cliente entra com o PIN da conta e o evento aparece-lhe em "Os meus eventos". PIN de administração deste evento (só para nós): ' + esc(r.pinAdmin) + '.</p>'
+        : '<div><div class="nota">PIN do administrador do cliente</div><div class="destaque">' + esc(r.pinAdmin) + '</div></div></div>') +
+      '<p class="nota">Link da app: <a href="' + esc(r.linkApp) + '" target="_blank">' + esc(r.linkApp) + '</a><br>Folha do evento (só nós): <a href="' + esc(r.folha) + '" target="_blank">abrir</a>. O cliente configura o evento e importa os convidados no painel, em "Configurar evento".</p>' +
       '<pre id="msgCliente">' + esc(msg) + '</pre><div class="acoes"><button id="btnCopiarMsg">Copiar mensagem para o cliente</button></div>';
     $('btnCopiarMsg').onclick = function () { navigator.clipboard.writeText(msg).then(function () { $('btnCopiarMsg').textContent = 'Copiada'; }); };
   }
@@ -262,11 +264,11 @@
       $('evCorpo').innerHTML = '<div class="grelha">' +
         '<div><div class="nota">Convidados</div><div class="destaque">' + r.convidados + (r.limite ? ' / ' + esc(r.limite) : '') + '</div></div>' +
         '<div><div class="nota">Entraram</div><div class="destaque">' + r.resumo.presentes + '</div></div>' +
-        '<div><div class="nota">PIN do administrador</div><div class="destaque">' + esc(r.pinAdmin || '·') + '</div></div></div>' +
+        '<div><div class="nota">PIN de administração do evento</div><div class="destaque">' + esc(r.pinAdmin || '·') + '</div></div></div>' +
         '<div class="grelha" style="margin-top:16px"><label>Estado<select id="eEstado">' + opc + '</select></label><label>Limite de convites<input id="eLimite" inputmode="numeric" value="' + esc(r.limite || '') + '"></label></div>' +
         '<div class="acoes"><button id="eGuardar">Guardar estado e limite</button><button class="seg" id="eGerar">Gerar convites e lugares</button><button class="seg" id="eRel">Ver relatório</button><a href="' + esc(r.folha) + '" target="_blank"><button class="seg">Abrir a folha</button></a><a href="' + esc(r.linkApp) + '" target="_blank"><button class="seg">Abrir a app do evento</button></a></div>' +
         '<div class="erro" id="eMsg"></div>' +
-        '<p class="nota">Terminado: os PINs deixam de entrar e só os convites continuam a abrir. "Gerar convites e lugares" dá código e link a quem ainda não tem e distribui os lugares pelas regras.</p>';
+        '<p class="nota">Terminado: as portas deixam de entrar; o cliente continua a ver o painel e o relatório. "Gerar convites e lugares" dá código e link a quem ainda não tem e distribui os lugares pelas regras.</p>';
       $('eGuardar').onclick = function () {
         Promise.all([pedir({ accao: 'rastagEstado', ev: cod, estado: $('eEstado').value }), pedir({ accao: 'rastagLimite', ev: cod, limite: $('eLimite').value })])
           .then(function (x) { $('eMsg').innerHTML = x[0].ok && x[1].ok ? '<span class="ok">Guardado.</span>' : (x[0].erro || x[1].erro); return pedir({ accao: 'rastagEntrar' }); })
@@ -277,7 +279,7 @@
         pedir({ accao: 'rastagRelatorio', ev: cod }).then(function (x) {
           if (!x.ok) { $('eMsg').textContent = x.erro || 'Erro'; return; }
           $('eMsg').textContent = '';
-          var el = document.createElement('div'); el.className = 'caixa'; el.style.marginTop = '16px';
+          var el = $('relEv') || document.createElement('div'); el.id = 'relEv'; el.className = 'caixa'; el.style.marginTop = '16px';
           el.innerHTML = '<h2>Relatório</h2><div class="grelha">' +
             '<div><div class="nota">Presença</div><div class="destaque">' + x.percentagem + '%</div><div class="nota">' + x.presentes + ' de ' + x.total + '</div></div>' +
             '<div><div class="nota">Pico</div><div class="destaque">' + esc(x.pico ? x.pico.hora : '·') + '</div><div class="nota">' + (x.pico ? x.pico.n + ' em 15 min' : '') + '</div></div>' +
