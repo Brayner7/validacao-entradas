@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>RASTAG</title>
+<meta name="theme-color" content="#07051a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RASTAG">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="lib/html5-qrcode.min.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="config.js"></script>
+<script src="lib/comum.js"></script>
+<style>
+  :root {
+    --fundo: #07051a; --violeta: #7c5cff; --violeta-forte: #4a24ff; --lilas: #c4b5ff;
+    --texto: #f6f4ff; --suave: #a49dc8; --linha: rgba(255,255,255,.09); --vidro: rgba(255,255,255,.055);
+    --ok: #22c55e; --aviso: #f59e0b; --erro: #ef4444; --ouro: #f3c46b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fundo); color: var(--texto); font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  html, body { overflow-x: clip; max-width: 100%; }
+  body { min-height: 100vh; -webkit-tap-highlight-color: transparent; padding-top: env(safe-area-inset-top); }
+  body::before { content: ""; position: fixed; top: -20%; left: 0; right: 0; height: 70vh; background: radial-gradient(closest-side, rgba(124,92,255,.32), transparent); pointer-events: none; }
+  body::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--fundo); z-index: 60; pointer-events: none; }
+  .ecra { position: relative; max-width: 480px; margin: 0 auto; padding: 16px 16px 32px; }
+  .escondido { display: none !important; }
+
+  .canelado { position: relative; overflow: hidden; border-radius: 26px; background: #120a3a; isolation: isolate; }
+  .canelado .orbe { position: absolute; z-index: -2; width: 115%; aspect-ratio: 1; left: 18%; top: -38%; border-radius: 50%;
+    background: radial-gradient(circle at 35% 40%, #b9a6ff 0%, #7c5cff 22%, #3d17ff 45%, rgba(20,6,80,0) 70%); }
+  .canelado .estrias { position: absolute; inset: 0; z-index: -1;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0, rgba(255,255,255,0) 7px, rgba(5,0,30,.32) 15px, rgba(255,255,255,.08) 17px);
+    -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+
+  .heroi { padding: 26px 22px 24px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 22px; }
+  .heroi img { height: 44px; align-self: flex-start; }
+  .rotulo { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--lilas); font-weight: 600; }
+  .heroi h1 { font-size: 34px; line-height: 1.02; margin: 6px 0 0; font-weight: 800; letter-spacing: -0.03em; }
+  .texto { color: var(--suave); font-size: 15px; line-height: 1.5; }
+  label { display: block; font-size: 13px; color: var(--suave); margin: 16px 0 7px; }
+  input { width: 100%; padding: 15px 16px; font-size: 17px; border-radius: 16px; font-family: inherit; border: 1px solid var(--linha); background: var(--vidro); color: var(--texto); outline: none; }
+  input:focus { border-color: var(--violeta); box-shadow: 0 0 0 4px rgba(124,92,255,.18); }
+  .pin { letter-spacing: .45em; text-align: center; font-size: 26px; }
+  .pin::placeholder { letter-spacing: normal; font-size: 16px; }
+  button { width: 100%; padding: 16px; font-size: 16px; font-weight: 700; border: 0; border-radius: 999px; font-family: inherit; background: var(--texto); color: #120a3a; cursor: pointer; }
+  button.secundario { background: var(--vidro); color: var(--texto); border: 1px solid var(--linha); font-weight: 600; }
+  button:disabled { opacity: .5; }
+  .erro-texto { color: #fca5a5; font-size: 14px; min-height: 20px; margin-top: 12px; text-align: center; line-height: 1.4; }
+
+  /* Scanner */
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .topo img { height: 30px; max-width: 96px; object-fit: contain; }
+  .topo .evento { font-size: 15px; font-weight: 700; }
+  .topo .porta { font-size: 12.5px; color: var(--suave); margin-top: 2px; }
+  .contador { text-align: right; }
+  .contador b { font-size: 28px; display: block; line-height: 1; font-weight: 800; letter-spacing: -0.02em; }
+  .contador span { font-size: 12px; color: var(--suave); }
+  .barra { height: 5px; background: var(--linha); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+  .barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--violeta-forte), var(--lilas)); transition: width .4s; }
+  .rede { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding: 9px 13px; border-radius: 12px; margin-bottom: 12px; background: rgba(34,197,94,.12); color: #86efac; }
+  .rede i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+  .rede.sem { background: rgba(245,158,11,.14); color: #fcd34d; }
+  .rede.envio { background: rgba(124,92,255,.18); color: var(--lilas); }
+  .rede span { margin-left: auto; font-weight: 500; opacity: .85; }
+
+  .camara { position: relative; border-radius: 28px; overflow: hidden; background: #000; aspect-ratio: 1 / 1; }
+  #leitor { position: absolute; inset: 0; }
+  #leitor video { width: 100% !important; height: 100% !important; object-fit: cover; }
+  #leitor img, #leitor div[style*="border"] { display: none !important; }
+  .mira { position: absolute; inset: 15%; pointer-events: none; }
+  .mira b { position: absolute; width: 38px; height: 38px; border: 4px solid #fff; border-radius: 6px; }
+  .mira b:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  .mira b:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+  .mira b:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+  .mira b:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  .camara .dica { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 13.5px; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+  .camara .parada { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 26px; text-align: center; }
+  .camara .parada button { width: auto; padding: 14px 26px; }
+  .accoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .manual { display: flex; gap: 10px; margin-top: 10px; }
+  .manual input { flex: 1; text-transform: uppercase; letter-spacing: .08em; }
+  .manual button { width: auto; padding: 0 22px; }
+
+  .ultimas { margin-top: 22px; }
+  .ultimas h2 { font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 6px; font-weight: 600; }
+  .ultimas ul { list-style: none; margin: 0; padding: 0; }
+  .ultimas li { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--linha); font-size: 15px; }
+  .ultimas .ponto { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .ultimas .h { margin-left: auto; color: var(--suave); font-size: 13px; white-space: nowrap; }
+  .ultimas .tag { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--ouro); color: #2a1a00; }
+  .ultimas .tag.fila { background: rgba(245,158,11,.2); color: #fcd34d; }
+  .vazio { color: var(--suave); font-size: 14px; }
+  /* Início: escolher Scanner ou Painel */
+  .marca-inicio svg { height: 22px; width: auto; }
+  .opcoes { display: grid; gap: 12px; }
+  .utilizador { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .form-pin { margin: 0; }
+  .ou { display: flex; align-items: center; gap: 12px; margin: 26px 0 4px; color: var(--suave); font-size: 13px; }
+  .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--linha); }
+  .cab-eventos { display: flex; align-items: flex-start; gap: 12px; margin: 8px 0 18px; }
+  .cab-eventos > div { flex: 1; }
+  .cab-eventos h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.02em; }
+  button.mini { width: auto; padding: 9px 16px; font-size: 14px; }
+  .seccao-ev { font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .1em; margin: 18px 0 10px; font-weight: 600; }
+  .ev-cartao { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 14px; border-radius: 20px; background: var(--vidro); border: 1px solid var(--linha); color: var(--texto); font-weight: 400; margin-bottom: 10px; }
+  .ev-cartao.antigo { opacity: .8; }
+  .ev-data { width: 52px; height: 56px; border-radius: 14px; background: rgba(124,92,255,.2); display: grid; place-items: center; align-content: center; flex: none; }
+  .ev-data b { font-size: 19px; line-height: 1; }
+  .ev-data small { font-size: 10.5px; color: var(--lilas); text-transform: uppercase; font-weight: 700; margin-top: 3px; }
+  .ev-cartao .q { flex: 1; min-width: 0; }
+  .ev-cartao .q b { display: block; font-size: 16px; }
+  .ev-cartao .q span { font-size: 13px; color: var(--suave); }
+  .ev-estado { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--suave); white-space: nowrap; }
+  .ev-estado.Activo { background: rgba(74,222,128,.14); color: #4ade80; }
+  .mudar-evento { background: none; color: var(--lilas); font-size: 14px; font-weight: 600; padding: 14px; margin-top: 6px; }
+  .opcao { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 18px; border-radius: 22px; background: var(--vidro); border: 1px solid var(--linha); color: var(--texto); font-weight: 400; }
+  .opcao .simb { width: 54px; height: 54px; flex: none; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(135deg, #7c5cff, #3d17ff); color: #fff; }
+  .opcao .simb svg { width: 32px; height: 32px; }
+  .opcao b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+  .opcao span { display: block; font-size: 13.5px; color: var(--suave); margin-top: 3px; line-height: 1.35; }
+  .opcao i { margin-left: auto; font-style: normal; color: var(--suave); font-size: 22px; }
+  .instalar { margin-top: 16px; padding: 16px; border-radius: 20px; background: rgba(243,196,107,.09); border: 1px solid rgba(243,196,107,.3); font-size: 14px; line-height: 1.45; color: #f5dcaa; }
+  .instalar > b { color: #fff; display: block; font-size: 15.5px; margin-bottom: 4px; }
+  .passos { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+  .passos li { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 14.5px; }
+  .passos li > i { width: 24px; height: 24px; flex: none; border-radius: 50%; background: rgba(243,196,107,.22); color: var(--ouro); font: 700 12.5px Inter; font-style: normal; display: grid; place-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 9px; background: rgba(255,255,255,.12); font-weight: 600; white-space: nowrap; }
+  .ico { width: 18px; height: 18px; vertical-align: -3px; }
+  .instalar .acoes2 { display: flex; gap: 8px; margin-top: 12px; }
+  .instalar .acoes2 button { padding: 12px; font-size: 14.5px; }
+  .seta-baixo { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ouro); font-size: 12.5px; font-weight: 700; pointer-events: none; animation: saltar 1.2s ease-in-out infinite; }
+  .seta-baixo svg { width: 34px; height: 34px; }
+  .seta-baixo.direita { left: auto; right: 14px; transform: none; animation-name: saltar2; }
+  @keyframes saltar2 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+  @keyframes saltar { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
+  .btn-instalar { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+  .btn-instalar svg { width: 20px; height: 20px; }
+  .voltar { background: none; color: var(--lilas); width: auto; padding: 4px 0 12px; font-weight: 600; font-size: 14px; display: inline-block; }
+  .sair { background: none; color: var(--suave); width: auto; padding: 8px 0; font-weight: 500; font-size: 13px; margin: 22px auto 0; display: block; }
+  .aviso-topo { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 20; max-width: 92vw; padding: 12px 16px; border-radius: 14px; background: rgba(30,20,70,.96); border: 1px solid var(--linha); font-size: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+
+  /* Resultado em ecrã inteiro */
+  #resultado { position: fixed; inset: 0; z-index: 10; overflow-y: auto; background: var(--fundo); color: #fff; }
+  #resultado .fundo { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
+  #resultado .fundo .orbe { position: absolute; z-index: -2; width: 150vmin; height: 150vmin; left: 50%; top: 44%; transform: translate(-50%, -50%); border-radius: 50%; }
+  #resultado .fundo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 44%, rgba(7,5,26,0) 0%, rgba(7,5,26,.2) 38%, rgba(7,5,26,.8) 72%, #07051a 100%); }
+  #resultado .fundo .estrias { position: absolute; inset: 0; z-index: -1;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0, rgba(255,255,255,0) 8px, rgba(5,0,30,.30) 17px, rgba(255,255,255,.07) 19px);
+    -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); }
+  .o-ok .orbe { background: radial-gradient(circle at 50% 45%, #c8ffdc 0%, #34d399 16%, #0e8f6a 32%, #2b1a8a 52%, rgba(7,5,26,0) 68%); }
+  .o-n1 .orbe { background: radial-gradient(circle at 50% 45%, #ffe9b8 0%, #f3c46b 15%, #b8702e 30%, #5b2bd6 48%, rgba(7,5,26,0) 66%); }
+  .o-n2 .orbe { background: radial-gradient(circle at 50% 45%, #e3ebff 0%, #8fb0ff 15%, #5a3bff 32%, #24117a 50%, rgba(7,5,26,0) 66%); }
+  .o-repetido .orbe { background: radial-gradient(circle at 50% 45%, #ffe9b3 0%, #f59e0b 18%, #a4471c 34%, #2a1060 54%, rgba(7,5,26,0) 70%); }
+  .o-invalido .orbe { background: radial-gradient(circle at 50% 45%, #ffd0d0 0%, #ef4444 18%, #8b1238 36%, #250a4a 56%, rgba(7,5,26,0) 72%); }
+  #resultado .fundo.escuro .orbe { width: 125vmin; height: 125vmin; top: -48vmin; transform: translateX(-50%); }
+  #resultado .fundo.escuro::after { background: linear-gradient(180deg, rgba(7,5,26,0) 0%, rgba(7,5,26,.25) 22%, rgba(7,5,26,.82) 46%, #07051a 70%); }
+
+  .res { position: relative; min-height: 100%; max-width: 480px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 20px 24px; display: flex; flex-direction: column; text-align: center; text-shadow: 0 1px 14px rgba(7,5,26,.45); }
+  .res.centro { justify-content: center; min-height: 100vh; }
+  .valida { display: inline-flex; align-items: center; gap: 7px; align-self: center; font-size: 13.5px; font-weight: 700; padding: 7px 14px; border-radius: 999px; background: rgba(34,197,94,.92); text-shadow: none; }
+  .valida svg { width: 16px; height: 16px; }
+  .nivel { align-self: center; margin-top: 14px; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; padding: 7px 13px; border-radius: 8px; color: #1b0f00; text-shadow: none; }
+  .nivel.n1 { background: var(--ouro); }
+  .nivel.n2 { background: #c7d6ff; color: #0d1450; }
+  .foto { width: 104px; height: 104px; border-radius: 50%; margin: 18px auto 12px; object-fit: cover; display: grid; place-items: center; font-size: 34px; font-weight: 800; background: rgba(255,255,255,.12); border: 3px solid rgba(255,255,255,.75); }
+  .nome { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+  .cargo { font-size: 15.5px; color: rgba(255,255,255,.85); margin-top: 6px; line-height: 1.35; }
+  .tratar { margin-top: 10px; font-size: 15px; color: rgba(255,255,255,.85); }
+  .tratar b { color: #fff; }
+  .caixas { display: flex; gap: 9px; margin-top: 18px; text-shadow: none; }
+  .caixas div { flex: 1; min-width: 0; padding: 12px 8px; border-radius: 16px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); }
+  .caixas small { display: block; font-size: 11.5px; color: rgba(255,255,255,.75); }
+  .caixas b { display: block; font-size: 20px; font-weight: 800; margin-top: 2px; overflow-wrap: anywhere; }
+  .fazer { margin-top: 12px; padding: 16px 16px 15px; border-radius: 18px; text-align: left; background: rgba(255,255,255,.94); color: #160c45; text-shadow: none; }
+  .fazer h3 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: #6b5cff; }
+  .fazer ol { margin: 0; padding-left: 20px; font-size: 17px; line-height: 1.38; font-weight: 650; }
+  .fazer ol li + li { margin-top: 5px; }
+  .fazer p { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.38; }
+  .avisados { margin-top: 12px; font-size: 13.5px; color: rgba(255,255,255,.85); }
+  .avisados b { color: #86efac; }
+  .avisados.falhou b { color: #fde68a; }
+  .entendido { margin-top: 18px; text-shadow: none; }
+  .toque { margin-top: 22px; font-size: 13.5px; color: rgba(255,255,255,.75); }
+  .icone-grande { width: 104px; height: 104px; margin: 0 auto 18px; }
+  .titulo-grande { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 6px; }
+  .extra { font-size: 17px; color: rgba(255,255,255,.9); margin: 6px 0 0; }
+  .guardado { margin-top: 14px; font-size: 13px; color: #fde68a; }
+
+  #carregar { position: fixed; inset: 0; background: rgba(7,5,26,.55); display: flex; align-items: center; justify-content: center; z-index: 9; }
+  .roda { width: 46px; height: 46px; border: 4px solid rgba(255,255,255,.2); border-top-color: var(--lilas); border-radius: 50%; animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* Entrada com PIN: reacção imediata */
+  button.a-carregar { opacity: .85; pointer-events: none; }
+  button.a-carregar::before { content: ''; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; margin-right: 9px; vertical-align: -2px; animation: gira .7s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  input.abanar { animation: abana .32s; border-color: #f87171 !important; }
+  @keyframes abana { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+</style>
+</head>
+<body>
+
+<!-- Início: Scanner ou Painel -->
+<section id="ecraInicio" class="ecra escondido">
+  <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
+    <div class="marca-inicio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-232 -1946 11639 2402"><g transform="translate(0 -1714) scale(19.370)"><rect x="8" y="8" width="24" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.28"/><rect x="38" y="8" width="24" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.28"/><rect x="38" y="38" width="24" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.28"/><rect x="68" y="38" width="24" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.28"/><rect x="8" y="68" width="24" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.28"/><rect x="68" y="68" width="24" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.28"/><rect x="8" y="38" width="24" height="24" rx="6" fill="#A28BFF"/><rect x="38" y="68" width="24" height="24" rx="6" fill="#A28BFF"/><rect x="68" y="8" width="24" height="24" rx="6" fill="#A28BFF"/></g><path transform="translate(2384 0)" fill="#FFFFFF" d="M72 0V-1490H714Q880 -1490 1004.5 -1429.5Q1129 -1369 1198.5 -1255.5Q1268 -1142 1268 -984Q1268 -824 1197.0 -714.0Q1126 -604 998.0 -548.0Q870 -492 700 -492H316V-806H618Q690 -806 741.0 -824.0Q792 -842 819.0 -881.0Q846 -920 846 -984Q846 -1048 819.0 -1088.0Q792 -1128 741.0 -1147.0Q690 -1166 618 -1166H476V0ZM878 0 514 -684H944L1318 0Z M1798.48 0H1362.48L1854.48 -1490H2406.48L2898.48 0H2462.48L2136.48 -1080H2124.48ZM1718.48 -588H2538.48V-286H1718.48Z M3618.96 18Q3424.96 18 3280.46 -39.5Q3135.96 -97 3055.96 -217.0Q2975.96 -337 2974.96 -524H3358.96Q3362.96 -456 3393.46 -409.0Q3423.96 -362 3479.46 -338.0Q3534.96 -314 3612.96 -314Q3677.96 -314 3721.96 -330.0Q3765.96 -346 3788.46 -374.5Q3810.96 -403 3810.96 -440Q3810.96 -474 3789.46 -499.5Q3767.96 -525 3718.96 -546.0Q3669.96 -567 3586.96 -584L3436.96 -616Q3239.96 -658 3126.46 -759.5Q3012.96 -861 3012.96 -1036Q3012.96 -1178 3089.96 -1284.5Q3166.96 -1391 3302.46 -1450.5Q3437.96 -1510 3614.96 -1510Q3795.96 -1510 3927.46 -1449.5Q4058.96 -1389 4130.46 -1279.5Q4201.96 -1170 4202.96 -1024H3814.96Q3809.96 -1097 3761.46 -1137.5Q3712.96 -1178 3614.96 -1178Q3552.96 -1178 3512.96 -1163.5Q3472.96 -1149 3453.96 -1123.0Q3434.96 -1097 3434.96 -1064Q3434.96 -1029 3455.46 -1002.5Q3475.96 -976 3520.46 -956.5Q3564.96 -937 3634.96 -922L3756.96 -896Q3879.96 -870 3968.46 -827.0Q4056.96 -784 4113.46 -726.5Q4169.96 -669 4196.46 -597.0Q4222.96 -525 4222.96 -440Q4222.96 -293 4150.46 -190.5Q4077.96 -88 3942.96 -35.0Q3807.96 18 3618.96 18Z M4309.4400000000005 -1164V-1490H5603.4400000000005V-1164H5155.4400000000005V0H4757.4400000000005V-1164Z M6113.92 0H5677.92L6169.92 -1490H6721.92L7213.92 0H6777.92L6451.92 -1080H6439.92ZM6033.92 -588H6853.92V-286H6033.92Z M8052.4 20Q7835.4 20 7670.9 -72.5Q7506.4 -165 7414.4 -336.0Q7322.4 -507 7322.4 -742Q7322.4 -988 7420.9 -1159.5Q7519.4 -1331 7684.4 -1420.5Q7849.4 -1510 8050.4 -1510Q8182.4 -1510 8295.9 -1472.5Q8409.4 -1435 8497.4 -1366.0Q8585.4 -1297 8638.9 -1203.5Q8692.4 -1110 8704.4 -998H8296.4Q8287.4 -1036 8266.9 -1066.0Q8246.4 -1096 8215.9 -1116.5Q8185.4 -1137 8145.9 -1147.5Q8106.4 -1158 8058.4 -1158Q7957.4 -1158 7885.4 -1109.5Q7813.4 -1061 7775.9 -969.0Q7738.4 -877 7738.4 -748Q7738.4 -617 7774.4 -524.0Q7810.4 -431 7880.9 -381.5Q7951.4 -332 8056.4 -332Q8148.4 -332 8209.9 -359.0Q8271.4 -386 8301.9 -435.5Q8332.4 -485 8332.4 -552L8402.4 -544H8062.4V-832H8722.4V-626Q8722.4 -422 8636.4 -277.5Q8550.4 -133 8398.9 -56.5Q8247.4 20 8052.4 20Z"/></svg></div>
+    <div><div class="rotulo" id="eventoInicio">Validação de entradas</div><h1>O que vai<br>fazer?</h1></div>
+  </div>
+  <div class="opcoes">
+    <button class="opcao" id="btnModoScanner"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30 V16 a6 6 0 0 1 6 -6 H30 M70 10 H84 a6 6 0 0 1 6 6 V30 M90 70 V84 a6 6 0 0 1 -6 6 H70 M30 90 H16 a6 6 0 0 1 -6 -6 V70"/></g><path d="M38 71 V29 H56 a11.5 11.5 0 0 1 0 23 H38 M52 52 L64 71" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>Scanner</b><span>Validar convites na porta</span></div><i>›</i></button>
+    <button class="opcao" id="btnModoPainel"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor" opacity=".3"><rect x="8" y="8" width="24" height="24" rx="6"/><rect x="38" y="8" width="24" height="24" rx="6"/><rect x="38" y="38" width="24" height="24" rx="6"/><rect x="68" y="38" width="24" height="24" rx="6"/><rect x="8" y="68" width="24" height="24" rx="6"/><rect x="68" y="68" width="24" height="24" rx="6"/></g><g fill="currentColor"><rect x="8" y="38" width="24" height="24" rx="6"/><rect x="38" y="68" width="24" height="24" rx="6"/><rect x="68" y="8" width="24" height="24" rx="6"/></g></svg></div><div><b>Painel</b><span>Coordenação: entradas ao vivo e avisos</span></div><i>›</i></button>
+  </div>
+  <button class="mudar-evento" id="btnMudarEvento">Os meus eventos ou outro evento</button>
+  <button class="btn-instalar escondido" id="btnInstalar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13"/><path d="M6 12l6 6 6-6"/><path d="M5 21h14"/></svg>Instalar a app RASTAG</button>
+  <div class="instalar escondido" id="dicaIphone"><b>Instale a app no iPhone</b>Os avisos do painel só funcionam com a app no ecrã principal.
+    <ol class="passos">
+      <li class="escondido" id="passoPontos"><i>1</i><span>Toque em <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span> em baixo, à direita</span></li>
+      <li><i id="numPartilhar">1</i><span>Toque em <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>Partilhar</span> <span id="ondePartilhar">em baixo</span></span></li>
+      <li><i id="numAdicionar">2</i><span>Escolha <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>Adicionar ao ecrã principal</span></span></li>
+      <li><i id="numAbrir">3</i><span>Abra o RASTAG pelo ícone</span></li>
+    </ol>
+  </div>
+  <div class="instalar escondido" id="dicaNavegador"><b>Abra este link no <span id="nomeNavegador">navegador</span></b>Dentro desta app não é possível instalar o RASTAG.
+    <ol class="passos">
+      <li><i>1</i><span>Toque em <span class="chip"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></span> no canto do ecrã</span></li>
+      <li><i>2</i><span>Escolha "Abrir no <span class="nomeNavegador2">navegador</span>"</span></li>
+    </ol>
+    <div class="acoes2"><button class="secundario" id="btnCopiarLink">Copiar link</button><button class="escondido" id="btnAbrirChrome">Abrir no Chrome</button></div>
+  </div>
+  <div class="seta-baixo escondido" id="setaPartilhar">Partilhar<svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13"/><path d="M6 12l6 6 6-6"/><path d="M5 21h14"/></svg></div>
+</section>
+
+<!-- Conta do cliente ou código de um evento (quando a app ainda não tem evento) -->
+<section id="ecraConta" class="ecra escondido">
+  <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
+    <div><div class="rotulo">RASTAG</div><h1>Entrar</h1></div>
+  </div>
+  <label for="pinConta">Cliente RASTAG: o PIN da sua conta</label>
+  <form id="formConta" class="form-pin" autocomplete="on">
+  <input class="utilizador" type="text" name="username" autocomplete="username" value="Conta RASTAG" tabindex="-1" aria-hidden="true">
+  <input id="pinConta" class="pin" type="password" name="password" maxlength="6" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN">
+  </form>
+  <div style="height:10px"></div>
+  <button id="btnConta">Ver os meus eventos</button>
+  <div id="erroConta" class="erro-texto"></div>
+  <p class="texto" style="text-align:center;font-size:14px;margin:4px 0 0">Ainda não tem conta? <a href="registo/" style="color:var(--lilas);font-weight:600">Experimente grátis</a></p>
+  <div class="ou"><span>ou</span></div>
+  <label for="codigoEvento">Equipa de um evento: o código do evento</label>
+  <input id="codigoEvento" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código do evento">
+  <div style="height:10px"></div>
+  <button class="secundario" id="btnCodigoEvento">Entrar no evento</button>
+  <div id="erroCodigo" class="erro-texto"></div>
+</section>
+
+<!-- Os meus eventos (cliente com conta) -->
+<section id="ecraEventos" class="ecra escondido">
+  <div class="cab-eventos"><div><h1 id="nomeConta">Os meus eventos</h1><div class="texto" id="subConta"></div></div><button class="secundario mini" id="btnSairConta">Sair</button></div>
+  <div id="listaEventos"><p class="texto">A carregar...</p></div>
+  <button class="secundario" id="btnOutroEvento" style="margin-top:14px">Entrar noutro evento com um código</button>
+</section>
+
+<!-- 0. Sem ligação ao sistema configurada -->
+<section id="ecraLigar" class="ecra escondido">
+  <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
+    <div><div class="rotulo">RASTAG · Equipa da porta</div><h1>Ligar ao<br>evento</h1></div>
+  </div>
+  <p class="texto">Abra o link que a coordenação enviou. Se já o tem copiado, cole-o aqui.</p>
+  <input id="linkSistema" placeholder="https://..." autocomplete="off" autocapitalize="off">
+  <div style="height:14px"></div>
+  <button id="btnLigar">Ligar</button>
+  <div id="erroLigar" class="erro-texto"></div>
+</section>
+
+<!-- 1. Entrada com PIN -->
+<section id="ecraPin" class="ecra escondido">
+  <button class="voltar" id="btnVoltarPin">‹ Início</button>
+  <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
+    <img id="logoPin" class="escondido" alt="">
+    <div><div class="rotulo">RASTAG · Equipa da porta</div><h1>Validação<br>de entradas</h1></div>
+  </div>
+  <label for="porta">O seu nome (opcional)</label>
+  <input id="porta" placeholder="Ex.: Carla" autocomplete="off">
+  <label for="pin">PIN</label>
+  <form id="formPin" class="form-pin" autocomplete="on">
+  <input class="utilizador" type="text" name="username" autocomplete="username" id="utilPin" tabindex="-1" aria-hidden="true">
+  <input id="pin" class="pin" type="password" name="password" maxlength="6" placeholder="PIN" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </form>
+  <div style="height:20px"></div>
+  <button id="btnEntrar">Entrar</button>
+  <div id="erroPin" class="erro-texto"></div>
+</section>
+
+<!-- 2. Scanner -->
+<section id="ecraScanner" class="ecra escondido">
+  <div class="topo">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+      <img id="logoTopo" class="escondido" alt="">
+      <div style="min-width:0"><div class="evento" id="nomeEvento">Evento</div><div class="porta" id="nomePorta"></div></div>
+    </div>
+    <div class="contador"><b id="cPresentes">0</b><span>de <span id="cTotal">0</span> entraram</span></div>
+  </div>
+  <div class="barra"><i id="barra"></i></div>
+  <div class="rede" id="rede"><i></i><b id="redeTexto">Com rede</b><span id="redeDetalhe"></span></div>
+
+  <div class="camara">
+    <div id="leitor"></div>
+    <div class="mira"><b></b><b></b><b></b><b></b></div>
+    <div class="dica" id="dicaCamara">Aponte ao QR do convite</div>
+    <div class="parada canelado escondido" id="camaraParada"><div class="orbe"></div><div class="estrias"></div>
+      <div class="texto" id="camaraMotivo" style="color:#fff">A câmara está desligada.</div>
+      <button id="btnCamara">Ligar câmara</button>
+    </div>
+  </div>
+
+  <div class="accoes">
+    <button class="secundario" id="btnFoto">Tirar foto</button>
+    <button class="secundario" id="btnManual">Escrever código</button>
+  </div>
+  <input id="ficheiro" type="file" accept="image/*" capture="environment" class="escondido">
+  <div class="manual escondido" id="caixaManual">
+    <input id="codigoManual" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters">
+    <button id="btnValidarManual">Validar</button>
+  </div>
+
+  <div class="ultimas"><h2>Últimas leituras</h2><ul id="lista"><li class="vazio">Ainda não houve leituras.</li></ul></div>
+  <button class="sair" id="btnSair">Sair</button>
+  <div id="leitorFicheiro" class="escondido"></div>
+</section>
+
+<div id="resultado" class="escondido"></div>
+<div id="carregar" class="escondido"><div class="roda"></div></div>
+<div id="avisoTopo" class="aviso-topo escondido"></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ================= guardar no telemóvel ================= */
+  /* ================= evento (vários clientes) =================
+     O link traz ?e=CODIGO. Tudo o que fica guardado no telemóvel é separado por evento. */
+  var EV = (function () {
+    var m = (location.search + '&' + location.hash).match(/[?&#]e=([A-Za-z0-9]{4,12})/);
+    var e = m ? m[1].toUpperCase() : '';
+    try { if (e) localStorage.setItem('rastag_ev', e); else e = localStorage.getItem('rastag_ev') || ''; } catch (x) {}
+    return e;
+  })();
+  var GERAIS = { qr_servidor: 1, rastag_ev: 1 };
+  function chave(k) { return EV && !GERAIS[k] ? EV + ':' + k : k; }
+  // Os PINs ficam só na sessão (enquanto a app está aberta); o resto fica guardado no telemóvel
+  var SESSAO = { qr_pin: 1, painel_pin: 1 };
+  function caixa(k) { return SESSAO[k] ? sessionStorage : localStorage; }
+  function guardar(k, v) { try { caixa(k).setItem(chave(k), typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
+  function ler(k) { try { return caixa(k).getItem(chave(k)) || ''; } catch (e) { return ''; } }
+  function lerJson(k, padrao) { try { return JSON.parse(localStorage.getItem(chave(k))) || padrao; } catch (e) { return padrao; } }
+  function apagar(k) { try { caixa(k).removeItem(chave(k)); } catch (e) {} }
+
+  var estado = {
+    servidor: '', pin: ler('qr_pin'), porta: ler('qr_porta'),
+    lista: lerJson('qr_lista', []), fila: lerJson('qr_fila', []),
+    evento: ler('qr_evento'), logo: ler('qr_logo'),
+    online: true, aEnviar: false
+  };
+  var indice = {};
+  function reindexar() { indice = {}; estado.lista.forEach(function (p) { indice[p.codigo] = p; }); }
+  reindexar();
+
+  /* ================= ligação ao sistema (link do Apps Script) ================= */
+  function urlDe(txt) {
+    txt = String(txt || '').trim();
+    var m = txt.match(/macros\/s\/([\w-]{20,})/) || txt.match(/[?&]s=([\w-]{20,})/) || txt.match(/^([\w-]{30,})$/);
+    return m ? 'https://script.google.com/macros/s/' + m[1] + '/exec' : '';
+  }
+  // O endereço publicado na app manda; o guardado no telemóvel só serve se a app não tiver nenhum
+  estado.servidor = urlDe(location.search) || urlDe(location.hash) || (window.RASTAG && RASTAG.api) || ler('qr_servidor') || '';
+  var apiTeste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; // só para testes locais
+  if (apiTeste) estado.servidor = decodeURIComponent(apiTeste);
+  if (estado.servidor) guardar('qr_servidor', estado.servidor);
+
+  function servidor(pedido, espera) {
+    if (EV) pedido.ev = EV;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, espera || 9000);
+    return fetch(estado.servidor, { method: 'POST', body: JSON.stringify(pedido), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(t); marcarRede(true); return j; })
+      .catch(function (e) { clearTimeout(t); marcarRede(false); var x = new Error('rede'); x.rede = true; throw x; });
+  }
+
+  /* ================= ecrãs ================= */
+  function mostrarEcra(id) {
+    ['ecraInicio', 'ecraLigar', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
+  }
+  function aviso(txt, ms) {
+    var a = $('avisoTopo'); a.textContent = txt; a.classList.remove('escondido');
+    clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.classList.add('escondido'); }, ms || 3500);
+  }
+
+  $('btnLigar').onclick = function () {
+    var u = urlDe($('linkSistema').value);
+    if (!u) { $('erroLigar').textContent = 'Este link não parece ser o do sistema.'; return; }
+    estado.servidor = u; guardar('qr_servidor', u); inicio();
+  };
+
+  /* ================= início: Scanner ou Painel ================= */
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var instalada = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  /* ---------- ajudar a instalar a app ---------- */
+  var ua = navigator.userAgent;
+  var android = /android/i.test(ua);
+  // Browsers dentro de outras apps (Instagram, Facebook, TikTok, LinkedIn...): aí não dá para instalar
+  var dentroDeApp = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|LinkedInApp|Line\/|Snapchat|Twitter|GSA\//i.test(ua) || (android && /; wv\)/.test(ua));
+  if (!instalada) {
+    if (dentroDeApp) {
+      var nav = ios ? 'Safari' : 'Chrome';
+      $('nomeNavegador').textContent = nav;
+      Array.prototype.forEach.call(document.querySelectorAll('.nomeNavegador2'), function (e) { e.textContent = nav; });
+      $('dicaNavegador').classList.remove('escondido');
+      if (android) $('btnAbrirChrome').classList.remove('escondido');
+    } else if (ios) {
+      $('dicaIphone').classList.remove('escondido');
+      var ipad = /ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var chromeIos = /CriOS|EdgiOS|FxiOS/.test(ua);
+      var versao = +((ua.match(/OS (\d+)_/) || [])[1] || 0);
+      if (ipad || chromeIos) $('ondePartilhar').textContent = chromeIos ? 'no canto de cima' : 'em cima';
+      else if (versao >= 26) {
+        // iOS 26: o Partilhar está dentro do menu "⋯", em baixo à direita
+        $('passoPontos').classList.remove('escondido');
+        $('numPartilhar').textContent = '2'; $('numAdicionar').textContent = '3'; $('numAbrir').textContent = '4';
+        $('ondePartilhar').textContent = '';
+        $('setaPartilhar').firstChild.textContent = 'Toque em ⋯';
+        $('setaPartilhar').classList.add('direita');
+        $('setaPartilhar').classList.remove('escondido');
+      } else $('setaPartilhar').classList.remove('escondido'); // Safari do iPhone: o Partilhar está em baixo, ao centro
+    }
+  }
+  $('btnCopiarLink').onclick = function () {
+    var feito = function () { $('btnCopiarLink').textContent = 'Link copiado'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(feito, function () { prompt('Copie o link:', location.href); });
+    else prompt('Copie o link:', location.href);
+  };
+  $('btnAbrirChrome').onclick = function () {
+    location.href = 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;end';
+  };
+  // Android e computador: o Chrome deixa mostrar um botão que abre a janela de instalação
+  var pedidoInstalar = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); pedidoInstalar = e;
+    if (!dentroDeApp) $('btnInstalar').classList.remove('escondido');
+  });
+  window.addEventListener('appinstalled', function () { $('btnInstalar').classList.add('escondido'); });
+  $('btnInstalar').onclick = function () {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    pedidoInstalar.userChoice.then(function (r) { if (r.outcome === 'accepted') $('btnInstalar').classList.add('escondido'); pedidoInstalar = null; });
+  };
+  // A seta só faz sentido no início
+  var mostrarEcraOriginal = mostrarEcra;
+  mostrarEcra = function (id) { mostrarEcraOriginal(id); if (id !== 'ecraInicio') $('setaPartilhar').classList.add('escondido'); };
+  $('btnModoScanner').onclick = function () { guardar('qr_modo', 'scanner'); modoScanner(); };
+  $('btnModoPainel').onclick = function () { guardar('qr_modo', 'painel'); location.href = 'painel/'; };
+  $('btnVoltarPin').onclick = function () { mostrarEcra('ecraInicio'); };
+
+  /* ================= conta do cliente e mudar de evento =================
+     O cliente entra uma vez com o PIN da conta e a app abre sempre na lista dos seus eventos.
+     Quem trabalha em vários eventos muda de evento com o código, sem reinstalar a app. */
+  function caixaG(k) { return k === 'rastag_conta_pin' ? sessionStorage : localStorage; }
+  function lerG(k) { try { return caixaG(k).getItem(k) || ''; } catch (e) { return ''; } }
+  function guardarG(k, v) { try { if (v) caixaG(k).setItem(k, v); else caixaG(k).removeItem(k); } catch (e) {} }
+  function pedirConta(o) {
+    o.pin = lerG('rastag_conta_pin') || o.pin;
+    return fetch(estado.servidor, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); });
+  }
+  var MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  function diaMes(txt) {
+    var iso = window.RASTAG_UI ? RASTAG_UI.dataIso(txt) : '';
+    var m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? { d: +m[3], m: MESES[+m[2] - 1], t: new Date(+m[1], +m[2] - 1, +m[3]).getTime() } : { d: '·', m: '', t: 0 };
+  }
+  function mostrarEventos(r) {
+    $('nomeConta').textContent = 'Os meus eventos';
+    $('subConta').textContent = r.conta.nome;
+    var ev = r.eventos || [];
+    var cartao = function (e) {
+      var dm = diaMes(e.data);
+      return '<button class="ev-cartao' + (e.estado === 'Terminado' ? ' antigo' : '') + '" data-ev="' + esc(e.codigo) + '"><div class="ev-data"><b>' + dm.d + '</b><small>' + dm.m + '</small></div>' +
+        '<div class="q"><b>' + esc(e.evento) + '</b><span>' + esc(/^\d{4}-\d{2}-\d{2}$/.test(e.data || '') && window.RASTAG_UI ? RASTAG_UI.dataTexto(e.data) : (e.data || 'Sem data')) + '</span></div><span class="ev-estado ' + esc(e.estado) + '">' + esc(e.estado === 'Terminado' ? 'Relatório' : e.estado) + '</span></button>';
+    };
+    var actuais = ev.filter(function (e) { return e.estado !== 'Terminado'; }), antigos = ev.filter(function (e) { return e.estado === 'Terminado'; });
+    $('listaEventos').innerHTML = !ev.length ? '<p class="texto">Ainda não tem eventos. Quando a RASTAG activar o seu evento, ele aparece aqui.</p>' :
+      (actuais.length ? '<div class="seccao-ev">Em curso</div>' + actuais.map(cartao).join('') : '') +
+      (antigos.length ? '<div class="seccao-ev">Anteriores</div>' + antigos.map(cartao).join('') : '');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'), function (b) { b.onclick = function () { abrirEventoConta(b.getAttribute('data-ev'), b); }; });
+    mostrarEcra('ecraEventos');
+    // Conta acabada de criar: abre logo o evento (e o painel abre o "Configurar evento")
+    var abrir = ''; try { abrir = sessionStorage.getItem('rastag_abrir_evento') || ''; sessionStorage.removeItem('rastag_abrir_evento'); } catch (e) {}
+    var bAbrir = abrir && document.querySelector('[data-ev="' + abrir + '"]');
+    if (bAbrir) abrirEventoConta(abrir, bAbrir);
+  }
+  function abrirEventoConta(cod, b) {
+    var q = b.querySelector('.ev-estado'); if (q) q.textContent = 'A abrir...';
+    pedirConta({ accao: 'contaEvento', ev: cod }).then(function (r) {
+      if (!r || !r.ok) { if (q) q.textContent = 'Erro'; alert((r && r.erro) || 'Não foi possível abrir.'); return; }
+      // O painel deste evento entra sozinho com o PIN de administração
+      try { localStorage.setItem('rastag_ev', cod); sessionStorage.setItem(cod + ':painel_pin', r.pinAdmin); localStorage.setItem(cod + ':qr_modo', 'painel'); } catch (e) {}
+      try { if (r.estado === 'Terminado') sessionStorage.setItem('rastag_aba', 'rel'); } catch (e) {}
+      location.href = 'painel/?e=' + encodeURIComponent(cod);
+    }).catch(function () { if (q) q.textContent = 'Sem rede'; });
+  }
+  function entrarConta(pin) {
+    var b = $('btnConta');
+    b.classList.add('a-carregar'); b.disabled = true; b.textContent = 'A verificar...'; $('erroConta').textContent = '';
+    fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'contaEntrar', pin: pin }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+      b.classList.remove('a-carregar'); b.disabled = false; b.textContent = 'Ver os meus eventos';
+      if (!r || !r.ok) {
+        guardarG('rastag_conta_pin', '');
+        $('erroConta').textContent = (window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'PIN errado.';
+        var i = $('pinConta'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar');
+        mostrarEcra('ecraConta'); return;
+      }
+      guardarG('rastag_conta_pin', pin); guardarG('rastag_tem_conta', '1');
+      mostrarEventos(r);
+    }).catch(function () {
+      b.classList.remove('a-carregar'); b.disabled = false; b.textContent = 'Ver os meus eventos';
+      $('erroConta').textContent = 'Sem ligação. Tente de novo.';
+      if (!$('ecraConta').classList.contains('escondido')) return;
+      mostrarEcra('ecraConta');
+    });
+  }
+  $('btnConta').onclick = function () { var p = $('pinConta').value.trim(); if (p.length !== 6) { $('erroConta').textContent = 'O PIN tem 6 caracteres.'; return; } entrarConta(p); };
+  $('pinConta').addEventListener('input', function () { $('erroConta').textContent = ''; if ($('pinConta').value.trim().length === 6 && !$('btnConta').disabled) $('btnConta').click(); });
+  $('btnCodigoEvento').onclick = function () {
+    var c = $('codigoEvento').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.length < 4) { $('erroCodigo').textContent = 'Escreva o código do evento (está no link que recebeu).'; return; }
+    try { localStorage.setItem('rastag_ev', c); } catch (e) {}
+    location.href = './?e=' + c;
+  };
+  $('codigoEvento').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnCodigoEvento').click(); });
+  $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); guardarG('rastag_tem_conta', ''); $('pinConta').value = ''; mostrarEcra('ecraConta'); };
+  $('btnOutroEvento').onclick = function () { mostrarEcra('ecraConta'); $('codigoEvento').focus(); };
+  $('btnMudarEvento').onclick = function () {
+    try { localStorage.removeItem('rastag_ev'); } catch (e) {}
+    if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); } else mostrarEcra('ecraConta');
+  };
+
+  // Formulários do PIN: o Enter do teclado entra; o nome de utilizador escondido diz ao gestor de palavras-passe de que evento é o PIN
+  ['formPin', 'formConta'].forEach(function (id) { $(id).addEventListener('submit', function (e) { e.preventDefault(); }); });
+  $('pinConta').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnConta').click(); });
+  $('utilPin').value = 'RASTAG ' + (EV || 'porta');
+
+  function inicio() {
+    if (!estado.servidor) { mostrarEcra('ecraLigar'); return; }
+    // Sistema com vários clientes e sem evento escolhido: a conta do cliente ou o código de um evento
+    if (!EV && window.RASTAG && estado.servidor === RASTAG.api) {
+      if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); }
+      else mostrarEcra('ecraConta');
+      return;
+    }
+    // Cliente com conta que voltou ao início: a lista dos seus eventos (pede o PIN se a app foi fechada)
+    if (lerG('rastag_tem_conta') && ler('qr_modo') !== 'scanner' && !/[?&]e=/.test(location.search)) {
+      if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); } else mostrarEcra('ecraConta');
+      return;
+    }
+    if (estado.evento) $('eventoInicio').textContent = estado.evento;
+    // Quem estava a validar na porta volta directo ao scanner (ex.: a app fechou a meio do evento)
+    if (/[?&#]scanner/.test(location.search + location.hash) || (ler('qr_modo') === 'scanner' && estado.lista.length)) { modoScanner(); return; }
+    // Quem usa o painel volta ao painel (que pede o PIN se a app foi fechada)
+    if (ler('qr_modo') === 'painel') { location.replace('painel/'); return; }
+    mostrarEcra('ecraInicio');
+  }
+
+  function modoScanner() {
+    if (estado.logo) { $('logoPin').src = estado.logo; $('logoPin').classList.remove('escondido'); }
+    $('porta').value = estado.porta;
+    if (estado.pin && estado.lista.length) { abrirScanner(); actualizarLista(); }
+    else mostrarEcra('ecraPin');
+  }
+
+  /* ================= entrar ================= */
+  $('btnEntrar').onclick = function () { entrar($('pin').value.trim(), $('porta').value.trim()); };
+  $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
+
+  /* Entrada com PIN: o botão reage logo (PIN de 6 caracteres: ao 6.º entra sozinho) */
+  var aVerificar = false;
+  function estadoEntrar(on) {
+    aVerificar = on;
+    var b = $('btnEntrar'); b.disabled = on; b.classList.toggle('a-carregar', on); b.textContent = on ? 'A verificar...' : 'Entrar';
+  }
+  function pinErrado(msg) {
+    estadoEntrar(false);
+    $('erroPin').textContent = msg;
+    var i = $('pin'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar'); i.focus();
+  }
+  $('pin').addEventListener('input', function () {
+    $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
+    if (!aVerificar && $('pin').value.trim().length === 6) $('btnEntrar').click(); // o PIN tem sempre 6 caracteres: entra sozinho
+  });
+
+  function entrar(pin, porta) {
+    if (!pin) { $('erroPin').textContent = 'Escreva o PIN.'; return; }
+    if (aVerificar) return;
+    estadoEntrar(true); $('erroPin').textContent = '';
+    servidor({ accao: 'entrar', pin: pin }, 20000).then(function (r) {
+      if (!r || !r.ok) { pinErrado((window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'PIN errado ou sem acesso ao scanner.'); return; }
+      estadoEntrar(false);
+      // O acesso da porta já traz o nome (ex.: "Porta principal"); quem escreveu o seu nome fica com ele
+      if (!porta) porta = (r.sessao && r.sessao.nome) || 'Porta';
+      else if (r.sessao && r.sessao.nome && !r.sessao.generico && r.sessao.papel === 'Porta' && porta.indexOf(r.sessao.nome) === -1) porta = porta + ', ' + r.sessao.nome;
+      estado.pin = pin; estado.porta = porta;
+      guardar('qr_pin', pin); guardar('qr_porta', porta);
+      receberLista(r);
+      abrirScanner();
+    }).catch(function () {
+      estadoEntrar(false);
+      // Sem rede: só entra se este telemóvel já tinha a lista e o PIN é o mesmo
+      if (estado.lista.length && pin === ler('qr_pin_ultimo')) {
+        estado.pin = pin; estado.porta = porta || ler('qr_porta') || 'Porta'; guardar('qr_pin', pin); guardar('qr_porta', estado.porta);
+        abrirScanner(); aviso('Sem rede. A usar a lista guardada neste telemóvel.');
+      } else {
+        $('erroPin').textContent = 'Sem ligação. Para entrar pela primeira vez neste telemóvel é preciso rede.';
+      }
+    });
+  }
+
+  function receberLista(r) {
+    estado.lista = r.lista || [];
+    // Entradas ainda por enviar continuam marcadas como presentes
+    estado.fila.forEach(function (x) {
+      var p = estado.lista.find(function (q) { return q.codigo === x.codigo; });
+      if (p && !p.presente) { p.presente = true; p.hora = horaDe(x.t); p.validadoPor = x.porta; }
+    });
+    reindexar();
+    estado.evento = r.evento || ''; estado.logo = r.logotipo || '';
+    guardar('qr_lista', estado.lista); guardar('qr_evento', estado.evento); guardar('qr_logo', estado.logo);
+    guardar('qr_pin_ultimo', estado.pin); guardar('qr_lista_t', String(Date.now()));
+  }
+
+  function abrirScanner() {
+    $('nomeEvento').textContent = estado.evento || 'Evento';
+    $('nomePorta').textContent = estado.porta;
+    if (estado.logo) { $('logoTopo').src = estado.logo; $('logoTopo').classList.remove('escondido'); }
+    mostrarEcra('ecraScanner');
+    contador(); desenharRede(); desenharLeituras();
+    // Este telemóvel está na porta: deixa de receber os avisos do painel enquanto valida
+    var tokenAvisos = ler('painel_avisos_token');
+    if (tokenAvisos) servidor({ accao: 'modo', pin: estado.pin, token: tokenAvisos, modo: 'scanner' }, 20000).catch(function () {});
+    ligarCamara();
+  }
+
+  // Lista completa de novo (convidados acrescentados, mudanças de mesa)
+  function actualizarLista() {
+    if (!estado.pin) return;
+    servidor({ accao: 'entrar', pin: estado.pin }, 20000).then(function (r) {
+      if (!r.ok) { sair(); $('erroPin').textContent = 'O PIN mudou. Entre de novo.'; return; }
+      receberLista(r); contador();
+      $('nomeEvento').textContent = estado.evento || 'Evento';
+    }).catch(function () {});
+  }
+
+  $('btnSair').onclick = function () {
+    if (estado.fila.length && !confirm('Há ' + estado.fila.length + ' entrada(s) por enviar. Se sair, ficam guardadas neste telemóvel e são enviadas quando voltar a entrar. Sair?')) return;
+    sair();
+  };
+  function sair() {
+    desligarCamara();
+    estado.pin = ''; apagar('qr_pin'); $('pin').value = '';
+    guardar('qr_modo', '');
+    mostrarEcra('ecraInicio');
+  }
+
+  /* ================= câmara ao vivo ================= */
+  var leitor = null, aLer = false;
+  function ligarCamara() {
+    $('camaraParada').classList.add('escondido');
+    if (typeof Html5Qrcode === 'undefined') { camaraParada('O leitor não carregou. Use "Tirar foto".'); return; }
+    if (aLer) return;
+    leitor = leitor || new Html5Qrcode('leitor', { verbose: false });
+    leitor.start({ facingMode: 'environment' }, { fps: 12, qrbox: function (w, h) { var s = Math.floor(Math.min(w, h) * 0.72); return { width: s, height: s }; } },
+      aoLer, function () {})
+      .then(function () { aLer = true; })
+      .catch(function (e) { camaraParada('Não foi possível abrir a câmara. Dê autorização à câmara ou use "Tirar foto".'); });
+  }
+  function camaraParada(motivo) { $('camaraMotivo').textContent = motivo; $('camaraParada').classList.remove('escondido'); }
+  function desligarCamara() { if (leitor && aLer) { leitor.stop().catch(function () {}); aLer = false; } }
+  $('btnCamara').onclick = ligarCamara;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) desligarCamara();
+    else if (!$('ecraScanner').classList.contains('escondido')) ligarCamara();
+  });
+
+  var ocupado = false, ultimo = { codigo: '', ate: 0 };
+  function aoLer(texto) {
+    var c = limpar(texto);
+    if (ocupado || !c) return;
+    if (c === ultimo.codigo && Date.now() < ultimo.ate) return; // o mesmo QR ainda à frente da câmara
+    validar(c);
+  }
+
+  /* ================= foto e código escrito ================= */
+  $('btnFoto').onclick = function () { $('ficheiro').click(); };
+  $('ficheiro').onchange = function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    $('carregar').classList.remove('escondido');
+    lerFoto(f).then(function (t) { $('carregar').classList.add('escondido'); if (t) validar(limpar(t)); else mostrar({ estado: 'invalido', semLeitura: true }); });
+  };
+  function lerFoto(f) {
+    return (window.createImageBitmap ? createImageBitmap(f) : new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = URL.createObjectURL(f); }))
+      .then(function (img) {
+        var tam = [1000, 1400, 700, 1900, 500];
+        for (var k = 0; k < tam.length; k++) {
+          var e = Math.min(1, tam[k] / Math.max(img.width, img.height));
+          var w = Math.round(img.width * e), h = Math.round(img.height * e);
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0, w, h);
+          var r = window.jsQR ? jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' }) : null;
+          if (r && r.data) return r.data;
+        }
+        return new Html5Qrcode('leitorFicheiro').scanFile(f, false).catch(function () { return ''; });
+      }).catch(function () { return ''; });
+  }
+  $('btnManual').onclick = function () { $('caixaManual').classList.toggle('escondido'); $('codigoManual').focus(); };
+  $('btnValidarManual').onclick = function () { var c = limpar($('codigoManual').value); if (c) { $('codigoManual').value = ''; validar(c); } };
+  $('codigoManual').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnValidarManual').click(); });
+
+  function limpar(t) {
+    t = String(t || '').trim();
+    var m = t.match(/[?&]convite=([^&#]+)/); if (m) t = decodeURIComponent(m[1]);
+    return t.toUpperCase().replace(/\s+/g, '');
+  }
+
+  /* ================= validar: com rede no servidor, sem rede no telemóvel ================= */
+  function validar(codigo) {
+    ocupado = true;
+    $('carregar').classList.remove('escondido');
+    var tentarServidor = navigator.onLine !== false && !estado.fila.length;
+    var p = tentarServidor
+      ? servidor({ accao: 'validar', codigo: codigo, pin: estado.pin, porta: estado.porta, adiarAviso: true, token: ler('painel_avisos_token') }, 9000).catch(function () { return null; })
+      : Promise.resolve(null);
+    p.then(function (r) {
+      $('carregar').classList.add('escondido');
+      if (r && r.estado === 'pin') { ocupado = false; sair(); $('erroPin').textContent = 'O PIN mudou. Entre de novo.'; return; }
+      if (r && r.estado) {
+        var q = indice[limpar(r.codigo || codigo)];
+        if (q && (r.estado === 'ok' || r.estado === 'repetido')) { q.presente = true; q.hora = r.hora; q.validadoPor = r.validadoPor || (r.estado === 'ok' ? estado.porta : q.validadoPor); guardar('qr_lista', estado.lista); }
+        mostrar(r);
+        // O aviso à coordenação sai num segundo pedido, para o ecrã não esperar por ele
+        if (r.avisar) servidor({ accao: 'avisar', codigo: r.codigo || codigo, pin: estado.pin, token: ler('painel_avisos_token') }, 25000).catch(function () {});
+      } else {
+        mostrar(validarLocal(codigo));
+      }
+      contador();
+    });
+  }
+
+  function validarLocal(codigo) {
+    var p = indice[codigo];
+    if (!p) return { estado: 'invalido', codigo: codigo, local: true };
+    if (p.desactivado) return { estado: 'invalido', desactivado: true, codigo: codigo, nome: p.nome, local: true };
+    if (p.presente) return Object.assign({}, p, { estado: 'repetido', local: true });
+    var agora = Date.now();
+    p.presente = true; p.hora = horaDe(agora); p.validadoPor = estado.porta;
+    estado.fila.push({ id: agora.toString(36) + Math.random().toString(36).slice(2, 6), codigo: codigo, porta: estado.porta, t: agora });
+    guardar('qr_lista', estado.lista); guardar('qr_fila', estado.fila);
+    desenharRede();
+    setTimeout(enviarFila, 500);
+    return Object.assign({}, p, { estado: 'ok', local: true });
+  }
+
+  /* ================= enviar o que ficou guardado ================= */
+  function enviarFila() {
+    if (!estado.fila.length || estado.aEnviar || !estado.pin) return;
+    estado.aEnviar = true; desenharRede();
+    var lote = estado.fila.slice(0, 50);
+    servidor({ accao: 'sincronizar', pin: estado.pin, leituras: lote }, 30000).then(function (r) {
+      estado.aEnviar = false;
+      if (r.erro === 'pin') { desenharRede(); return; }
+      var feitos = {}; var duplicados = 0;
+      (r.resultados || []).forEach(function (x) { feitos[x.id] = true; if (x.estado === 'duplicado') duplicados++; });
+      estado.fila = estado.fila.filter(function (x) { return !feitos[x.id]; });
+      guardar('qr_fila', estado.fila);
+      juntarPresentes(r.presentes, r.completo, r.desactivados);
+      if (duplicados) aviso(duplicados + ' entrada(s) já tinham sido feitas noutra porta. Ficou registado em Ocorrências.', 6000);
+      else if (lote.length) aviso(lote.length + ' entrada(s) enviadas para a folha.');
+      desenharRede(); contador(); desenharLeituras();
+      if (estado.fila.length && Object.keys(feitos).length) setTimeout(enviarFila, 500);
+    }).catch(function () { estado.aEnviar = false; desenharRede(); });
+  }
+
+  // Entradas feitas noutras portas, para este telemóvel saber sem rede quem já entrou
+  // completo = o servidor mandou todos os presentes: quem não vem na lista teve a entrada anulada no painel
+  function juntarPresentes(mapa, completo, desactivados) {
+    if (!mapa) return;
+    Object.keys(mapa).forEach(function (c) {
+      var p = indice[c];
+      if (p && !p.presente) { p.presente = true; p.hora = mapa[c][0]; p.validadoPor = mapa[c][1]; }
+    });
+    if (completo) {
+      var naFila = {};
+      estado.fila.forEach(function (x) { naFila[limpar(x.codigo)] = true; });
+      var off = {};
+      (desactivados || []).forEach(function (c) { off[c] = true; });
+      estado.lista.forEach(function (p) {
+        if (p.presente && !mapa[p.codigo] && !naFila[p.codigo]) { p.presente = false; p.hora = ''; p.validadoPor = ''; }
+        p.desactivado = !!off[p.codigo];
+      });
+    }
+    guardar('qr_lista', estado.lista);
+  }
+  function verEstado() {
+    if (!estado.pin || document.hidden || estado.aEnviar) return;
+    if (estado.fila.length) { enviarFila(); return; }
+    servidor({ accao: 'estado', pin: estado.pin }, 9000).then(function (r) { if (r.presentes) { juntarPresentes(r.presentes, r.completo, r.desactivados); contador(); } }).catch(function () {});
+  }
+  setInterval(verEstado, 20000);
+  setInterval(actualizarLista, 5 * 60000);
+  window.addEventListener('online', function () { setTimeout(enviarFila, 800); });
+  window.addEventListener('offline', function () { marcarRede(false); });
+
+  function marcarRede(on) { if (estado.online !== on) { estado.online = on; desenharRede(); } }
+  function desenharRede() {
+    var r = $('rede'), n = estado.fila.length;
+    r.className = 'rede' + (estado.aEnviar ? ' envio' : (!estado.online || n ? ' sem' : ''));
+    $('redeTexto').textContent = estado.aEnviar ? 'A enviar...' : (estado.online ? (n ? 'Rede de volta' : 'Com rede') : 'Sem rede');
+    $('redeDetalhe').textContent = n ? n + ' por enviar' : (estado.online ? 'Entradas vão logo para a folha' : 'Valida com a lista guardada');
+  }
+  function contador() {
+    var total = estado.lista.length, presentes = estado.lista.filter(function (p) { return p.presente; }).length;
+    $('cPresentes').textContent = presentes; $('cTotal').textContent = total;
+    $('barra').style.width = (total ? Math.round(presentes / total * 100) : 0) + '%';
+  }
+
+  /* ================= ecrã de resultado ================= */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function horaDe(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + 'h' + ('0' + d.getMinutes()).slice(-2); }
+  function iniciais(n) { var p = String(n || '').replace(/^(dr|dra|eng|gen|sr|sra)\.?\s+/i, '').split(/\s+/).filter(Boolean); return ((p[0] || '').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase(); }
+  var VISTO = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ICONES = {
+    ok: '<svg class="icone-grande" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>',
+    repetido: '<svg class="icone-grande" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>',
+    invalido: '<svg class="icone-grande" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>'
+  };
+  function caixas(r) {
+    var c = [];
+    if (r.zona) c.push(['Zona', r.zona]); if (r.mesa) c.push(['Mesa', r.mesa]); if (r.lugar) c.push(['Lugar', r.lugar]);
+    if (r.nivel <= 2 && r.acompanhantes) c.push(['Acompanh.', r.acompanhantes]);
+    return c.length ? '<div class="caixas">' + c.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' : '';
+  }
+  function instrucao(r, titulo) {
+    var p = String(r.instrucao || '').split('\n').filter(function (s) { return s.trim(); });
+    if (!p.length) return '';
+    return '<div class="fazer">' + (titulo ? '<h3>O que fazer</h3>' : '') + (p.length > 1 ? '<ol>' + p.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<p>' + esc(p[0]) + '</p>') + '</div>';
+  }
+  function avisados(r) {
+    if (r.local) return '<div class="avisados falhou"><b>Sem ligação ao sistema:</b> o aviso à coordenação sai quando a entrada for enviada. Se for urgente, avisar por telefone.</div>';
+    if (r.avisoFalhou) return '<div class="avisados falhou"><b>Aviso não enviado.</b> Avisar a coordenação por telefone.</div>';
+    if (r.avisados && r.avisados.length) return '<div class="avisados"><b>' + esc(r.avisados.join(', ')) + '</b> ' + (r.avisados.length > 1 ? 'avisados' : 'avisado(a)') + ' às ' + esc(r.hora) + '</div>';
+    return '';
+  }
+
+  var temporizador = null;
+  function mostrar(r) {
+    var el = $('resultado'), html = '', fundo = '', duracao = 0;
+    var guardado = r.local && r.estado === 'ok' ? '<div class="guardado">Guardado no telemóvel. Vai para a folha quando a ligação voltar.</div>' : '';
+    if (r.estado === 'ok' && r.nivel <= 2) {
+      fundo = 'o-n' + r.nivel;
+      html = '<div class="res"><span class="valida">' + VISTO + 'Entrada válida</span><span class="nivel n' + r.nivel + '">' + esc(r.nomeNivel) + '</span>' +
+        (r.foto ? '<img class="foto" src="' + r.foto + '" alt="">' : '<div class="foto">' + esc(iniciais(r.nome)) + '</div>') +
+        '<p class="nome">' + esc(r.nome) + '</p>' +
+        (r.cargo || r.empresa ? '<div class="cargo">' + esc([r.cargo, r.empresa].filter(Boolean).join(', ')) + '</div>' : '') +
+        (r.tratamento ? '<div class="tratar">Tratar por <b>' + esc(r.tratamento) + '</b></div>' : '') +
+        caixas(r) + instrucao(r, true) + avisados(r) + guardado + '<button class="entendido" data-fechar>Entendido</button></div>';
+      som(r.nivel === 1 ? 'vip' : 'ok'); vibrar([80, 60, 80]); registar(r, r.nivel === 1 ? 'var(--ouro)' : '#7aa8ff', true);
+    } else if (r.estado === 'ok') {
+      fundo = 'o-ok'; duracao = 3000;
+      html = '<div class="res centro">' + ICONES.ok + '<p class="titulo-grande">Bem-vindo</p><p class="nome" style="font-size:25px">' + esc(r.nome) + '</p>' +
+        (r.categoria || r.empresa ? '<div class="cargo">' + esc(r.categoria || r.empresa) + '</div>' : '') + caixas(r) + instrucao(r, false) + guardado + '<div class="toque">Toque para continuar</div></div>';
+      som('ok'); vibrar([80]); registar(r, 'var(--ok)');
+    } else if (r.estado === 'repetido') {
+      fundo = 'o-repetido'; duracao = r.nivel <= 2 ? 0 : 4500;
+      var onde = [r.zona, r.mesa ? 'mesa ' + r.mesa : ''].filter(Boolean).join(', ');
+      html = '<div class="res centro">' + ICONES.repetido + '<p class="titulo-grande">Já entrou</p><p class="nome" style="font-size:25px">' + esc(r.nome) + '</p>' +
+        '<p class="extra">Validado às ' + esc(r.hora) + (r.validadoPor ? ' por ' + esc(r.validadoPor) : '') + '</p>' +
+        (onde ? '<p class="extra">Deve estar em: <b>' + esc(onde) + '</b></p>' : '') +
+        (r.nivel <= 2 ? '<p class="extra">' + esc(r.nomeNivel) + '. Confirmar com a coordenação antes de deixar passar.</p><button class="entendido" data-fechar>Entendido</button>' : '<div class="toque">Toque para continuar</div>') + '</div>';
+      som('aviso'); vibrar([120, 80, 120]); registar(r, 'var(--aviso)');
+    } else {
+      fundo = 'o-invalido'; duracao = 3500;
+      var motivo = r.semLeitura ? 'Não foi possível ler o QR na foto. Tente outra vez, mais perto e com luz.'
+        : r.desactivado ? (r.nome ? esc(r.nome) + '<br>' : '') + 'Este convite foi desactivado pela coordenação. Não deixar entrar; chamar a coordenação.'
+        : 'Este código não está na lista.';
+      html = '<div class="res centro">' + ICONES.invalido + '<p class="titulo-grande">' + (r.desactivado ? 'Convite desactivado' : 'Não validado') + '</p><p class="extra">' + motivo + '</p>' +
+        (r.codigo ? '<p class="extra">' + esc(r.codigo) + '</p>' : '') + '<div class="toque">Toque para continuar</div></div>';
+      som('erro'); vibrar([300]);
+      if (!r.semLeitura) registar({ nome: r.desactivado ? (r.nome || r.codigo) + ' (desactivado)' : (r.codigo || 'Código inválido') }, 'var(--erro)');
+    }
+    el.innerHTML = '<div class="fundo ' + fundo + (/o-n/.test(fundo) ? ' escuro' : '') + '"><div class="orbe"></div><div class="estrias"></div></div>' + html;
+    el.scrollTop = 0; el.classList.remove('escondido');
+    ultimo.codigo = limpar(r.codigo || '');
+    clearTimeout(temporizador);
+    if (duracao) temporizador = setTimeout(fechar, duracao);
+  }
+  function fechar() {
+    clearTimeout(temporizador);
+    $('resultado').classList.add('escondido');
+    ultimo.ate = Date.now() + 6000; // não volta a ler o mesmo QR logo a seguir
+    ocupado = false;
+  }
+  $('resultado').onclick = function (e) {
+    var temBotao = this.querySelector('[data-fechar]');
+    if (!temBotao || e.target.closest('[data-fechar]')) fechar();
+  };
+
+  var leituras = lerJson('qr_leituras', []);
+  function registar(r, cor, vip) {
+    leituras.unshift({ codigo: limpar(r.codigo || ''), nome: r.nome, hora: r.hora || horaDe(Date.now()), cor: cor, vip: vip });
+    leituras = leituras.slice(0, 8); guardar('qr_leituras', leituras); desenharLeituras();
+  }
+  function desenharLeituras() {
+    if (!leituras.length) return;
+    var porEnviar = {}; estado.fila.forEach(function (x) { porEnviar[x.codigo] = true; });
+    $('lista').innerHTML = leituras.map(function (x) {
+      return '<li><span class="ponto" style="background:' + x.cor + '"></span>' + esc(x.nome) + (x.vip ? ' <span class="tag">VIP</span>' : '') +
+        (porEnviar[x.codigo] ? ' <span class="tag fila">por enviar</span>' : '') + '<span class="h">' + esc(x.hora) + '</span></li>';
+    }).join('');
+  }
+
+  /* ================= som e vibração ================= */
+  var audio = null;
+  document.addEventListener('click', function () { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} }, { once: true });
+  function som(tipo) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var notas = tipo === 'ok' ? [[880, 0, .12], [1320, .13, .16]] : tipo === 'vip' ? [[784, 0, .14], [988, .15, .14], [1319, .3, .26]] : tipo === 'aviso' ? [[660, 0, .15], [660, .22, .15]] : [[220, 0, .45]];
+      notas.forEach(function (n) {
+        var o = audio.createOscillator(), g = audio.createGain();
+        o.type = tipo === 'erro' ? 'square' : 'sine'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(.0001, audio.currentTime + n[1]);
+        g.gain.exponentialRampToValueAtTime(.3, audio.currentTime + n[1] + .02);
+        g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + n[1] + n[2]);
+        o.connect(g); g.connect(audio.destination); o.start(audio.currentTime + n[1]); o.stop(audio.currentTime + n[1] + n[2] + .05);
+      });
+    } catch (e) {}
+  }
+  function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
+  /* ================= funcionar sem rede: guardar a app no telemóvel ================= */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  inicio();
+  if (estado.fila.length) setTimeout(enviarFila, 1500);
+})();
+</script>
+</body>
+</html>
