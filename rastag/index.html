@@ -8,6 +8,7 @@
 <link rel="icon" href="../icone-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../config.js"></script>
+<script src="../lib/comum.js"></script>
 <style>
   :root { --fundo:#07051a; --violeta:#7c5cff; --lilas:#c4b5ff; --texto:#f6f4ff; --suave:#a49dc8; --linha:rgba(255,255,255,.09); --vidro:rgba(255,255,255,.05); --ok:#4ade80; --ouro:#f3c46b; }
   * { box-sizing: border-box; }
@@ -19,6 +20,7 @@
   h2 { font-size: 18px; margin: 0 0 12px; }
   .topo { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
   .topo .sub { color: var(--suave); font-size: 13.5px; flex: 1; }
+  input[type=date], input[type=time] { color-scheme: dark; min-height: 46px; }
   input, select { width: 100%; padding: 12px 14px; font-size: 15px; border-radius: 12px; border: 1px solid var(--linha); background: rgba(255,255,255,.05); color: var(--texto); font-family: inherit; }
   select option { color: #111; }
   button { padding: 12px 18px; font-size: 14.5px; font-weight: 700; border: 0; border-radius: 999px; background: var(--texto); color: #120a3a; cursor: pointer; font-family: inherit; }
@@ -59,20 +61,27 @@
   <section id="ecraPin" class="entrada">
     <h1>RASTAG · Eventos</h1>
     <p class="nota">Área da equipa RASTAG.</p>
-    <input id="pin" type="password" inputmode="numeric" placeholder="PIN da área RASTAG" autocomplete="off">
+    <input id="pin" type="password" maxlength="32" placeholder="PIN da área RASTAG" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button id="btnEntrar">Entrar</button>
     <div class="erro" id="erroPin"></div>
   </section>
 
   <section id="ecraLista" class="esc">
-    <div class="topo"><h1>Eventos</h1><div class="sub" id="contagem"></div><button id="btnNovo">+ Novo evento</button><button class="seg" id="btnSair">Sair</button></div>
+    <div class="topo"><h1>Eventos</h1><div class="sub" id="contagem"></div><button id="btnNovo">+ Novo evento</button><button class="seg" id="btnMudarPin">Mudar o PIN</button><button class="seg" id="btnSair">Sair</button></div>
+    <div class="caixa" id="caixaPin" style="display:none">
+      <h2>Mudar o PIN da área RASTAG</h2>
+      <p class="nota">6 a 32 caracteres: letras, números e símbolos, sem acentos nem espaços.</p>
+      <div class="grelha"><label>PIN novo<input id="pNovo" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Repetir<input id="pNovo2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+      <div class="acoes"><button id="btnGuardarPin">Guardar PIN</button><button class="seg" id="btnCancelarPin">Cancelar</button></div>
+      <div class="erro" id="erroPin2"></div>
+    </div>
     <div class="caixa" id="caixaNovo" style="display:none">
       <h2>Novo evento</h2>
       <div class="grelha">
         <label>Cliente *<input id="nCliente" placeholder="Ex.: Banco Atlântico"></label>
         <label>Evento *<input id="nEvento" placeholder="Ex.: Gala de Fim de Ano"></label>
-        <label>Data<input id="nData" placeholder="Ex.: Sexta-feira, 22 de Janeiro de 2027"></label>
-        <label>Hora<input id="nHora" placeholder="Ex.: 19h00"></label>
+        <label>Data<input id="nData" type="date"></label>
+        <label>Hora<input id="nHora" type="time"></label>
         <label>Local<input id="nLocal" placeholder="Ex.: Hotel Epic Sana"></label>
         <label>Pacote<select id="nPacote"><option>Essencial</option><option selected>Protocolo</option><option>Gala</option></select></label>
         <label>Limite de convites<input id="nLimite" inputmode="numeric" placeholder="Ex.: 150"></label>
@@ -102,7 +111,7 @@
   $('btnEntrar').onclick = function () { pin = $('pin').value.trim(); entrar(); };
   $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('btnEntrar').click(); };
 
-  /* Entrada com PIN: o botão reage logo e o PIN completo entra sozinho */
+  /* Entrada com PIN: o botão reage logo (entra com Enter ou no botão) */
   var aVerificar = false;
   function estadoEntrar(on) {
     aVerificar = on;
@@ -115,15 +124,27 @@
   }
   $('pin').addEventListener('input', function () {
     $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
-    if (!aVerificar && /^\d{8}$/.test($('pin').value.trim())) $('btnEntrar').click();
   });
+  $('btnMudarPin').onclick = function () { $('caixaPin').style.display = ''; $('pNovo').focus(); };
+  $('btnCancelarPin').onclick = function () { $('caixaPin').style.display = 'none'; };
+  $('btnGuardarPin').onclick = function () {
+    var n = $('pNovo').value.trim();
+    if (!RASTAG_UI.pinValido(n)) { $('erroPin2').textContent = 'O PIN precisa de 6 a 32 caracteres, sem acentos nem espaços.'; return; }
+    if (n !== $('pNovo2').value.trim()) { $('erroPin2').textContent = 'Os dois PINs não são iguais.'; return; }
+    pedir({ accao: 'rastagMudarPin', novo: n }).then(function (r) {
+      if (!r.ok) { $('erroPin2').textContent = r.erro || 'Não foi possível.'; return; }
+      pin = n; sessionStorage.setItem('rastag_pin', n);
+      $('erroPin2').innerHTML = '<span class="ok">PIN mudado. Da próxima vez entre com o novo.</span>';
+      $('pNovo').value = $('pNovo2').value = '';
+    }).catch(function () { $('erroPin2').textContent = 'Sem ligação.'; });
+  };
 
   $('btnSair').onclick = function () { sessionStorage.removeItem('rastag_pin'); pin = ''; ver('ecraPin'); };
   function entrar() {
     if (aVerificar) return;
     estadoEntrar(true); $('erroPin').textContent = '';
     pedir({ accao: 'rastagEntrar' }).then(function (r) {
-      if (!r.ok) { pinErrado('PIN errado.'); sessionStorage.removeItem('rastag_pin'); ver('ecraPin'); return; }
+      if (!r.ok) { pinErrado(RASTAG_UI.bloqueio(r) || 'PIN errado.'); sessionStorage.removeItem('rastag_pin'); ver('ecraPin'); return; }
       estadoEntrar(false);
       sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista');
     }).catch(function () { estadoEntrar(false); $('erroPin').textContent = 'Sem ligação.'; });
@@ -140,7 +161,7 @@
   $('btnCancelar').onclick = function () { $('caixaNovo').style.display = 'none'; };
   $('btnCriar').onclick = function () {
     var b = this; b.disabled = true; $('erroNovo').textContent = '';
-    pedir({ accao: 'rastagNovoEvento', cliente: $('nCliente').value, evento: $('nEvento').value, data: $('nData').value, hora: $('nHora').value, local: $('nLocal').value, pacote: $('nPacote').value, limite: $('nLimite').value })
+    pedir({ accao: 'rastagNovoEvento', cliente: $('nCliente').value, evento: $('nEvento').value, data: RASTAG_UI.dataTexto($('nData').value), hora: RASTAG_UI.horaTexto($('nHora').value), local: $('nLocal').value, pacote: $('nPacote').value, limite: $('nLimite').value })
       .then(function (r) {
         b.disabled = false;
         if (!r.ok) { $('erroNovo').textContent = r.erro || 'Não foi possível.'; return; }

@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../config.js"></script>
+<script src="../lib/comum.js"></script>
 <style>
   :root {
     --fundo: #07051a;
@@ -179,6 +180,15 @@
   @keyframes sobe { from { transform: translateY(30px); opacity: 0; } }
   .ficha .cab { display: flex; align-items: flex-start; gap: 12px; }
   .ficha .cab h3 { flex: 1; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .ficha .cab .av-ficha { margin-bottom: 14px; }
+  .av-ficha { position: relative; width: 64px; height: 64px; flex: none; border-radius: 50%; background: rgba(255,255,255,.08); border: 2px solid var(--linha); display: grid; place-items: center; overflow: visible; }
+  .av-ficha img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .av-ficha span { font-weight: 800; font-size: 20px; color: var(--suave); }
+  .av-ficha .av-mudar { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 2px 8px; font-size: 10.5px; min-height: 0; white-space: nowrap; }
+  .ficha .cab .tirar-foto { display: block; margin-top: 6px; padding: 3px 10px; font-size: 11.5px; min-height: 0; }
+  .foto-novo { display: flex; gap: 14px; align-items: center; margin-bottom: 6px; }
+  .foto-novo .av-ficha { width: 56px; height: 56px; }
+  input[type=date], input[type=time] { color-scheme: dark; min-height: 46px; }
   .ficha .fechar { background: var(--vidro); color: var(--texto); width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 20px; flex: none; }
   .ficha .sub2 { color: var(--suave); font-size: 14px; margin-top: 4px; }
   .ficha .dados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
@@ -312,7 +322,7 @@
     <div class="rotulo">Coordenação</div>
     <h1>Painel<br>de entradas</h1>
   </div>
-  <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off">
+  <input id="pin" class="pin" type="password" maxlength="32" placeholder="PIN" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <button id="btnEntrar">Entrar</button>
   <div id="erroPin" class="erro"></div>
   <div id="semLigacao" class="erro escondido">Falta ligar ao evento. <a href="../" style="color:#c4b5ff">Abra o início</a> e cole o link que recebeu da coordenação.</div>
@@ -338,6 +348,7 @@
     <button id="btnNovoConvite">+ Novo convite</button>
     <button class="seg" id="btnConfigurar">Configurar evento</button>
     <button class="seg" id="btnAcessos">Acessos</button>
+    <button class="seg" id="btnMeuPin">Mudar o meu PIN</button>
   </div>
   <div id="avisos" class="avisos escondido"></div>
   <div id="alerta"></div>
@@ -427,7 +438,7 @@
   $('btnEntrar').onclick = function () { entrar($('pin').value.trim()); };
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
 
-  /* Entrada com PIN: o botão reage logo e o PIN completo entra sozinho */
+  /* Entrada com PIN: o botão reage logo (o PIN pode ter letras e símbolos, entra com Enter ou no botão) */
   var aVerificar = false;
   function estadoEntrar(on) {
     aVerificar = on;
@@ -440,7 +451,6 @@
   }
   $('pin').addEventListener('input', function () {
     $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
-    if (!aVerificar && /^\d{6}$/.test($('pin').value.trim())) $('btnEntrar').click();
   });
   var equipa = [], pushNoServidor = false, sessao = null, admin = false, limite = 0;
   function entrar(p) {
@@ -449,7 +459,7 @@
     if (aVerificar) return;
     estadoEntrar(true); $('erroPin').textContent = '';
     servidor('entrarPainel', p).then(function (r) {
-      if (!r || !r.ok) { pinErrado('PIN errado.'); guardar('painel_pin', ''); return; }
+      if (!r || !r.ok) { pinErrado((window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'PIN errado.'); guardar('painel_pin', ''); return; }
       estadoEntrar(false);
       pin = p; guardar('painel_pin', p); guardar('qr_modo', 'painel');
       niveis = r.niveis || niveis;
@@ -558,7 +568,8 @@
   }
 
   /* ---------- lista de convidados e ficha ---------- */
-  // lista: [nome, presente, hora, zona, mesa, nível, cargo, código, estado, validado por, empresa, lugar, categoria, telefone, link]
+  // lista: [nome, presente, hora, zona, mesa, nível, cargo, código, estado, validado por, empresa, lugar, categoria, telefone, link,
+  //         instrução própria, avisar, instrução que a porta vê, tem foto]
   var filtro = 'todos', limite = 40, fichaAberta = null, verQR = false, fichaEstado = '';
   function linhaDe(codigo) {
     if (!dados || !codigo) return null;
@@ -650,13 +661,17 @@
         (passos.length ? '<ol>' + passos.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<div class="vazio">Sem instrução. A porta só valida a entrada.</div>') +
         (l[16] ? '<div class="vazio" style="margin-top:6px">Avisar: ' + esc(l[16]) + '</div>' : '') + '</div>';
     }
+    var foto = fotos[l[7]];
+    var av = '<div class="av-ficha">' + (foto ? '<img src="' + foto + '" alt="">' : '<span>' + esc(iniciaisDe(l[0])) + '</span>') +
+      (admin ? '<button class="av-mudar" data-op="foto" title="' + (l[18] ? 'Mudar a foto' : 'Pôr foto') + '">' + (l[18] ? 'Mudar' : '+ Foto') + '</button>' : '') + '</div>';
     $('caixaFicha').innerHTML =
-      '<div class="cab"><h3>' + esc(l[0]) + tag(l[5]) + '</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div class="cab">' + av + '<h3>' + esc(l[0]) + tag(l[5]) + (admin && l[18] ? '<button class="seg tirar-foto" data-op="semFoto">Tirar a foto</button>' : '') + '</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="sub2">' + esc([l[6], l[10]].filter(Boolean).join(', ')) + '</div>' +
       (dadosF.length ? '<div class="dados">' + dadosF.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' : '<div style="height:14px"></div>') +
       situacao + instr + qr + '<div class="botoes">' + botoes + '</div><div class="msg' + (erro ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div>';
     $('btnFechar').onclick = fecharFicha;
     Array.prototype.forEach.call($('caixaFicha').querySelectorAll('[data-op]'), function (b) { b.onclick = function () { operar(b.getAttribute('data-op'), l, b); }; });
+    if (l[18] && foto === undefined) carregarFoto(l[7]);
     if (verQR && window.QRCode) new QRCode($('qrFicha'), { text: l[7], width: 380, height: 380, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
   }
 
@@ -665,8 +680,68 @@
     anular: function (l) { return 'Anular a entrada de ' + l[0] + '? Volta a "Por validar" e o QR volta a poder ser usado.'; },
     validar: function (l) { return 'Validar a entrada de ' + l[0] + ' sem ler o QR?'; },
   };
+  /* Fotos dos convidados: vêm só quando a ficha abre (para a lista não pesar) */
+  var fotos = {};
+  function iniciaisDe(n) { return String(n || '').replace(/^(dra?|sr|sra|eng|prof)\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x.charAt(0).toUpperCase(); }).join(''); }
+  function carregarFoto(codigo) {
+    fotos[codigo] = null;
+    servidor('convidadoFoto', pin, { codigo: codigo }).then(function (r) {
+      fotos[codigo] = (r && r.foto) || '';
+      if (fichaAberta === codigo && !editarInstr) desenharFicha();
+    }).catch(function () { delete fotos[codigo]; });
+  }
+  // Reduz a foto no telemóvel antes de enviar (quadrada, 400 px)
+  function fotoReduzida(f) {
+    return new Promise(function (ok, nao) {
+      var leitor = new FileReader();
+      leitor.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var lado = Math.min(im.width, im.height), t = Math.min(400, lado);
+          var cv = document.createElement('canvas'); cv.width = t; cv.height = t;
+          cv.getContext('2d').drawImage(im, (im.width - lado) / 2, (im.height - lado) / 2, lado, lado, 0, 0, t, t);
+          ok(cv.toDataURL('image/jpeg', 0.82));
+        };
+        im.onerror = function () { nao(new Error('imagem')); };
+        im.src = leitor.result;
+      };
+      leitor.onerror = nao;
+      leitor.readAsDataURL(f);
+    });
+  }
+  function enviarFoto(codigo, dataUri) {
+    RASTAG_UI.ocupado(true);
+    return servidor('convidadoFotoGuardar', pin, { codigo: codigo, foto: dataUri }).then(function (r) {
+      RASTAG_UI.ocupado(false);
+      if (!r || !r.ok) throw new Error((r && r.erro) || 'Não foi possível guardar a foto.');
+      fotos[codigo] = r.foto || (dataUri || '');
+      var l = linhaDe(codigo); if (l) l[18] = dataUri ? 1 : 0;
+      return r;
+    }, function (e) { RASTAG_UI.ocupado(false); throw e; });
+  }
+  function escolherFoto(codigo) {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+    i.onchange = function () {
+      var f = i.files[0]; if (!f) return;
+      mensagemFicha('A preparar a foto...');
+      fotoReduzida(f).then(function (d) {
+        fotos[codigo] = d; var l = linhaDe(codigo); if (l) l[18] = 1;
+        desenharFicha('A guardar a foto...');
+        return enviarFoto(codigo, d).then(function () { desenharFicha('Foto guardada. A porta vê-a quando ler este convite.'); });
+      }).catch(function (e) { desenharFicha(e.message === 'imagem' ? 'Não foi possível ler esta imagem.' : (e.message || 'Sem ligação. Tente de novo.'), true); });
+    };
+    i.click();
+  }
+
   function operar(op, l, botao) {
     if (op === 'qr') { verQR = !verQR; desenharFicha(); return; }
+    if (op === 'foto') { escolherFoto(l[7]); return; }
+    if (op === 'semFoto') {
+      if (!confirm('Tirar a foto de ' + l[0] + '?')) return;
+      botao.disabled = true;
+      enviarFoto(l[7], '').then(function () { desenharFicha('Foto tirada.'); }).catch(function (e) { desenharFicha(e.message || 'Sem ligação.', true); });
+      return;
+    }
     if (op === 'editarInstr') { editarInstr = true; desenharFicha(); $('eInstr').focus(); return; }
     if (op === 'cancelarInstr') { editarInstr = false; desenharFicha(); return; }
     if (op === 'guardarInstr') {
@@ -801,7 +876,31 @@
     $('btnNovoConvite').classList.toggle('escondido', !admin);
     $('btnAcessos').classList.toggle('escondido', !admin);
     $('btnConfigurar').classList.toggle('escondido', !admin);
+    $('btnMeuPin').classList.toggle('escondido', !!sessao.generico);
   }
+
+  /* ---------- o meu PIN: cada pessoa muda o seu (o administrador principal também) ---------- */
+  $('btnMeuPin').onclick = function () {
+    abrirModal('<div class="cab"><h3>Mudar o meu PIN</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<p class="sub2">6 a 32 caracteres: letras, números e símbolos, sem acentos nem espaços.</p><div class="form">' +
+      '<label>PIN actual<input id="mpActual" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<label>PIN novo<input id="mpNovo" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<label>Repetir o PIN novo<input id="mpNovo2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<div class="botoes"><button id="btnMudarPin">Mudar PIN</button></div><div class="msg" id="msgFicha"></div></div>');
+    $('mpActual').focus();
+    $('btnMudarPin').onclick = function () {
+      var a = $('mpActual').value.trim(), n = $('mpNovo').value.trim(), n2 = $('mpNovo2').value.trim();
+      if (a !== pin) { mensagemFicha('O PIN actual não está certo.', true); return; }
+      if (!RASTAG_UI.pinValido(n)) { mensagemFicha('O PIN novo precisa de 6 a 32 caracteres, sem acentos nem espaços.', true); return; }
+      if (n !== n2) { mensagemFicha('Os dois PINs novos não são iguais.', true); return; }
+      var b = $('btnMudarPin'); b.disabled = true; b.textContent = 'A mudar...';
+      servidor('meuPin', pin, { novo: n }).then(function (r) {
+        if (!r || !r.ok) { b.disabled = false; b.textContent = 'Mudar PIN'; mensagemFicha((r && r.erro) || 'Não foi possível.', true); return; }
+        pin = n; guardar('painel_pin', n);
+        $('caixaFicha').querySelector('.form').innerHTML = '<p class="sub2"><b>PIN mudado.</b> A partir de agora entre com o PIN novo, neste e nos outros aparelhos.</p>';
+      }).catch(function () { b.disabled = false; b.textContent = 'Mudar PIN'; mensagemFicha('Sem ligação. Tente de novo.', true); });
+    };
+  };
   function abrirModal(html) { fichaAberta = null; $('ficha').classList.remove('escondido'); $('caixaFicha').classList.remove('larga'); $('caixaFicha').innerHTML = html; var f = $('btnFechar'); if (f) f.onclick = fecharFicha; }
   function linkApp() {
     var base = new URL('../', location.href).href;
@@ -816,6 +915,7 @@
     abrirModal('<div class="cab"><h3>Novo convite</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="sub2">' + (dados ? dados.usados + (limite ? ' de ' + limite : '') + ' convites usados' : '') + '</div>' +
       '<div class="form">' +
+      '<div class="foto-novo"><div class="av-ficha" id="nFotoVer"><span>+</span></div><div><button class="seg" id="btnNFoto" type="button">Pôr foto (opcional)</button><p class="nota2">A equipa da porta vê o rosto quando lê o convite.</p></div></div>' +
       '<label>Nome *<input id="nNome" autocomplete="off" placeholder="Ex.: Dra. Ana Lopes"></label>' +
       '<div class="duas2"><label>Cargo<input id="nCargo" autocomplete="off"></label><label>Empresa<input id="nEmpresa" autocomplete="off"></label></div>' +
       '<div class="duas2"><label>Tratamento<input id="nTrat" autocomplete="off" placeholder="Ex.: Senhora Directora"></label><label>Categoria<input id="nCat" autocomplete="off" placeholder="Ex.: Parceiros"></label></div>' +
@@ -830,6 +930,16 @@
       '<div class="botoes"><button id="btnCriar">Criar convite</button></div>' +
       '<div class="msg' + (msg ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div></div>');
     $('nNome').focus();
+    var fotoNova = '';
+    $('btnNFoto').onclick = function () {
+      var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
+      i.onchange = function () {
+        if (!i.files[0]) return;
+        fotoReduzida(i.files[0]).then(function (d) { fotoNova = d; $('nFotoVer').innerHTML = '<img src="' + d + '" alt="">'; $('btnNFoto').textContent = 'Trocar a foto'; })
+          .catch(function () { mensagemFicha('Não foi possível ler esta imagem.', true); });
+      };
+      i.click();
+    };
     $('btnCriar').onclick = function () {
       var v = function (id) { return $(id).value.trim(); };
       if (!v('nNome')) { mensagemFicha('Escreva o nome do convidado.', true); return; }
@@ -839,7 +949,8 @@
         instrucao: v('nInstr'), avisar: v('nAvisar') } }).then(function (r) {
         if (!r || !r.ok) { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha((r && r.erro) || 'Não foi possível criar.', true); return; }
         // Abre a ficha do convidado novo, já com o QR e o botão de partilhar o convite
-        return actualizar(true).then(function () { abrirFicha(r.codigo); verQR = true; desenharFicha('Convite criado' + (r.mesa ? ': ' + [r.zona, 'mesa ' + r.mesa].filter(Boolean).join(', ') : '') + '. Partilhe o PDF com o convidado.'); });
+        var comFoto = fotoNova ? enviarFoto(r.codigo, fotoNova).catch(function () {}) : Promise.resolve();
+        return comFoto.then(function () { return actualizar(true); }).then(function () { abrirFicha(r.codigo); verQR = true; desenharFicha('Convite criado' + (r.mesa ? ': ' + [r.zona, 'mesa ' + r.mesa].filter(Boolean).join(', ') : '') + '. Partilhe o PDF com o convidado.'); });
       }).catch(function () { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha('Sem ligação. Tente de novo.', true); });
     };
   }
@@ -916,7 +1027,7 @@
       corpo = '<p class="sub2">Os dados que aparecem no convite, na porta e no painel.</p>' +
         campo('cEvento', 'Nome do evento *', c.evento, { ph: 'Ex.: Jantar de Gala 2027' }) +
         campo('cAnfitriao', 'Quem convida', c.anfitriao, { ph: 'Ex.: O Conselho de Administração da Empresa X' }) +
-        '<div class="duas2">' + campo('cData', 'Data', c.data, { ph: 'Ex.: Sexta-feira, 21 de Janeiro de 2027' }) + campo('cHora', 'Hora', c.hora, { ph: 'Ex.: 19h00' }) + '</div>' +
+        '<div class="duas2">' + campo('cData', 'Data', RASTAG_UI.dataIso(c.data), { tipo: 'date', nota: c.data && !RASTAG_UI.dataIso(c.data) ? 'Agora: ' + esc(c.data) : '' }) + campo('cHora', 'Hora', RASTAG_UI.horaIso(c.hora), { tipo: 'time' }) + '</div>' +
         '<div class="duas2">' + campo('cLocal', 'Local', c.local, { ph: 'Ex.: Hotel Intercontinental' }) + campo('cMorada', 'Morada', c.morada, { ph: 'Opcional. Cria o botão "Como chegar"' }) + '</div>' +
         '<div class="duas2">' + campo('cTraje', 'Traje', c.traje, { ph: 'Opcional. Ex.: Black tie' }) + campo('cContacto', 'Contacto para dúvidas', c.contacto, { ph: 'Opcional' }) + '</div>';
     } else if (passoCfg === 1) {
@@ -990,7 +1101,7 @@
     var pedidos = [];
     if (passoCfg === 0) {
       if (!v('cEvento')) { mensagemConfig('Escreva o nome do evento.', true); return; }
-      pedidos.push(['campos', { evento: v('cEvento'), anfitriao: v('cAnfitriao'), data: v('cData'), hora: v('cHora'), local: v('cLocal'), morada: v('cMorada'), traje: v('cTraje'), contacto: v('cContacto') }]);
+      pedidos.push(['campos', { evento: v('cEvento'), anfitriao: v('cAnfitriao'), data: v('cData') ? RASTAG_UI.dataTexto(v('cData')) : (RASTAG_UI.dataIso(CFG.campos.data) ? '' : (CFG.campos.data || '')), hora: RASTAG_UI.horaTexto(v('cHora')), local: v('cLocal'), morada: v('cMorada'), traje: v('cTraje'), contacto: v('cContacto') }]);
     } else if (passoCfg === 1) {
       pedidos.push(['campos', { cor: v('cCor'), estilo: v('cEstilo'), frase: v('cFrase'), descricao: v('cDescricao'), nota: v('cNota') }]);
       var l = {}; ['logotipo', 'logotipoBranco'].forEach(function (k) { if (logoNovo[k] !== undefined) l[k] = logoNovo[k]; });

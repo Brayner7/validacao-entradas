@@ -1,7 +1,7 @@
 /* Guarda a app no telemóvel para abrir e funcionar sem rede.
    Mudar a VERSAO sempre que se publicar uma versão nova. */
-const VERSAO = 'rastag-v16';
-const APP = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'lib/html5-qrcode.min.js', 'lib/jsQR.js'];
+const VERSAO = 'rastag-v17';
+const APP = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'lib/html5-qrcode.min.js', 'lib/jsQR.js', 'lib/comum.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(APP)).then(() => self.skipWaiting()));

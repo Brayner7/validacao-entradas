@@ -17,6 +17,7 @@
 <script src="lib/html5-qrcode.min.js"></script>
 <script src="lib/jsQR.js"></script>
 <script src="config.js"></script>
+<script src="lib/comum.js"></script>
 <style>
   :root {
     --fundo: #07051a; --violeta: #7c5cff; --violeta-forte: #4a24ff; --lilas: #c4b5ff;
@@ -235,7 +236,7 @@
   <label for="porta">O seu nome (opcional)</label>
   <input id="porta" placeholder="Ex.: Carla" autocomplete="off">
   <label for="pin">PIN</label>
-  <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <input id="pin" class="pin" type="password" maxlength="32" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <div style="height:20px"></div>
   <button id="btnEntrar">Entrar</button>
   <div id="erroPin" class="erro-texto"></div>
@@ -428,7 +429,7 @@
   $('btnEntrar').onclick = function () { entrar($('pin').value.trim(), $('porta').value.trim()); };
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
 
-  /* Entrada com PIN: o botão reage logo e o PIN completo entra sozinho */
+  /* Entrada com PIN: o botão reage logo (o PIN pode ter letras e símbolos, por isso entra com Enter ou no botão) */
   var aVerificar = false;
   function estadoEntrar(on) {
     aVerificar = on;
@@ -441,7 +442,6 @@
   }
   $('pin').addEventListener('input', function () {
     $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
-    if (!aVerificar && /^\d{6}$/.test($('pin').value.trim())) $('btnEntrar').click();
   });
 
   function entrar(pin, porta) {
@@ -449,7 +449,7 @@
     if (aVerificar) return;
     estadoEntrar(true); $('erroPin').textContent = '';
     servidor({ accao: 'entrar', pin: pin }, 20000).then(function (r) {
-      if (!r || !r.ok) { pinErrado('PIN errado ou sem acesso ao scanner.'); return; }
+      if (!r || !r.ok) { pinErrado((window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'PIN errado ou sem acesso ao scanner.'); return; }
       estadoEntrar(false);
       // O acesso da porta já traz o nome (ex.: "Porta principal"); quem escreveu o seu nome fica com ele
       if (!porta) porta = (r.sessao && r.sessao.nome) || 'Porta';
