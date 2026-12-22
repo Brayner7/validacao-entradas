@@ -173,6 +173,13 @@
   #carregar { position: fixed; inset: 0; background: rgba(7,5,26,.55); display: flex; align-items: center; justify-content: center; z-index: 9; }
   .roda { width: 46px; height: 46px; border: 4px solid rgba(255,255,255,.2); border-top-color: var(--lilas); border-radius: 50%; animation: gira .8s linear infinite; }
   @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* Entrada com PIN: reacção imediata */
+  button.a-carregar { opacity: .85; pointer-events: none; }
+  button.a-carregar::before { content: ''; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; margin-right: 9px; vertical-align: -2px; animation: gira .7s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  input.abanar { animation: abana .32s; border-color: #f87171 !important; }
+  @keyframes abana { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 </style>
 </head>
 <body>
@@ -421,12 +428,29 @@
   $('btnEntrar').onclick = function () { entrar($('pin').value.trim(), $('porta').value.trim()); };
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
 
+  /* Entrada com PIN: o botão reage logo e o PIN completo entra sozinho */
+  var aVerificar = false;
+  function estadoEntrar(on) {
+    aVerificar = on;
+    var b = $('btnEntrar'); b.disabled = on; b.classList.toggle('a-carregar', on); b.textContent = on ? 'A verificar...' : 'Entrar';
+  }
+  function pinErrado(msg) {
+    estadoEntrar(false);
+    $('erroPin').textContent = msg;
+    var i = $('pin'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar'); i.focus();
+  }
+  $('pin').addEventListener('input', function () {
+    $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
+    if (!aVerificar && /^\d{6}$/.test($('pin').value.trim())) $('btnEntrar').click();
+  });
+
   function entrar(pin, porta) {
     if (!pin) { $('erroPin').textContent = 'Escreva o PIN.'; return; }
-    $('btnEntrar').disabled = true; $('erroPin').textContent = '';
+    if (aVerificar) return;
+    estadoEntrar(true); $('erroPin').textContent = '';
     servidor({ accao: 'entrar', pin: pin }, 20000).then(function (r) {
-      $('btnEntrar').disabled = false;
-      if (!r || !r.ok) { $('erroPin').textContent = 'PIN errado ou sem acesso ao scanner.'; return; }
+      if (!r || !r.ok) { pinErrado('PIN errado ou sem acesso ao scanner.'); return; }
+      estadoEntrar(false);
       // O acesso da porta já traz o nome (ex.: "Porta principal"); quem escreveu o seu nome fica com ele
       if (!porta) porta = (r.sessao && r.sessao.nome) || 'Porta';
       else if (r.sessao && r.sessao.nome && !r.sessao.generico && r.sessao.papel === 'Porta' && porta.indexOf(r.sessao.nome) === -1) porta = porta + ', ' + r.sessao.nome;
@@ -435,7 +459,7 @@
       receberLista(r);
       abrirScanner();
     }).catch(function () {
-      $('btnEntrar').disabled = false;
+      estadoEntrar(false);
       // Sem rede: só entra se este telemóvel já tinha a lista e o PIN é o mesmo
       if (estado.lista.length && pin === ler('qr_pin_ultimo')) {
         estado.pin = pin; estado.porta = porta || ler('qr_porta') || 'Porta'; guardar('qr_pin', pin); guardar('qr_porta', estado.porta);

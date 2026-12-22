@@ -295,6 +295,13 @@
     .porta { white-space: normal; max-width: 96px; font-size: 12px; }
     .lista .quem b { white-space: normal; }
   }
+
+  /* Entrada com PIN: reacção imediata */
+  button.a-carregar { opacity: .85; pointer-events: none; }
+  button.a-carregar::before { content: ''; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; margin-right: 9px; vertical-align: -2px; animation: gira .7s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  input.abanar { animation: abana .32s; border-color: #f87171 !important; }
+  @keyframes abana { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 </style>
 </head>
 <body>
@@ -419,13 +426,31 @@
   /* ---------- entrada ---------- */
   $('btnEntrar').onclick = function () { entrar($('pin').value.trim()); };
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
+
+  /* Entrada com PIN: o botão reage logo e o PIN completo entra sozinho */
+  var aVerificar = false;
+  function estadoEntrar(on) {
+    aVerificar = on;
+    var b = $('btnEntrar'); b.disabled = on; b.classList.toggle('a-carregar', on); b.textContent = on ? 'A verificar...' : 'Entrar';
+  }
+  function pinErrado(msg) {
+    estadoEntrar(false);
+    $('erroPin').textContent = msg;
+    var i = $('pin'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar'); i.focus();
+  }
+  $('pin').addEventListener('input', function () {
+    $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
+    if (!aVerificar && /^\d{6}$/.test($('pin').value.trim())) $('btnEntrar').click();
+  });
   var equipa = [], pushNoServidor = false, sessao = null, admin = false, limite = 0;
   function entrar(p) {
     if (!api) { $('semLigacao').classList.remove('escondido'); return; }
     if (!p) { $('erroPin').textContent = 'Escreva o PIN.'; return; }
-    $('erroPin').textContent = '';
+    if (aVerificar) return;
+    estadoEntrar(true); $('erroPin').textContent = '';
     servidor('entrarPainel', p).then(function (r) {
-      if (!r || !r.ok) { $('erroPin').textContent = 'PIN errado.'; guardar('painel_pin', ''); return; }
+      if (!r || !r.ok) { pinErrado('PIN errado.'); guardar('painel_pin', ''); return; }
+      estadoEntrar(false);
       pin = p; guardar('painel_pin', p); guardar('qr_modo', 'painel');
       niveis = r.niveis || niveis;
       $('evento').textContent = r.evento || 'Evento';
@@ -443,7 +468,7 @@
       if (ler('painel_avisos_token')) servidor('modo', p, { token: ler('painel_avisos_token'), modo: 'painel' }).catch(function () {});
       actualizar();
       setInterval(actualizar, 8000);
-    }).catch(function () { $('erroPin').textContent = 'Sem ligação. Tente de novo.'; });
+    }).catch(function () { estadoEntrar(false); $('erroPin').textContent = 'Sem ligação. Tente de novo.'; });
   }
 
   /* ---------- dados ---------- */

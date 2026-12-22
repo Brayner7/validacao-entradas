@@ -45,6 +45,13 @@
   .nota { font-size: 12.5px; color: var(--suave); line-height: 1.5; }
   pre { white-space: pre-wrap; background: rgba(255,255,255,.04); border-radius: 12px; padding: 14px; font: 13.5px/1.5 Inter; color: #e9e5ff; }
   a { color: var(--lilas); }
+
+  /* Entrada com PIN: reacção imediata */
+  button.a-carregar { opacity: .85; pointer-events: none; }
+  button.a-carregar::before { content: ''; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; margin-right: 9px; vertical-align: -2px; animation: gira .7s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  input.abanar { animation: abana .32s; border-color: #f87171 !important; }
+  @keyframes abana { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 </style>
 </head>
 <body>
@@ -94,13 +101,32 @@
 
   $('btnEntrar').onclick = function () { pin = $('pin').value.trim(); entrar(); };
   $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('btnEntrar').click(); };
+
+  /* Entrada com PIN: o botão reage logo e o PIN completo entra sozinho */
+  var aVerificar = false;
+  function estadoEntrar(on) {
+    aVerificar = on;
+    var b = $('btnEntrar'); b.disabled = on; b.classList.toggle('a-carregar', on); b.textContent = on ? 'A verificar...' : 'Entrar';
+  }
+  function pinErrado(msg) {
+    estadoEntrar(false);
+    $('erroPin').textContent = msg;
+    var i = $('pin'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar'); i.focus();
+  }
+  $('pin').addEventListener('input', function () {
+    $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
+    if (!aVerificar && /^\d{8}$/.test($('pin').value.trim())) $('btnEntrar').click();
+  });
+
   $('btnSair').onclick = function () { sessionStorage.removeItem('rastag_pin'); pin = ''; ver('ecraPin'); };
   function entrar() {
-    $('erroPin').textContent = '';
+    if (aVerificar) return;
+    estadoEntrar(true); $('erroPin').textContent = '';
     pedir({ accao: 'rastagEntrar' }).then(function (r) {
-      if (!r.ok) { $('erroPin').textContent = 'PIN errado.'; sessionStorage.removeItem('rastag_pin'); ver('ecraPin'); return; }
+      if (!r.ok) { pinErrado('PIN errado.'); sessionStorage.removeItem('rastag_pin'); ver('ecraPin'); return; }
+      estadoEntrar(false);
       sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista');
-    }).catch(function () { $('erroPin').textContent = 'Sem ligação.'; });
+    }).catch(function () { estadoEntrar(false); $('erroPin').textContent = 'Sem ligação.'; });
   }
   function lista() {
     var act = eventos.filter(function (e) { return e.estado !== 'Terminado'; }).length;
