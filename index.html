@@ -157,6 +157,9 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
   /* letra de reserva enquanto a Inter não carrega */
   .botao, .rot, .nav-link, .etiqueta { font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
   .passos b, .dores div, .grelha3 .exemplo, .faq summary { font-family: "Inter Tight", Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .contacto-email { margin-top: 18px; color: #e5e0ff; font-size: 15px; opacity: .85; }
+  footer a { color: var(--lilas); text-decoration: none; }
+  footer .direitos { width: 100%; text-align: center; padding-top: 18px; margin-top: 4px; border-top: 1px solid rgba(255,255,255,.06); font-size: 13px; }
   /* ===== Animação (22/12/2026) ===== */
   nav { position: fixed; transition: background .35s, box-shadow .35s; }
   nav .contentor { transition: height .35s; }
@@ -480,13 +483,13 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
     <div class="pacotes">
       <div class="pacote"><h3>Essencial</h3><div class="para">Até 150 convidados</div>
         <ul><li>Convites em PDF com QR</li><li>App da porta, com e sem rede</li><li>Lista de entradas em directo</li></ul>
-        <a class="botao" href="#contacto">Pedir proposta</a></div>
+        <a class="botao" href="mailto:geral@rastag.ao?subject=RASTAG%3A%20pedido%20de%20proposta%20(pacote%20Essencial)">Pedir proposta</a></div>
       <div class="pacote destaque"><h3>Protocolo</h3><div class="para">Até 400 convidados</div>
         <ul><li>Tudo do Essencial</li><li>Níveis, instruções e tratamento</li><li>Avisos de VIP e painel da coordenação</li><li>Zonas, mesas e lugares</li><li>Relatório depois do evento</li></ul>
-        <a class="botao violeta" href="#contacto">Pedir proposta</a></div>
+        <a class="botao violeta" href="mailto:geral@rastag.ao?subject=RASTAG%3A%20pedido%20de%20proposta%20(pacote%20Protocolo)">Pedir proposta</a></div>
       <div class="pacote"><h3>Gala</h3><div class="para">Até 1 000 convidados</div>
         <ul><li>Tudo do Protocolo</li><li>Ensaio antes do evento</li><li>Equipa RASTAG na porta</li><li>Rede 4G de reserva</li></ul>
-        <a class="botao" href="#contacto">Pedir proposta</a></div>
+        <a class="botao" href="mailto:geral@rastag.ao?subject=RASTAG%3A%20pedido%20de%20proposta%20(pacote%20Gala)">Pedir proposta</a></div>
     </div>
   </div>
 </section>
@@ -514,13 +517,15 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
     <img src="assets/rastag-logo-branco.svg" alt="RASTAG">
     <h2>Experimente no seu próximo evento.</h2>
     <p class="lead">Crie a conta grátis e teste com 10 convites. Se preferir, mostramos o RASTAG a funcionar com a lista e a marca do seu evento.</p>
-    <div class="accoes" style="justify-content:center;display:flex;gap:12px;flex-wrap:wrap"><a class="botao" href="app/registo/">Experimentar grátis</a><a class="botao contorno" href="#contacto">Falar no WhatsApp</a></div>
+    <div class="accoes" style="justify-content:center;display:flex;gap:12px;flex-wrap:wrap"><a class="botao" href="app/registo/">Experimentar grátis</a><a class="botao contorno" href="mailto:geral@rastag.ao?subject=RASTAG%3A%20quero%20saber%20mais">Falar por email</a></div>
+    <p class="contacto-email">geral@rastag.ao</p>
   </div>
 </section>
 
 <footer><div class="contentor">
   <img src="assets/rastag-logo-branco.svg" alt="RASTAG">
-  <span>Validação de entradas e protocolo para eventos · Luanda</span>
+  <span>Validação de entradas e protocolo para eventos · Luanda · <a href="mailto:geral@rastag.ao">geral@rastag.ao</a></span>
+  <span class="direitos">© <span id="ano">2026</span> RASTAG. Todos os direitos reservados.</span>
 </div></footer>
 
 <script>
@@ -582,5 +587,6 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
   document.querySelectorAll('section, header').forEach(function (s) { io2.observe(s); });
 })();
 </script>
+<script>document.getElementById('ano').textContent = new Date().getFullYear();</script>
 </body>
 </html>
