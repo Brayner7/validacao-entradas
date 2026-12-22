@@ -476,7 +476,7 @@
     var cartao = function (e) {
       var dm = diaMes(e.data);
       return '<button class="ev-cartao' + (e.estado === 'Terminado' ? ' antigo' : '') + '" data-ev="' + esc(e.codigo) + '"><div class="ev-data"><b>' + dm.d + '</b><small>' + dm.m + '</small></div>' +
-        '<div class="q"><b>' + esc(e.evento) + '</b><span>' + esc(e.data || 'Sem data') + '</span></div><span class="ev-estado ' + esc(e.estado) + '">' + esc(e.estado === 'Terminado' ? 'Relatório' : e.estado) + '</span></button>';
+        '<div class="q"><b>' + esc(e.evento) + '</b><span>' + esc(/^\d{4}-\d{2}-\d{2}$/.test(e.data || '') && window.RASTAG_UI ? RASTAG_UI.dataTexto(e.data) : (e.data || 'Sem data')) + '</span></div><span class="ev-estado ' + esc(e.estado) + '">' + esc(e.estado === 'Terminado' ? 'Relatório' : e.estado) + '</span></button>';
     };
     var actuais = ev.filter(function (e) { return e.estado !== 'Terminado'; }), antigos = ev.filter(function (e) { return e.estado === 'Terminado'; });
     $('listaEventos').innerHTML = !ev.length ? '<p class="texto">Ainda não tem eventos. Quando a RASTAG activar o seu evento, ele aparece aqui.</p>' :

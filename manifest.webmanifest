@@ -1,6 +1,9 @@
 {
+  "id": "./",
   "name": "RASTAG",
   "short_name": "RASTAG",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#07051a",
   "theme_color": "#07051a",
