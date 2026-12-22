@@ -414,7 +414,8 @@
     <div class="rotulo">Coordenação</div>
     <h1>Painel<br>de entradas</h1>
   </div>
-  <input id="pin" class="pin" type="password" maxlength="6" placeholder="PIN" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <form id="formPin" autocomplete="on" style="margin:0"><input id="utilPin" type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <input id="pin" class="pin" type="password" name="password" maxlength="6" placeholder="PIN" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></form>
   <button id="btnEntrar">Entrar</button>
   <div id="erroPin" class="erro"></div>
   <div id="semLigacao" class="erro escondido">Falta ligar ao evento. <a href="../" style="color:#c4b5ff">Abra o início</a> e cole o link que recebeu da coordenação.</div>
@@ -517,8 +518,10 @@
   })();
   var GERAIS = { qr_servidor: 1, rastag_ev: 1 };
   function chave(k) { return EV && !GERAIS[k] ? EV + ':' + k : k; }
-  function guardar(k, v) { try { localStorage.setItem(chave(k), v); } catch (e) {} }
-  function ler(k) { try { return localStorage.getItem(chave(k)) || ''; } catch (e) { return ''; } }
+  // O PIN fica só na sessão (enquanto a app está aberta); o gestor de palavras-passe sugere-o ao voltar
+  function caixa(k) { return k === 'painel_pin' ? sessionStorage : localStorage; }
+  function guardar(k, v) { try { caixa(k).setItem(chave(k), typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
+  function ler(k) { try { return caixa(k).getItem(chave(k)) || ''; } catch (e) { return ''; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* ---------- ligação ao sistema (link do Apps Script) ---------- */
   function urlDe(txt) {
@@ -1012,7 +1015,7 @@
     }
     if (!sessao.generico) itens.push(['✱', 'Mudar o meu PIN', '', function () { $('btnMeuPin').click(); }]);
     itens.push(['⌗', 'Abrir o scanner', 'Validar convites neste telemóvel', function () { guardar('qr_modo', 'scanner'); location.href = '../' + (EV ? '?e=' + EV : ''); }]);
-    if (lerGeral('rastag_conta_pin')) itens.push(['▤', 'Os meus eventos', 'Voltar à lista dos eventos', function () { guardar('qr_modo', ''); location.href = '../'; }]);
+    if ((function () { try { return sessionStorage.getItem('rastag_conta_pin') || ''; } catch (e) { return ''; } })()) itens.push(['▤', 'Os meus eventos', 'Voltar à lista dos eventos', function () { guardar('qr_modo', ''); location.href = '../'; }]);
     $('secMais').innerHTML = '<h2 style="font-size:22px;margin:4px 0 12px">Mais</h2><div class="cartao">' + $('quemSou2').innerHTML + '</div>' +
       '<div class="menu">' + itens.map(function (x, i) { return '<button data-mi="' + i + '"><span class="ic">' + x[0] + '</span><span class="t">' + esc(x[1]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span><span class="seta">›</span></button>'; }).join('') + '</div>' +
       '<button class="sair" id="btnSairPainel">Sair deste evento</button>';
@@ -1647,6 +1650,8 @@
     b.onclick = function () { guardar('qr_modo', ''); location.href = '../'; };
   });
 
+  $('formPin').addEventListener('submit', function (e) { e.preventDefault(); });
+  $('utilPin').value = 'RASTAG Painel ' + (EV || '');
   var guardado = ler('painel_pin');
   if (guardado) entrar(guardado);
 })();

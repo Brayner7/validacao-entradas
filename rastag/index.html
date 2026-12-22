@@ -61,7 +61,8 @@
   <section id="ecraPin" class="entrada">
     <h1>RASTAG · Eventos</h1>
     <p class="nota">Área da equipa RASTAG.</p>
-    <input id="pin" type="password" maxlength="6" placeholder="PIN da área RASTAG" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <form id="formPin" autocomplete="on" style="margin:0"><input type="text" name="username" autocomplete="username" value="Área RASTAG" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <input id="pin" type="password" name="password" maxlength="6" placeholder="PIN da área RASTAG" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></form>
     <button id="btnEntrar">Entrar</button>
     <div class="erro" id="erroPin"></div>
   </section>
@@ -298,6 +299,7 @@
     });
   }
   $('btnVoltar').onclick = function () { ver('ecraLista'); };
+  $('formPin').addEventListener('submit', function (e) { e.preventDefault(); });
   if (pin) entrar();
 })();
 </script>

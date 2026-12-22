@@ -99,6 +99,8 @@
   /* Início: escolher Scanner ou Painel */
   .marca-inicio svg { height: 22px; width: auto; }
   .opcoes { display: grid; gap: 12px; }
+  .utilizador { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .form-pin { margin: 0; }
   .ou { display: flex; align-items: center; gap: 12px; margin: 26px 0 4px; color: var(--suave); font-size: 13px; }
   .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--linha); }
   .cab-eventos { display: flex; align-items: flex-start; gap: 12px; margin: 8px 0 18px; }
@@ -240,7 +242,10 @@
     <div><div class="rotulo">RASTAG</div><h1>Entrar</h1></div>
   </div>
   <label for="pinConta">Cliente RASTAG: o PIN da sua conta</label>
-  <input id="pinConta" class="pin" type="password" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN">
+  <form id="formConta" class="form-pin" autocomplete="on">
+  <input class="utilizador" type="text" name="username" autocomplete="username" value="Conta RASTAG" tabindex="-1" aria-hidden="true">
+  <input id="pinConta" class="pin" type="password" name="password" maxlength="6" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN">
+  </form>
   <div style="height:10px"></div>
   <button id="btnConta">Ver os meus eventos</button>
   <div id="erroConta" class="erro-texto"></div>
@@ -281,7 +286,10 @@
   <label for="porta">O seu nome (opcional)</label>
   <input id="porta" placeholder="Ex.: Carla" autocomplete="off">
   <label for="pin">PIN</label>
-  <input id="pin" class="pin" type="password" maxlength="6" placeholder="PIN" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <form id="formPin" class="form-pin" autocomplete="on">
+  <input class="utilizador" type="text" name="username" autocomplete="username" id="utilPin" tabindex="-1" aria-hidden="true">
+  <input id="pin" class="pin" type="password" name="password" maxlength="6" placeholder="PIN" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </form>
   <div style="height:20px"></div>
   <button id="btnEntrar">Entrar</button>
   <div id="erroPin" class="erro-texto"></div>
@@ -343,10 +351,13 @@
   })();
   var GERAIS = { qr_servidor: 1, rastag_ev: 1 };
   function chave(k) { return EV && !GERAIS[k] ? EV + ':' + k : k; }
-  function guardar(k, v) { try { localStorage.setItem(chave(k), typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
-  function ler(k) { try { return localStorage.getItem(chave(k)) || ''; } catch (e) { return ''; } }
+  // Os PINs ficam só na sessão (enquanto a app está aberta); o resto fica guardado no telemóvel
+  var SESSAO = { qr_pin: 1, painel_pin: 1 };
+  function caixa(k) { return SESSAO[k] ? sessionStorage : localStorage; }
+  function guardar(k, v) { try { caixa(k).setItem(chave(k), typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} }
+  function ler(k) { try { return caixa(k).getItem(chave(k)) || ''; } catch (e) { return ''; } }
   function lerJson(k, padrao) { try { return JSON.parse(localStorage.getItem(chave(k))) || padrao; } catch (e) { return padrao; } }
-  function apagar(k) { try { localStorage.removeItem(chave(k)); } catch (e) {} }
+  function apagar(k) { try { caixa(k).removeItem(chave(k)); } catch (e) {} }
 
   var estado = {
     servidor: '', pin: ler('qr_pin'), porta: ler('qr_porta'),
@@ -457,8 +468,9 @@
   /* ================= conta do cliente e mudar de evento =================
      O cliente entra uma vez com o PIN da conta e a app abre sempre na lista dos seus eventos.
      Quem trabalha em vários eventos muda de evento com o código, sem reinstalar a app. */
-  function lerG(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-  function guardarG(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  function caixaG(k) { return k === 'rastag_conta_pin' ? sessionStorage : localStorage; }
+  function lerG(k) { try { return caixaG(k).getItem(k) || ''; } catch (e) { return ''; } }
+  function guardarG(k, v) { try { if (v) caixaG(k).setItem(k, v); else caixaG(k).removeItem(k); } catch (e) {} }
   function pedirConta(o) {
     o.pin = lerG('rastag_conta_pin') || o.pin;
     return fetch(estado.servidor, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); });
@@ -490,7 +502,7 @@
     pedirConta({ accao: 'contaEvento', ev: cod }).then(function (r) {
       if (!r || !r.ok) { if (q) q.textContent = 'Erro'; alert((r && r.erro) || 'Não foi possível abrir.'); return; }
       // O painel deste evento entra sozinho com o PIN de administração
-      try { localStorage.setItem('rastag_ev', cod); localStorage.setItem(cod + ':painel_pin', r.pinAdmin); localStorage.setItem(cod + ':qr_modo', 'painel'); } catch (e) {}
+      try { localStorage.setItem('rastag_ev', cod); sessionStorage.setItem(cod + ':painel_pin', r.pinAdmin); localStorage.setItem(cod + ':qr_modo', 'painel'); } catch (e) {}
       try { if (r.estado === 'Terminado') sessionStorage.setItem('rastag_aba', 'rel'); } catch (e) {}
       location.href = 'painel/?e=' + encodeURIComponent(cod);
     }).catch(function () { if (q) q.textContent = 'Sem rede'; });
@@ -506,7 +518,7 @@
         var i = $('pinConta'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar');
         mostrarEcra('ecraConta'); return;
       }
-      guardarG('rastag_conta_pin', pin);
+      guardarG('rastag_conta_pin', pin); guardarG('rastag_tem_conta', '1');
       mostrarEventos(r);
     }).catch(function () {
       b.classList.remove('a-carregar'); b.disabled = false; b.textContent = 'Ver os meus eventos';
@@ -524,12 +536,17 @@
     location.href = './?e=' + c;
   };
   $('codigoEvento').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnCodigoEvento').click(); });
-  $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); $('pinConta').value = ''; mostrarEcra('ecraConta'); };
+  $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); guardarG('rastag_tem_conta', ''); $('pinConta').value = ''; mostrarEcra('ecraConta'); };
   $('btnOutroEvento').onclick = function () { mostrarEcra('ecraConta'); $('codigoEvento').focus(); };
   $('btnMudarEvento').onclick = function () {
     try { localStorage.removeItem('rastag_ev'); } catch (e) {}
     if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); } else mostrarEcra('ecraConta');
   };
+
+  // Formulários do PIN: o Enter do teclado entra; o nome de utilizador escondido diz ao gestor de palavras-passe de que evento é o PIN
+  ['formPin', 'formConta'].forEach(function (id) { $(id).addEventListener('submit', function (e) { e.preventDefault(); }); });
+  $('pinConta').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnConta').click(); });
+  $('utilPin').value = 'RASTAG ' + (EV || 'porta');
 
   function inicio() {
     if (!estado.servidor) { mostrarEcra('ecraLigar'); return; }
@@ -539,12 +556,16 @@
       else mostrarEcra('ecraConta');
       return;
     }
-    // Cliente com conta que voltou ao início: a lista dos seus eventos
-    if (lerG('rastag_conta_pin') && ler('qr_modo') !== 'scanner' && !/[?&]e=/.test(location.search)) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); return; }
+    // Cliente com conta que voltou ao início: a lista dos seus eventos (pede o PIN se a app foi fechada)
+    if (lerG('rastag_tem_conta') && ler('qr_modo') !== 'scanner' && !/[?&]e=/.test(location.search)) {
+      if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); } else mostrarEcra('ecraConta');
+      return;
+    }
     if (estado.evento) $('eventoInicio').textContent = estado.evento;
     // Quem estava a validar na porta volta directo ao scanner (ex.: a app fechou a meio do evento)
-    if (/[?&#]scanner/.test(location.search + location.hash) || (ler('qr_modo') === 'scanner' && estado.pin && estado.lista.length)) { modoScanner(); return; }
-    if (ler('qr_modo') === 'painel' && ler('painel_pin')) { location.replace('painel/'); return; }
+    if (/[?&#]scanner/.test(location.search + location.hash) || (ler('qr_modo') === 'scanner' && estado.lista.length)) { modoScanner(); return; }
+    // Quem usa o painel volta ao painel (que pede o PIN se a app foi fechada)
+    if (ler('qr_modo') === 'painel') { location.replace('painel/'); return; }
     mostrarEcra('ecraInicio');
   }
 
