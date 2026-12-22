@@ -153,6 +153,100 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
     .tel { width: 280px; }
     nav .botao { display: none; }
   }
+
+  /* letra de reserva enquanto a Inter não carrega */
+  .botao, .rot, .nav-link, .etiqueta { font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .passos b, .dores div, .grelha3 .exemplo, .faq summary { font-family: "Inter Tight", Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  /* ===== Animação (22/12/2026) ===== */
+  nav { position: fixed; transition: background .35s, box-shadow .35s; }
+  nav .contentor { transition: height .35s; }
+  nav.cheia { background: rgba(7,5,26,.74); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: 0 1px 0 rgba(255,255,255,.07); }
+  nav.cheia .contentor { height: 68px; }
+  section, header { scroll-margin-top: 68px; }
+
+  .botao { position: relative; overflow: hidden; transition: transform .25s, box-shadow .25s; }
+  .botao:hover { transform: translateY(-2px); }
+  .botao::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%); transform: translateX(-120%); transition: transform .8s; pointer-events: none; }
+  .botao:hover::after { transform: translateX(120%); }
+
+  /* telemóvel do topo: a porta lê o QR */
+  .flutua { position: relative; }
+  .demo .ecra { position: relative; aspect-ratio: 780 / 1688; border-radius: 40px; overflow: hidden; background: #07051a; }
+  .demo .ecra > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+  .demo .c-verde { opacity: 0; }
+  .demo .scanw, .demo .mira, .demo .flash { position: absolute; pointer-events: none; opacity: 0; }
+  .demo .scanw { left: 17%; right: 17%; top: 25%; height: 31%; }
+  .demo .scan { position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; background: var(--violeta); box-shadow: 0 0 16px 4px rgba(108,75,255,.75); }
+  .demo .mira { left: 14%; top: 21.3%; width: 72%; height: 36.5%; border: 3px solid var(--menta); border-radius: 10px; box-shadow: 0 0 26px rgba(52,211,153,.65), inset 0 0 26px rgba(52,211,153,.35); }
+  .demo .flash { inset: 0; background: #fff; }
+  .demo .notif { position: absolute; left: 7px; right: 7px; top: 8px; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 18px; background: rgba(246,244,255,.95); color: #120a3a; box-shadow: 0 12px 30px rgba(0,0,0,.35); line-height: 1.3; opacity: 0; transform: translateY(-130%); text-align: left; }
+  .demo .notif img { width: 30px; height: 30px; border-radius: 8px; flex: none; }
+  .demo .notif b { display: block; font: 600 10.5px Inter, -apple-system, Arial, sans-serif; color: #5d5880; letter-spacing: .02em; }
+  .demo .notif span { display: block; font: 700 13px Inter, -apple-system, Arial, sans-serif; }
+  .demo .notif small { display: block; font: 500 11px Inter, -apple-system, Arial, sans-serif; color: #5d5880; }
+
+  /* aparecer ao descer (só com JavaScript e sem "reduzir movimento") */
+  .anima .r { opacity: 0; transform: translateY(30px); filter: blur(8px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1), filter .9s cubic-bezier(.2,.7,.2,1); }
+  .anima .r.v { opacity: 1; transform: none; filter: none; }
+  .anima .rp { opacity: 1; transform: none; filter: none; }
+  .anima .pm { display: inline-block; overflow: hidden; vertical-align: top; padding: .07em 0 .13em; margin: -.07em 0 -.13em; }
+  .anima .pi { display: inline-block; transform: translateY(110%); transition: transform 1s cubic-bezier(.2,.75,.15,1); }
+  .anima .rp.v .pi { transform: none; }
+  .anima .heroi .tel.r { transform: translateY(70px) rotate(5deg) scale(.94); transition-duration: 1.3s; }
+  .anima .heroi .tel.r.v { transform: none; }
+  .anima .email.r { transform: translateY(-30px) scale(.95); }
+  .anima .email.r.v { transform: none; }
+  .anima .email tr { opacity: 0; transform: translateX(-10px); transition: opacity .5s, transform .5s; }
+  .anima .email.v tr { opacity: 1; transform: none; }
+  .anima .email.v tr:nth-child(1) { transition-delay: .55s; } .anima .email.v tr:nth-child(2) { transition-delay: .67s; } .anima .email.v tr:nth-child(3) { transition-delay: .79s; } .anima .email.v tr:nth-child(4) { transition-delay: .91s; } .anima .email.v tr:nth-child(5) { transition-delay: 1.03s; }
+  .anima .painel-img.r { transform: perspective(1400px) rotateX(16deg) translateY(50px) scale(.93); filter: none; transition-duration: 1.4s; }
+  .anima .painel-img.r.v { transform: none; }
+  .anima .final img.r { transform: scale(.8); }
+  .anima .final img.r.v { transform: none; }
+
+  /* os quatro passos acendem um a seguir ao outro */
+  .passos { position: relative; }
+  .anima .passos::before, .anima .passos::after { content: ""; position: absolute; top: -26px; left: 0; height: 3px; width: 100%; border-radius: 3px; }
+  .anima .passos::before { background: rgba(108,75,255,.14); }
+  .anima .passos::after { background: var(--violeta); transform-origin: left; transform: scaleX(0); transition: transform 1.8s cubic-bezier(.6,0,.2,1) .2s; }
+  .anima .passos.v::after { transform: scaleX(1); }
+  .anima .passos b { color: rgba(108,75,255,.16); transition: color .6s; }
+  .anima .passos.v > div:nth-child(1) b { color: var(--violeta); transition-delay: .25s; }
+  .anima .passos.v > div:nth-child(2) b { color: var(--violeta); transition-delay: .7s; }
+  .anima .passos.v > div:nth-child(3) b { color: var(--violeta); transition-delay: 1.15s; }
+  .anima .passos.v > div:nth-child(4) b { color: var(--violeta); transition-delay: 1.6s; }
+
+  @media (max-width: 900px) { .anima .passos::before, .anima .passos::after { display: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .luz { animation: deriva 18s ease-in-out infinite alternate; }
+    @keyframes deriva { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(-70px,45px) scale(1.07); } 100% { transform: translate(35px,-30px) scale(.96); } }
+    .flutua { animation: flutua 7s ease-in-out infinite; }
+    @keyframes flutua { 50% { transform: translateY(-14px); } }
+    .etiqueta i { animation: pulso 2.4s ease-out infinite; }
+    @keyframes pulso { 0% { box-shadow: 0 0 0 0 currentColor; } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+    .heroi .accoes .botao:not(.contorno) { animation: brilho 3.4s ease-in-out infinite; }
+    @keyframes brilho { 0%, 100% { box-shadow: 0 0 0 0 rgba(196,181,255,0); } 50% { box-shadow: 0 0 0 9px rgba(196,181,255,.16); } }
+    .pacote.destaque { animation: aura 4.5s ease-in-out infinite; }
+    @keyframes aura { 0%, 100% { box-shadow: 0 0 0 0 rgba(108,75,255,0); } 50% { box-shadow: 0 0 0 2px rgba(108,75,255,.8), 0 24px 60px rgba(108,75,255,.35); } }
+
+    .demo .c-verde { animation: dVerde 14s infinite; }
+    .demo .c-ouro { animation: dOuro 14s infinite; }
+    .demo .scanw { animation: dScanVis 14s infinite; }
+    .demo .scan { animation: dScan 1.3s ease-in-out infinite alternate; }
+    .demo .mira { animation: dMira 14s infinite; }
+    .demo .flash { animation: dFlash 14s infinite; }
+    .demo .notif { animation: dNotif 14s cubic-bezier(.2,.8,.2,1) infinite; }
+    @keyframes dVerde { 0%, 21% { opacity: 0; } 23%, 44% { opacity: 1; } 46%, 100% { opacity: 0; } }
+    @keyframes dOuro { 0%, 66% { opacity: 0; } 68%, 96% { opacity: 1; } 98%, 100% { opacity: 0; } }
+    @keyframes dScanVis { 0%, 17% { opacity: 1; } 18%, 47% { opacity: 0; } 48%, 62% { opacity: 1; } 63%, 100% { opacity: 0; } }
+    @keyframes dScan { from { top: 0; } to { top: calc(100% - 3px); } }
+    @keyframes dMira { 0%, 17% { opacity: 0; } 18%, 21% { opacity: 1; } 22%, 62% { opacity: 0; } 63%, 66% { opacity: 1; } 67%, 100% { opacity: 0; } }
+    @keyframes dFlash { 0%, 21% { opacity: 0; } 22% { opacity: .5; } 24%, 66% { opacity: 0; } 67% { opacity: .5; } 69%, 100% { opacity: 0; } }
+    @keyframes dNotif { 0%, 71% { opacity: 0; transform: translateY(-130%); } 74%, 93% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: translateY(-130%); } }
+
+    .fora, .fora * { animation-play-state: paused !important; }
+  }
 </style>
 </head>
 <body>
@@ -175,7 +269,17 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
       </div>
       <p class="mini">10 convites grátis para testar. Sem cartão, sem compromisso.</p>
     </div>
-    <div class="tel"><img src="assets/nivel-1.jpg" alt="Ecrã da app RASTAG com um convidado de alta autoridade, cargo, mesa e instruções para o protocolo"></div>
+    <div class="flutua"><div class="tel demo">
+      <div class="ecra">
+        <img src="assets/app-porta.jpg" alt="">
+        <span class="scanw"><span class="scan"></span></span>
+        <span class="mira"></span>
+        <img class="c-verde" src="assets/nivel-3.jpg" alt="">
+        <img class="c-ouro" src="assets/nivel-1.jpg" alt="Ecrã da app RASTAG com um convidado de alta autoridade, cargo, mesa e instruções para o protocolo">
+        <span class="flash"></span>
+        <div class="notif" aria-hidden="true"><img src="assets/icone-app.png" alt=""><div><b>RASTAG · agora</b><span>PCA Jordel chegou</span><small>Alta autoridade · Sala VIP, mesa 1</small></div></div>
+      </div>
+    </div></div>
   </div>
 </header>
 
@@ -419,5 +523,64 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
   <span>Validação de entradas e protocolo para eventos · Luanda</span>
 </div></footer>
 
+<script>
+/* Topo fica com fundo ao descer */
+(function () {
+  var nav = document.querySelector('nav');
+  function f() { nav.classList.toggle('cheia', window.scrollY > 30); }
+  window.addEventListener('scroll', f, { passive: true }); f();
+})();
+/* Animações de entrada: só com IntersectionObserver e sem "reduzir movimento" */
+(function () {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('anima');
+
+  // Títulos entram palavra a palavra
+  document.querySelectorAll('h1, h2').forEach(function (h) {
+    var i = 0;
+    (function andar(n) {
+      Array.prototype.slice.call(n.childNodes).forEach(function (c) {
+        if (c.nodeType === 1) return andar(c);
+        if (c.nodeType !== 3) return;
+        var frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(function (t) {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+          var o = document.createElement('span'), p = document.createElement('span');
+          o.className = 'pm'; p.className = 'pi'; p.textContent = t;
+          p.style.transitionDelay = (i++ * 55) + 'ms';
+          o.appendChild(p); frag.appendChild(o);
+        });
+        c.parentNode.replaceChild(frag, c);
+      });
+    })(h);
+    h.classList.add('r', 'rp');
+  });
+
+  var sel = '.rot, .lead, .dores > div, .passos > div, .tel, .etiqueta, .email, .painel-img, .grelha3 > div, .publico > div, .pacote, .gratis, .faq details, .video-caixa, .heroi .accoes, .heroi .mini, .final img, .final .accoes';
+  document.querySelectorAll(sel).forEach(function (el) { el.classList.add('r'); });
+
+  // Irmãos entram um a seguir ao outro
+  document.querySelectorAll('.r:not(.rp)').forEach(function (el) {
+    var irmaos = Array.prototype.filter.call(el.parentElement.children, function (x) { return x.classList.contains('r') && !x.classList.contains('rp'); });
+    var k = irmaos.indexOf(el);
+    if (k > 0) el.style.transitionDelay = Math.min(k * 110, 660) + 'ms';
+  });
+  // No topo: título primeiro, depois o resto
+  var atrasos = { '.heroi .lead': 500, '.heroi .accoes': 680, '.heroi .mini': 820, '.heroi .tel': 300 };
+  Object.keys(atrasos).forEach(function (q) { var el = document.querySelector(q); if (el) el.style.transitionDelay = atrasos[q] + 'ms'; });
+
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('v'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  document.querySelectorAll('.r, .passos').forEach(function (el) { io.observe(el); });
+
+  // Animações contínuas param quando a secção sai do ecrã
+  var io2 = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target.classList.toggle('fora', !e.isIntersecting); });
+  });
+  document.querySelectorAll('section, header').forEach(function (s) { io2.observe(s); });
+})();
+</script>
 </body>
 </html>
