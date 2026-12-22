@@ -201,6 +201,51 @@
   .ficha .botoes .perigo { background: rgba(239,68,68,.14); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
   .ficha .msg { font-size: 13.5px; min-height: 18px; margin-top: 10px; text-align: center; color: var(--suave); }
   .ficha .msg.erro2 { color: #fca5a5; }
+  /* Assistente de configuração */
+  .ficha .caixa-ficha.larga { max-width: 780px; }
+  .passos { display: flex; gap: 6px; overflow-x: auto; margin: 14px -2px 4px; padding: 2px; scrollbar-width: none; }
+  .passos::-webkit-scrollbar { display: none; }
+  .passos .passo { flex: none; padding: 8px 12px 8px 8px; font-size: 12.5px; font-weight: 600; background: var(--vidro); color: var(--suave); border: 1px solid var(--linha); display: flex; align-items: center; gap: 7px; }
+  .passos .passo b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); font-size: 11px; }
+  .passos .passo.on { background: var(--texto); color: #120a3a; }
+  .passos .passo.on b { background: #120a3a; color: #fff; }
+  .ficha .form h4 { margin: 12px 0 0; font-size: 15px; }
+  .ficha .form .sub2 { margin: 0; }
+  .ted { display: grid; gap: 8px; }
+  .ted-cab, .ted-l { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)) 34px; gap: 6px; align-items: center; }
+  .ted-cab span { font-size: 11.5px; color: var(--suave); }
+  .ted-l input { padding: 10px 11px; font-size: 14px; border-radius: 11px; }
+  .form .ted-c { display: block; min-width: 0; }
+  .ted-c small { display: none; font-size: 11.5px; color: var(--suave); margin-bottom: 4px; }
+  .ted-l .tira { width: 34px; height: 34px; padding: 0; border-radius: 50%; background: var(--vidro); color: var(--suave); border: 1px solid var(--linha); font-size: 17px; }
+  .form button.mais { justify-self: start; padding: 9px 14px; font-size: 13px; background: transparent; color: var(--texto); border: 1px dashed var(--linha); }
+  @media (max-width: 620px) {
+    .ted-cab { display: none; }
+    .ted-l { grid-template-columns: 1fr 34px; padding: 10px; border: 1px solid var(--linha); border-radius: 14px; }
+    .ted-l .tira { grid-row: 1; grid-column: 2; }
+    .ted-l .ted-c { grid-column: 1; }
+    .ted-c small { display: block; }
+  }
+  .logo-ed { height: 110px; border-radius: 14px; border: 1px solid var(--linha); background: #fff; display: grid; place-items: center; padding: 12px; }
+  .logo-ed.escuro { background: #0d0826; }
+  .logo-ed img { max-height: 86px; max-width: 100%; object-fit: contain; }
+  .logo-ed span { font-size: 13px; color: #8b86a3; }
+  .form button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); padding: 11px 14px; font-size: 14px; }
+  .cor-ed { display: grid; grid-template-columns: 52px 1fr; gap: 8px; }
+  .cor-ed input[type=color] { padding: 4px; height: 46px; }
+  .nivel-ed { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--linha); border-radius: 18px; background: rgba(255,255,255,.03); }
+  .nivel-n { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lilas); }
+  .importar { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--linha); border-radius: 18px; }
+  .importar p { margin: 0; }
+  .previa-t { overflow-x: auto; border: 1px solid var(--linha); border-radius: 12px; }
+  .previa-t table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+  .previa-t th, .previa-t td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+  .previa-t th { color: var(--suave); font-weight: 600; }
+  .caixa-marca { display: flex !important; align-items: center; gap: 8px !important; font-size: 13.5px !important; color: var(--texto) !important; }
+  .caixa-marca input { width: auto !important; }
+  .sub2.erro2 { color: #fca5a5; }
+  .cfg-botoes { grid-template-columns: 1fr 1fr; margin-top: 16px; }
+  .cfg-botoes button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); }
   .ficha .qrbox { text-align: center; margin: 4px 0 14px; }
   .ficha .qrbox .qr { display: inline-block; background: #fff; padding: 12px; border-radius: 16px; }
   .ficha .qrbox .qr img, .ficha .qrbox .qr canvas { display: block; width: 190px; height: 190px; }
@@ -284,6 +329,7 @@
   <div id="adminbar" class="adminbar escondido">
     <div class="quem-sou" id="quemSou2"></div>
     <button id="btnNovoConvite">+ Novo convite</button>
+    <button class="seg" id="btnConfigurar">Configurar evento</button>
     <button class="seg" id="btnAcessos">Acessos</button>
   </div>
   <div id="avisos" class="avisos escondido"></div>
@@ -729,8 +775,9 @@
       (admin && dados ? '<br>' + dados.usados + (limite ? ' de ' + limite : '') + ' convites' : '');
     $('btnNovoConvite').classList.toggle('escondido', !admin);
     $('btnAcessos').classList.toggle('escondido', !admin);
+    $('btnConfigurar').classList.toggle('escondido', !admin);
   }
-  function abrirModal(html) { fichaAberta = null; $('ficha').classList.remove('escondido'); $('caixaFicha').innerHTML = html; var f = $('btnFechar'); if (f) f.onclick = fecharFicha; }
+  function abrirModal(html) { fichaAberta = null; $('ficha').classList.remove('escondido'); $('caixaFicha').classList.remove('larga'); $('caixaFicha').innerHTML = html; var f = $('btnFechar'); if (f) f.onclick = fecharFicha; }
   function linkApp() {
     var base = new URL('../', location.href).href;
     if (window.RASTAG && api === RASTAG.api) return base + (EV ? '?e=' + EV : ''); // o sistema normal só precisa do código do evento
@@ -769,6 +816,289 @@
         // Abre a ficha do convidado novo, já com o QR e o botão de partilhar o convite
         return actualizar(true).then(function () { abrirFicha(r.codigo); verQR = true; desenharFicha('Convite criado' + (r.mesa ? ': ' + [r.zona, 'mesa ' + r.mesa].filter(Boolean).join(', ') : '') + '. Partilhe o PDF com o convidado.'); });
       }).catch(function () { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha('Sem ligação. Tente de novo.', true); });
+    };
+  }
+
+
+  /* ---------- assistente de configuração (administração) ----------
+     Evento > Marca e convite > Salas e mesas > Protocolo > Convidados > Equipa e acessos.
+     Cada passo guarda directamente na folha do evento; o cliente não precisa de abrir a folha. */
+  var CFG = null, passoCfg = 0, logoNovo = {};
+  var PASSOS = ['Evento', 'Marca e convite', 'Salas e mesas', 'Protocolo', 'Convidados', 'Equipa e acessos'];
+  var TABELAS = {
+    tZonas: [{ t: 'Sala ou zona', ph: 'Ex.: Salão principal' }, { t: 'Como chegar', ph: 'Ex.: Ao fundo do corredor, à esquerda' }, { t: 'Responsável', ph: 'Ex.: Protocolo' }],
+    tLugares: [{ t: 'Quem', ph: 'Ex.: Nível 1', lista: 'quemOpcoes' }, { t: 'Sala ou zona', ph: 'Ex.: Salão principal' }, { t: 'Mesas', ph: 'Ex.: 1, 2 ou 3-10' }, { t: 'Lugares por mesa', ph: 'Ex.: 8', num: true }, { t: 'Notas', ph: 'Opcional' }],
+    tEquipa: [{ t: 'Nome', ph: 'Ex.: Ana Lopes' }, { t: 'Função', ph: 'Ex.: Protocolo' }, { t: 'Email', ph: 'Opcional' }, { t: 'Telefone', ph: 'Opcional' }],
+  };
+
+  $('btnConfigurar').onclick = function () { abrirConfig(0); };
+  function abrirConfig(n) {
+    passoCfg = n || 0; logoNovo = {};
+    abrirModal('<div class="cab"><h3>Configurar o evento</h3><button class="fechar" id="btnFechar">×</button></div><p class="sub2">A carregar...</p>');
+    $('caixaFicha').classList.add('larga');
+    servidor('configLer', pin).then(function (r) {
+      if (!r || !r.ok) { mensagemConfig((r && r.erro) || 'Não foi possível abrir a configuração.', true); return; }
+      CFG = r; desenharConfig();
+    }).catch(function () { mensagemConfig('Sem ligação. Tente de novo.', true); });
+  }
+  function mensagemConfig(txt, erro) {
+    var m = $('msgFicha');
+    if (!m) { $('caixaFicha').insertAdjacentHTML('beforeend', '<div class="msg" id="msgFicha"></div>'); m = $('msgFicha'); }
+    m.textContent = txt; m.classList.toggle('erro2', !!erro);
+  }
+
+  function campo(id, rotulo, valor, extra) {
+    extra = extra || {};
+    var dentro = extra.area
+      ? '<textarea id="' + id + '" rows="' + (extra.linhas || 3) + '" placeholder="' + esc(extra.ph || '') + '">' + esc(valor || '') + '</textarea>'
+      : '<input id="' + id + '" autocomplete="off" value="' + esc(valor || '') + '" placeholder="' + esc(extra.ph || '') + '"' + (extra.tipo ? ' type="' + extra.tipo + '"' : '') + '>';
+    return '<label>' + rotulo + dentro + '</label>' + (extra.nota ? '<p class="nota2">' + extra.nota + '</p>' : '');
+  }
+  function tabelaEd(id, linhas) {
+    var cols = TABELAS[id];
+    var linha = function (l) {
+      return '<div class="ted-l">' + cols.map(function (c, i) {
+        return '<label class="ted-c"><small>' + esc(c.t) + '</small><input aria-label="' + esc(c.t) + '" placeholder="' + esc(c.ph) + '" value="' + esc((l && l[i]) || '') + '"' + (c.lista ? ' list="' + c.lista + '"' : '') + (c.num ? ' inputmode="numeric"' : '') + '></label>';
+      }).join('') + '<button class="tira" title="Tirar esta linha" data-tira>×</button></div>';
+    };
+    return '<div class="ted" id="' + id + '" style="--n:' + cols.length + '"><div class="ted-cab">' + cols.map(function (c) { return '<span>' + esc(c.t) + '</span>'; }).join('') + '<span></span></div>' +
+      (linhas && linhas.length ? linhas : [[]]).map(linha).join('') + '</div>' +
+      '<button class="seg mais" data-mais="' + id + '">+ Acrescentar linha</button>';
+  }
+  function lerTabelaEd(id) {
+    return Array.prototype.map.call($(id).querySelectorAll('.ted-l'), function (l) {
+      return Array.prototype.map.call(l.querySelectorAll('input'), function (i) { return i.value.trim(); });
+    }).filter(function (l) { return l[0]; });
+  }
+  function ligarTabelas() {
+    Array.prototype.forEach.call($('caixaFicha').querySelectorAll('[data-mais]'), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-mais'), t = $(id), cols = TABELAS[id];
+        var d = document.createElement('div'); d.className = 'ted-l';
+        d.innerHTML = cols.map(function (c) { return '<label class="ted-c"><small>' + esc(c.t) + '</small><input aria-label="' + esc(c.t) + '" placeholder="' + esc(c.ph) + '"' + (c.lista ? ' list="' + c.lista + '"' : '') + (c.num ? ' inputmode="numeric"' : '') + '></label>'; }).join('') + '<button class="tira" title="Tirar esta linha" data-tira>×</button>';
+        t.appendChild(d); d.querySelector('input').focus(); ligarTira(d);
+      };
+    });
+    Array.prototype.forEach.call($('caixaFicha').querySelectorAll('.ted-l'), ligarTira);
+  }
+  function ligarTira(l) { var b = l.querySelector('[data-tira]'); if (b) b.onclick = function () { l.remove(); }; }
+
+  function desenharConfig(msg, erro) {
+    var c = CFG.campos;
+    var nav = PASSOS.map(function (p, i) { return '<button class="passo' + (i === passoCfg ? ' on' : '') + '" data-passo="' + i + '"><b>' + (i + 1) + '</b>' + p + '</button>'; }).join('');
+    var corpo = '', ultimo = passoCfg === PASSOS.length - 1;
+    if (passoCfg === 0) {
+      corpo = '<p class="sub2">Os dados que aparecem no convite, na porta e no painel.</p>' +
+        campo('cEvento', 'Nome do evento *', c.evento, { ph: 'Ex.: Jantar de Gala 2027' }) +
+        campo('cAnfitriao', 'Quem convida', c.anfitriao, { ph: 'Ex.: O Conselho de Administração da Empresa X' }) +
+        '<div class="duas2">' + campo('cData', 'Data', c.data, { ph: 'Ex.: Sexta-feira, 21 de Janeiro de 2027' }) + campo('cHora', 'Hora', c.hora, { ph: 'Ex.: 19h00' }) + '</div>' +
+        '<div class="duas2">' + campo('cLocal', 'Local', c.local, { ph: 'Ex.: Hotel Intercontinental' }) + campo('cMorada', 'Morada', c.morada, { ph: 'Opcional. Cria o botão "Como chegar"' }) + '</div>' +
+        '<div class="duas2">' + campo('cTraje', 'Traje', c.traje, { ph: 'Opcional. Ex.: Black tie' }) + campo('cContacto', 'Contacto para dúvidas', c.contacto, { ph: 'Opcional' }) + '</div>';
+    } else if (passoCfg === 1) {
+      var img = function (k, rot, nota, fundo) {
+        var src = logoNovo[k] || CFG[k] || '';
+        return '<label>' + rot + '</label><div class="logo-ed' + (fundo ? ' escuro' : '') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span>Sem imagem</span>') + '</div>' +
+          '<div class="duas2"><button class="seg" data-logo="' + k + '">' + (src ? 'Trocar imagem' : 'Escolher imagem') + '</button>' + (src ? '<button class="seg" data-semlogo="' + k + '">Tirar</button>' : '<span></span>') + '</div><p class="nota2">' + nota + '</p>';
+      };
+      corpo = '<p class="sub2">Como o convite aparece aos convidados.</p>' +
+        img('logotipo', 'Logótipo', 'PNG com fundo transparente, de preferência. Aparece no convite.', false) +
+        img('logotipoBranco', 'Logótipo para fundo escuro', 'Opcional. Aparece na porta, no painel e no estilo Moderno.', true) +
+        '<div class="duas2"><label>Cor principal<div class="cor-ed"><input type="color" id="cCorSel" value="' + esc(/^#[0-9a-f]{6}$/i.test(c.cor) ? c.cor : '#1f2937') + '"><input id="cCor" value="' + esc(c.cor || '#1f2937') + '"></div></label>' +
+        '<label>Estilo<select id="cEstilo"><option' + (c.estilo !== 'Moderno' ? ' selected' : '') + '>Clássico</option><option' + (c.estilo === 'Moderno' ? ' selected' : '') + '>Moderno</option></select></label></div>' +
+        campo('cFrase', 'Frase antes do nome do convidado', c.frase, { ph: 'Ex.: tem a honra de convidar' }) +
+        campo('cDescricao', 'Frase depois do nome', c.descricao, { ph: 'Ex.: para o Jantar de Gala de celebração dos 20 anos' }) +
+        campo('cNota', 'Rodapé do convite', c.nota, { ph: 'Ex.: Convite pessoal e intransmissível.' }) +
+        '<input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp" class="escondido">';
+    } else if (passoCfg === 2) {
+      corpo = '<p class="sub2">As salas do local e como se chega a cada uma. A porta mostra o caminho a quem recebe o convidado.</p>' +
+        tabelaEd('tZonas', CFG.zonas) +
+        '<h4>Mesas e lugares</h4><p class="sub2">Regras para dar mesa a quem ainda não tem. Correm de cima para baixo: a primeira que serve a uma pessoa decide. Em "Quem" pode escrever Nível 1, Nível 2, Empresa: nome, Categoria: nome ou Todos.</p>' +
+        tabelaEd('tLugares', CFG.lugares) +
+        '<datalist id="quemOpcoes"><option value="Nível 1"><option value="Nível 2"><option value="Nível 3"><option value="Empresa: "><option value="Categoria: "><option value="Todos"></datalist>';
+    } else if (passoCfg === 3) {
+      corpo = '<p class="sub2">Três níveis de importância. Para cada um, o que a porta deve fazer quando a pessoa chega e quem é avisado.</p>' +
+        [1, 2, 3].map(function (n) {
+          return '<div class="nivel-ed"><div class="nivel-n">Nível ' + n + '</div>' +
+            campo('cNivel' + n, 'Nome do nível', c['nivel' + n], { ph: ['Ex.: Alta autoridade', 'Ex.: Convidado especial', 'Ex.: Convidado'][n - 1] }) +
+            campo('cInstr' + n, 'Instrução para a porta', c['instrucao' + n], { area: true, ph: 'Uma linha por passo.\nEx.: Acompanhar pessoalmente até à mesa {mesa}.' }) +
+            campo('cAvisar' + n, 'Avisar quando chegar', c['avisar' + n], { ph: n === 3 ? 'Normalmente vazio' : 'Nomes ou funções da equipa, separados por vírgula' }) + '</div>';
+        }).join('') +
+        '<p class="nota2">Na instrução pode usar {zona}, {mesa}, {lugar}, {como chegar} e {responsavel}: a porta troca pelos dados de cada convidado. Cada convite pode ter uma instrução própria, que vale em vez desta.</p>';
+    } else if (passoCfg === 4) {
+      corpo = '<p class="sub2">' + CFG.convidados + (CFG.limite ? ' de ' + CFG.limite : '') + ' convites usados.' + (CFG.limite ? ' O pacote permite mais ' + Math.max(0, CFG.limite - CFG.convidados) + '.' : '') + '</p>' +
+        '<div class="importar"><p><b>Importar a lista do Excel</b></p><p class="sub2">Uma linha por convidado, com o nome na primeira linha de títulos. As colunas que o sistema reconhece: Nome, Nível, Cargo, Tratamento, Empresa, Categoria, Zona, Mesa, Acompanhantes, Telefone, Email, Instrução, Avisar. As outras são ignoradas.</p>' +
+        '<div class="duas2"><button id="btnFicheiro">Escolher ficheiro</button><button class="seg" id="btnModelo">Descarregar modelo</button></div>' +
+        '<input type="file" id="fLista" accept=".xlsx,.xls,.csv" class="escondido"><div id="previa"></div></div>' +
+        '<p class="nota2">Para um convidado de cada vez, use "+ Novo convite" no painel.</p>';
+    } else {
+      corpo = '<p class="sub2">Quem trabalha no evento. Os nomes e funções servem para os avisos (por exemplo, "Avisar: Protocolo" avisa todas as pessoas com essa função).</p>' +
+        tabelaEd('tEquipa', CFG.equipa) +
+        '<h4>Acessos à app</h4><p class="sub2">Cada porta e cada pessoa da coordenação recebe um PIN próprio. Crie-os depois de guardar a equipa.</p>' +
+        '<button class="seg" id="btnIrAcessos">Gerir acessos e PINs</button>';
+    }
+    $('caixaFicha').innerHTML = '<div class="cab"><h3>Configurar o evento</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div class="passos">' + nav + '</div><div class="form">' + corpo + '</div>' +
+      '<div class="botoes cfg-botoes">' + (passoCfg ? '<button class="seg" id="btnAnterior">Anterior</button>' : '<span></span>') +
+      (passoCfg === 4 ? '<button id="btnGuardarCfg">Seguir</button>' : '<button id="btnGuardarCfg">' + (ultimo ? 'Guardar e concluir' : 'Guardar e seguir') + '</button>') + '</div>' +
+      '<div class="msg' + (erro ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div>';
+    $('btnFechar').onclick = fecharFicha;
+    Array.prototype.forEach.call($('caixaFicha').querySelectorAll('[data-passo]'), function (b) {
+      b.onclick = function () { passoCfg = +b.getAttribute('data-passo'); desenharConfig(); };
+    });
+    if ($('btnAnterior')) $('btnAnterior').onclick = function () { passoCfg--; desenharConfig(); };
+    $('btnGuardarCfg').onclick = guardarPasso;
+    ligarTabelas();
+    if (passoCfg === 1) ligarLogos();
+    if (passoCfg === 4) ligarImportar();
+    if ($('btnIrAcessos')) $('btnIrAcessos').onclick = function () { $('caixaFicha').classList.remove('larga'); listaAcessos(); };
+    $('caixaFicha').scrollTop = 0;
+  }
+
+  function guardarCfg(passo, dadosP) {
+    return servidor('configGuardar', pin, { passo: passo, dados: dadosP }).then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.erro) || 'Não foi possível guardar.');
+      CFG = r; return r;
+    });
+  }
+  function guardarPasso() {
+    var b = $('btnGuardarCfg'), v = function (id) { return $(id) ? $(id).value.trim() : ''; };
+    var pedidos = [];
+    if (passoCfg === 0) {
+      if (!v('cEvento')) { mensagemConfig('Escreva o nome do evento.', true); return; }
+      pedidos.push(['campos', { evento: v('cEvento'), anfitriao: v('cAnfitriao'), data: v('cData'), hora: v('cHora'), local: v('cLocal'), morada: v('cMorada'), traje: v('cTraje'), contacto: v('cContacto') }]);
+    } else if (passoCfg === 1) {
+      pedidos.push(['campos', { cor: v('cCor'), estilo: v('cEstilo'), frase: v('cFrase'), descricao: v('cDescricao'), nota: v('cNota') }]);
+      var l = {}; ['logotipo', 'logotipoBranco'].forEach(function (k) { if (logoNovo[k] !== undefined) l[k] = logoNovo[k]; });
+      if (Object.keys(l).length) pedidos.push(['logotipo', l]);
+    } else if (passoCfg === 2) {
+      pedidos.push(['zonas', { linhas: lerTabelaEd('tZonas') }], ['lugares', { linhas: lerTabelaEd('tLugares') }]);
+    } else if (passoCfg === 3) {
+      var d = {}; [1, 2, 3].forEach(function (n) { d['nivel' + n] = v('cNivel' + n); d['instrucao' + n] = $('cInstr' + n).value.replace(/\s+$/, ''); d['avisar' + n] = v('cAvisar' + n); });
+      pedidos.push(['campos', d]);
+    } else if (passoCfg === 5) {
+      pedidos.push(['equipa', { linhas: lerTabelaEd('tEquipa') }]);
+    }
+    if (!pedidos.length) { passoCfg++; desenharConfig(); return; }
+    b.disabled = true; b.textContent = 'A guardar...';
+    var msgs = [];
+    pedidos.reduce(function (p, x) { return p.then(function () { return guardarCfg(x[0], x[1]).then(function (r) { msgs.push(r.mensagem); }); }); }, Promise.resolve())
+      .then(function () {
+        logoNovo = {};
+        if (passoCfg === 0 && CFG.campos.evento) $('evento').textContent = CFG.campos.evento;
+        if (passoCfg === 3) niveis = [CFG.campos.nivel1 || 'Nível 1', CFG.campos.nivel2 || 'Nível 2', CFG.campos.nivel3 || 'Nível 3'];
+        if (passoCfg < PASSOS.length - 1) passoCfg++;
+        desenharConfig(passoCfg === PASSOS.length - 1 && pedidos[0][0] === 'equipa' ? 'Configuração concluída. ' + msgs.join(' ') : msgs.join(' '));
+      })
+      .catch(function (e) { b.disabled = false; b.textContent = 'Guardar e seguir'; mensagemConfig(e && e.message && e.message !== 'Failed to fetch' ? e.message : 'Sem ligação. Tente de novo.', true); });
+  }
+
+  /* Logótipo: reduzido no próprio aparelho antes de enviar (máximo 600 px de largura) */
+  function ligarLogos() {
+    var alvo = null;
+    Array.prototype.forEach.call($('caixaFicha').querySelectorAll('[data-logo]'), function (b) { b.onclick = function () { alvo = b.getAttribute('data-logo'); $('fLogo').click(); }; });
+    Array.prototype.forEach.call($('caixaFicha').querySelectorAll('[data-semlogo]'), function (b) { b.onclick = function () { var k = b.getAttribute('data-semlogo'); logoNovo[k] = ''; CFG[k] = ''; guardarCamposMarcaEmMemoria(); desenharConfig('Imagem tirada. Carregue em "Guardar e seguir" para confirmar.'); }; });
+    $('cCorSel').oninput = function () { $('cCor').value = $('cCorSel').value; };
+    $('cCor').oninput = function () { if (/^#[0-9a-f]{6}$/i.test($('cCor').value.trim())) $('cCorSel').value = $('cCor').value.trim(); };
+    $('fLogo').onchange = function () {
+      var f = $('fLogo').files[0]; if (!f) return;
+      var leitor = new FileReader();
+      leitor.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var w = Math.min(600, im.width), h = Math.round(im.height * w / im.width);
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(im, 0, 0, w, h);
+          var png = cv.toDataURL('image/png');
+          if (png.length > 500000) png = cv.toDataURL('image/jpeg', 0.85);
+          guardarCamposMarcaEmMemoria();
+          logoNovo[alvo] = png;
+          desenharConfig('Imagem escolhida. Carregue em "Guardar e seguir" para a guardar.');
+        };
+        im.onerror = function () { mensagemConfig('Não foi possível ler esta imagem.', true); };
+        im.src = leitor.result;
+      };
+      leitor.readAsDataURL(f);
+    };
+  }
+  // Mantém o que já foi escrito no passo da marca quando o ecrã se redesenha
+  function guardarCamposMarcaEmMemoria() {
+    var c = CFG.campos, v = function (id) { return $(id) ? $(id).value : undefined; };
+    [['cor', 'cCor'], ['estilo', 'cEstilo'], ['frase', 'cFrase'], ['descricao', 'cDescricao'], ['nota', 'cNota']].forEach(function (x) { var val = v(x[1]); if (val !== undefined) c[x[0]] = val; });
+  }
+
+  /* Importar a lista: o ficheiro é lido no aparelho e só as linhas seguem para o sistema */
+  var MAPA_COLUNAS = {
+    'nome': 'nome', 'nome completo': 'nome', 'convidado': 'nome', 'nivel': 'nivel', 'nivel de importancia': 'nivel', 'importancia': 'nivel',
+    'cargo': 'cargo', 'tratamento': 'tratamento', 'empresa': 'empresa', 'instituicao': 'empresa', 'entidade': 'empresa', 'organizacao': 'empresa',
+    'categoria': 'categoria', 'grupo': 'categoria', 'zona': 'zona', 'sala': 'zona', 'mesa': 'mesa', 'lugar': 'lugar',
+    'acompanhantes': 'acompanhantes', 'telefone': 'telefone', 'telemovel': 'telefone', 'contacto': 'telefone', 'email': 'email', 'e-mail': 'email',
+    'instrucao': 'instrucao', 'instrucoes': 'instrucao', 'avisar': 'avisar',
+  };
+  var ROTULOS = { nome: 'Nome', nivel: 'Nível', cargo: 'Cargo', tratamento: 'Tratamento', empresa: 'Empresa', categoria: 'Categoria', zona: 'Zona', mesa: 'Mesa', lugar: 'Lugar', acompanhantes: 'Acompanhantes', telefone: 'Telefone', email: 'Email', instrucao: 'Instrução', avisar: 'Avisar' };
+  var listaLida = null;
+  function normal(s) { return String(s == null ? '' : s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); }
+  function ligarImportar() {
+    listaLida = null;
+    $('btnFicheiro').onclick = function () { $('fLista').click(); };
+    $('btnModelo').onclick = function () {
+      var csv = '\ufeffNome;Nível;Cargo;Tratamento;Empresa;Categoria;Zona;Mesa;Acompanhantes;Telefone;Email;Instrução;Avisar\n' +
+        'Ana Lopes;1;Directora;Senhora Directora;Empresa X;Parceiros;;;0;;;;\n';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'RASTAG - Modelo da lista de convidados.csv'; a.click();
+    };
+    $('fLista').onchange = function () {
+      var f = $('fLista').files[0]; if (!f) return;
+      $('previa').innerHTML = '<p class="sub2">A ler o ficheiro...</p>';
+      carregarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(function () {
+        return f.arrayBuffer();
+      }).then(function (buf) {
+        var wb;
+        if (/\.csv$/i.test(f.name)) {
+          // CSV: UTF-8 ou, se não for, o formato do Excel em português (Windows-1252)
+          var texto;
+          try { texto = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { texto = new TextDecoder('windows-1252').decode(buf); }
+          wb = XLSX.read(texto.replace(/^\ufeff/, ''), { type: 'string' });
+        } else {
+          wb = XLSX.read(buf, { type: 'array' });
+        }
+        var linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false });
+        mostrarPrevia(linhas, f.name);
+      }).catch(function () { $('previa').innerHTML = '<p class="sub2 erro2">Não foi possível ler o ficheiro. Use Excel (.xlsx) ou CSV.</p>'; });
+    };
+  }
+  function mostrarPrevia(linhas, nomeFicheiro) {
+    // A linha de títulos é a primeira (nas 10 primeiras) que tem uma coluna Nome
+    var iCab = -1, mapa = [];
+    for (var i = 0; i < Math.min(10, linhas.length) && iCab < 0; i++) {
+      var m = linhas[i].map(function (h) { return MAPA_COLUNAS[normal(h)] || null; });
+      if (m.indexOf('nome') !== -1) { iCab = i; mapa = m; }
+    }
+    if (iCab < 0) { $('previa').innerHTML = '<p class="sub2 erro2">Não encontrei a coluna "Nome". A primeira linha de títulos tem de ter uma coluna Nome.</p>'; return; }
+    var vistos = {};
+    mapa = mapa.map(function (k) { if (!k || vistos[k]) return null; vistos[k] = 1; return k; });
+    listaLida = linhas.slice(iCab + 1).map(function (l) {
+      var o = {}; mapa.forEach(function (k, j) { if (k) o[k] = String(l[j] == null ? '' : l[j]).trim(); }); return o;
+    }).filter(function (o) { return o.nome; });
+    var cols = Object.keys(ROTULOS).filter(function (k) { return vistos[k]; });
+    var livres = CFG.limite ? Math.max(0, CFG.limite - CFG.convidados) : Infinity;
+    $('previa').innerHTML = '<p class="sub2"><b>' + esc(nomeFicheiro) + '</b>: ' + listaLida.length + ' convidado(s). Colunas reconhecidas: ' + cols.map(function (k) { return ROTULOS[k]; }).join(', ') + '.</p>' +
+      (listaLida.length > livres ? '<p class="sub2 erro2">O pacote só permite mais ' + livres + '. Entram os primeiros ' + livres + ' da lista.</p>' : '') +
+      '<div class="previa-t"><table><tr>' + cols.map(function (k) { return '<th>' + ROTULOS[k] + '</th>'; }).join('') + '</tr>' +
+      listaLida.slice(0, 5).map(function (o) { return '<tr>' + cols.map(function (k) { return '<td>' + esc(o[k] || '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>' +
+      (listaLida.length > 5 ? '<p class="nota2">Mostra os 5 primeiros.</p>' : '') +
+      '<label class="caixa-marca"><input type="checkbox" id="chkLugares" checked> Dar mesa a quem não tem, pelas regras de Salas e mesas</label>' +
+      '<button id="btnImportar">Importar ' + Math.min(listaLida.length, livres) + ' convidado(s)</button>';
+    $('btnImportar').onclick = function () {
+      var b = $('btnImportar'); b.disabled = true; b.textContent = 'A importar...';
+      servidor('convidadosImportar', pin, { linhas: listaLida, distribuir: $('chkLugares').checked }).then(function (r) {
+        if (!r || !r.ok) { b.disabled = false; b.textContent = 'Importar'; mensagemConfig((r && r.erro) || 'Não foi possível importar.', true); return; }
+        CFG.convidados = r.usados;
+        var partes = [r.importados + ' convidado(s) importado(s).'];
+        if (r.repetidos) partes.push(r.repetidos + ' já estavam na lista.');
+        if (r.foraDoLimite) partes.push(r.foraDoLimite + ' ficaram de fora por causa do limite do pacote.');
+        if (r.avisoLugares) partes.push('Lugares: ' + r.avisoLugares);
+        actualizar(true);
+        desenharConfig(partes.join(' '));
+      }).catch(function () { b.disabled = false; b.textContent = 'Importar'; mensagemConfig('Sem ligação. Tente de novo.', true); });
     };
   }
 
