@@ -98,6 +98,24 @@
   /* Início: escolher Scanner ou Painel */
   .marca-inicio svg { height: 22px; width: auto; }
   .opcoes { display: grid; gap: 12px; }
+  .ou { display: flex; align-items: center; gap: 12px; margin: 26px 0 4px; color: var(--suave); font-size: 13px; }
+  .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--linha); }
+  .cab-eventos { display: flex; align-items: flex-start; gap: 12px; margin: 8px 0 18px; }
+  .cab-eventos > div { flex: 1; }
+  .cab-eventos h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.02em; }
+  button.mini { width: auto; padding: 9px 16px; font-size: 14px; }
+  .seccao-ev { font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .1em; margin: 18px 0 10px; font-weight: 600; }
+  .ev-cartao { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 14px; border-radius: 20px; background: var(--vidro); border: 1px solid var(--linha); color: var(--texto); font-weight: 400; margin-bottom: 10px; }
+  .ev-cartao.antigo { opacity: .8; }
+  .ev-data { width: 52px; height: 56px; border-radius: 14px; background: rgba(124,92,255,.2); display: grid; place-items: center; align-content: center; flex: none; }
+  .ev-data b { font-size: 19px; line-height: 1; }
+  .ev-data small { font-size: 10.5px; color: var(--lilas); text-transform: uppercase; font-weight: 700; margin-top: 3px; }
+  .ev-cartao .q { flex: 1; min-width: 0; }
+  .ev-cartao .q b { display: block; font-size: 16px; }
+  .ev-cartao .q span { font-size: 13px; color: var(--suave); }
+  .ev-estado { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--suave); white-space: nowrap; }
+  .ev-estado.Activo { background: rgba(74,222,128,.14); color: #4ade80; }
+  .mudar-evento { background: none; color: var(--lilas); font-size: 14px; font-weight: 600; padding: 14px; margin-top: 6px; }
   .opcao { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; padding: 18px; border-radius: 22px; background: var(--vidro); border: 1px solid var(--linha); color: var(--texto); font-weight: 400; }
   .opcao .simb { width: 54px; height: 54px; flex: none; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(135deg, #7c5cff, #3d17ff); color: #fff; }
   .opcao .simb svg { width: 32px; height: 32px; }
@@ -195,6 +213,7 @@
     <button class="opcao" id="btnModoScanner"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30 V16 a6 6 0 0 1 6 -6 H30 M70 10 H84 a6 6 0 0 1 6 6 V30 M90 70 V84 a6 6 0 0 1 -6 6 H70 M30 90 H16 a6 6 0 0 1 -6 -6 V70"/></g><path d="M38 71 V29 H56 a11.5 11.5 0 0 1 0 23 H38 M52 52 L64 71" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>Scanner</b><span>Validar convites na porta</span></div><i>›</i></button>
     <button class="opcao" id="btnModoPainel"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor" opacity=".3"><rect x="8" y="8" width="24" height="24" rx="6"/><rect x="38" y="8" width="24" height="24" rx="6"/><rect x="38" y="38" width="24" height="24" rx="6"/><rect x="68" y="38" width="24" height="24" rx="6"/><rect x="8" y="68" width="24" height="24" rx="6"/><rect x="68" y="68" width="24" height="24" rx="6"/></g><g fill="currentColor"><rect x="8" y="38" width="24" height="24" rx="6"/><rect x="38" y="68" width="24" height="24" rx="6"/><rect x="68" y="8" width="24" height="24" rx="6"/></g></svg></div><div><b>Painel</b><span>Coordenação: entradas ao vivo e avisos</span></div><i>›</i></button>
   </div>
+  <button class="mudar-evento" id="btnMudarEvento">Os meus eventos ou outro evento</button>
   <button class="btn-instalar escondido" id="btnInstalar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13"/><path d="M6 12l6 6 6-6"/><path d="M5 21h14"/></svg>Instalar a app RASTAG</button>
   <div class="instalar escondido" id="dicaIphone"><b>Instale a app no iPhone</b>Os avisos do painel só funcionam com a app no ecrã principal.
     <ol class="passos">
@@ -212,6 +231,31 @@
     <div class="acoes2"><button class="secundario" id="btnCopiarLink">Copiar link</button><button class="escondido" id="btnAbrirChrome">Abrir no Chrome</button></div>
   </div>
   <div class="seta-baixo escondido" id="setaPartilhar">Partilhar<svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13"/><path d="M6 12l6 6 6-6"/><path d="M5 21h14"/></svg></div>
+</section>
+
+<!-- Conta do cliente ou código de um evento (quando a app ainda não tem evento) -->
+<section id="ecraConta" class="ecra escondido">
+  <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
+    <div><div class="rotulo">RASTAG</div><h1>Entrar</h1></div>
+  </div>
+  <label for="pinConta">Cliente RASTAG: o PIN da sua conta</label>
+  <input id="pinConta" class="pin" type="password" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN de 6 caracteres">
+  <div style="height:10px"></div>
+  <button id="btnConta">Ver os meus eventos</button>
+  <div id="erroConta" class="erro-texto"></div>
+  <div class="ou"><span>ou</span></div>
+  <label for="codigoEvento">Equipa de um evento: o código do evento</label>
+  <input id="codigoEvento" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ex.: NABMAK">
+  <div style="height:10px"></div>
+  <button class="secundario" id="btnCodigoEvento">Entrar no evento</button>
+  <div id="erroCodigo" class="erro-texto"></div>
+</section>
+
+<!-- Os meus eventos (cliente com conta) -->
+<section id="ecraEventos" class="ecra escondido">
+  <div class="cab-eventos"><div><h1 id="nomeConta">Os meus eventos</h1><div class="texto" id="subConta"></div></div><button class="secundario mini" id="btnSairConta">Sair</button></div>
+  <div id="listaEventos"><p class="texto">A carregar...</p></div>
+  <button class="secundario" id="btnOutroEvento" style="margin-top:14px">Entrar noutro evento com um código</button>
 </section>
 
 <!-- 0. Sem ligação ao sistema configurada -->
@@ -337,7 +381,7 @@
 
   /* ================= ecrãs ================= */
   function mostrarEcra(id) {
-    ['ecraInicio', 'ecraLigar', 'ecraPin', 'ecraScanner'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
+    ['ecraInicio', 'ecraLigar', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
   }
   function aviso(txt, ms) {
     var a = $('avisoTopo'); a.textContent = txt; a.classList.remove('escondido');
@@ -409,8 +453,93 @@
   $('btnModoPainel').onclick = function () { guardar('qr_modo', 'painel'); location.href = 'painel/'; };
   $('btnVoltarPin').onclick = function () { mostrarEcra('ecraInicio'); };
 
+  /* ================= conta do cliente e mudar de evento =================
+     O cliente entra uma vez com o PIN da conta e a app abre sempre na lista dos seus eventos.
+     Quem trabalha em vários eventos muda de evento com o código, sem reinstalar a app. */
+  function lerG(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function guardarG(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  function pedirConta(o) {
+    o.pin = lerG('rastag_conta_pin') || o.pin;
+    return fetch(estado.servidor, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); });
+  }
+  var MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  function diaMes(txt) {
+    var iso = window.RASTAG_UI ? RASTAG_UI.dataIso(txt) : '';
+    var m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? { d: +m[3], m: MESES[+m[2] - 1], t: new Date(+m[1], +m[2] - 1, +m[3]).getTime() } : { d: '·', m: '', t: 0 };
+  }
+  function mostrarEventos(r) {
+    $('nomeConta').textContent = 'Os meus eventos';
+    $('subConta').textContent = r.conta.nome;
+    var ev = r.eventos || [];
+    var cartao = function (e) {
+      var dm = diaMes(e.data);
+      return '<button class="ev-cartao' + (e.estado === 'Terminado' ? ' antigo' : '') + '" data-ev="' + esc(e.codigo) + '"><div class="ev-data"><b>' + dm.d + '</b><small>' + dm.m + '</small></div>' +
+        '<div class="q"><b>' + esc(e.evento) + '</b><span>' + esc(e.data || 'Sem data') + '</span></div><span class="ev-estado ' + esc(e.estado) + '">' + esc(e.estado === 'Terminado' ? 'Relatório' : e.estado) + '</span></button>';
+    };
+    var actuais = ev.filter(function (e) { return e.estado !== 'Terminado'; }), antigos = ev.filter(function (e) { return e.estado === 'Terminado'; });
+    $('listaEventos').innerHTML = !ev.length ? '<p class="texto">Ainda não tem eventos. Quando a RASTAG activar o seu evento, ele aparece aqui.</p>' :
+      (actuais.length ? '<div class="seccao-ev">Em curso</div>' + actuais.map(cartao).join('') : '') +
+      (antigos.length ? '<div class="seccao-ev">Anteriores</div>' + antigos.map(cartao).join('') : '');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'), function (b) { b.onclick = function () { abrirEventoConta(b.getAttribute('data-ev'), b); }; });
+    mostrarEcra('ecraEventos');
+  }
+  function abrirEventoConta(cod, b) {
+    var q = b.querySelector('.ev-estado'); if (q) q.textContent = 'A abrir...';
+    pedirConta({ accao: 'contaEvento', ev: cod }).then(function (r) {
+      if (!r || !r.ok) { if (q) q.textContent = 'Erro'; alert((r && r.erro) || 'Não foi possível abrir.'); return; }
+      // O painel deste evento entra sozinho com o PIN de administração
+      try { localStorage.setItem('rastag_ev', cod); localStorage.setItem(cod + ':painel_pin', r.pinAdmin); localStorage.setItem(cod + ':qr_modo', 'painel'); } catch (e) {}
+      try { if (r.estado === 'Terminado') sessionStorage.setItem('rastag_aba', 'rel'); } catch (e) {}
+      location.href = 'painel/?e=' + encodeURIComponent(cod);
+    }).catch(function () { if (q) q.textContent = 'Sem rede'; });
+  }
+  function entrarConta(pin) {
+    var b = $('btnConta');
+    b.classList.add('a-carregar'); b.disabled = true; b.textContent = 'A verificar...'; $('erroConta').textContent = '';
+    fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'contaEntrar', pin: pin }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+      b.classList.remove('a-carregar'); b.disabled = false; b.textContent = 'Ver os meus eventos';
+      if (!r || !r.ok) {
+        guardarG('rastag_conta_pin', '');
+        $('erroConta').textContent = (window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'PIN errado.';
+        var i = $('pinConta'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar');
+        mostrarEcra('ecraConta'); return;
+      }
+      guardarG('rastag_conta_pin', pin);
+      mostrarEventos(r);
+    }).catch(function () {
+      b.classList.remove('a-carregar'); b.disabled = false; b.textContent = 'Ver os meus eventos';
+      $('erroConta').textContent = 'Sem ligação. Tente de novo.';
+      if (!$('ecraConta').classList.contains('escondido')) return;
+      mostrarEcra('ecraConta');
+    });
+  }
+  $('btnConta').onclick = function () { var p = $('pinConta').value.trim(); if (p.length !== 6) { $('erroConta').textContent = 'O PIN tem 6 caracteres.'; return; } entrarConta(p); };
+  $('pinConta').addEventListener('input', function () { $('erroConta').textContent = ''; if ($('pinConta').value.trim().length === 6 && !$('btnConta').disabled) $('btnConta').click(); });
+  $('btnCodigoEvento').onclick = function () {
+    var c = $('codigoEvento').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.length < 4) { $('erroCodigo').textContent = 'Escreva o código do evento (está no link que recebeu).'; return; }
+    try { localStorage.setItem('rastag_ev', c); } catch (e) {}
+    location.href = './?e=' + c;
+  };
+  $('codigoEvento').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnCodigoEvento').click(); });
+  $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); $('pinConta').value = ''; mostrarEcra('ecraConta'); };
+  $('btnOutroEvento').onclick = function () { mostrarEcra('ecraConta'); $('codigoEvento').focus(); };
+  $('btnMudarEvento').onclick = function () {
+    try { localStorage.removeItem('rastag_ev'); } catch (e) {}
+    if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); } else mostrarEcra('ecraConta');
+  };
+
   function inicio() {
     if (!estado.servidor) { mostrarEcra('ecraLigar'); return; }
+    // Sistema com vários clientes e sem evento escolhido: a conta do cliente ou o código de um evento
+    if (!EV && window.RASTAG && estado.servidor === RASTAG.api) {
+      if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); }
+      else mostrarEcra('ecraConta');
+      return;
+    }
+    // Cliente com conta que voltou ao início: a lista dos seus eventos
+    if (lerG('rastag_conta_pin') && ler('qr_modo') !== 'scanner' && !/[?&]e=/.test(location.search)) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); return; }
     if (estado.evento) $('eventoInicio').textContent = estado.evento;
     // Quem estava a validar na porta volta directo ao scanner (ex.: a app fechou a meio do evento)
     if (/[?&#]scanner/.test(location.search + location.hash) || (ler('qr_modo') === 'scanner' && estado.pin && estado.lista.length)) { modoScanner(); return; }

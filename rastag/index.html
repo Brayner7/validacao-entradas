@@ -67,7 +67,7 @@
   </section>
 
   <section id="ecraLista" class="esc">
-    <div class="topo"><h1>Eventos</h1><div class="sub" id="contagem"></div><button id="btnNovo">+ Novo evento</button><button class="seg" id="btnMudarPin">Mudar o PIN</button><button class="seg" id="btnSair">Sair</button></div>
+    <div class="topo"><h1>Clientes e eventos</h1><div class="sub" id="contagem"></div><button class="seg" id="btnNovoCliente">+ Novo cliente</button><button id="btnNovo">+ Novo evento</button><button class="seg" id="btnMudarPin">Mudar o PIN</button><button class="seg" id="btnSair">Sair</button></div>
     <div class="caixa" id="caixaPin" style="display:none">
       <h2>Mudar o PIN da área RASTAG</h2>
       <p class="nota">6 caracteres: letras, números e símbolos, sem acentos nem espaços.</p>
@@ -78,7 +78,7 @@
     <div class="caixa" id="caixaNovo" style="display:none">
       <h2>Novo evento</h2>
       <div class="grelha">
-        <label>Cliente *<input id="nCliente" placeholder="Ex.: Banco Atlântico"></label>
+        <label>Cliente *<select id="nConta"></select></label>
         <label>Evento *<input id="nEvento" placeholder="Ex.: Gala de Fim de Ano"></label>
         <label>Data<input id="nData" type="date"></label>
         <label>Hora<input id="nHora" type="time"></label>
@@ -90,6 +90,16 @@
       <div class="erro" id="erroNovo"></div>
     </div>
     <div class="caixa" id="caixaCriado" style="display:none"></div>
+    <div class="caixa" id="caixaCliente" style="display:none">
+      <h2>Novo cliente</h2>
+      <p class="nota">O cliente recebe uma conta com um PIN. Na app entra com esse PIN e vê todos os seus eventos; cada evento novo que criares para ele aparece-lhe sozinho.</p>
+      <div class="grelha"><label>Nome do cliente *<input id="cNome" placeholder="Ex.: Banco Atlântico"></label><label>Contacto<input id="cContacto" placeholder="Telefone ou email"></label></div>
+      <div class="acoes"><button id="btnCriarCliente">Criar cliente</button><button class="seg" id="btnCancelarCliente">Cancelar</button></div>
+      <div class="erro" id="erroCliente"></div>
+    </div>
+    <h2 style="margin-top:8px">Clientes</h2>
+    <div class="caixa"><table><thead><tr><th>Cliente</th><th>PIN da conta</th><th>Eventos</th><th>Contacto</th><th></th></tr></thead><tbody id="tabClientes"></tbody></table></div>
+    <h2>Eventos</h2>
     <div class="caixa"><table><thead><tr><th>Código</th><th>Cliente</th><th>Evento</th><th>Data</th><th>Limite</th><th>Estado</th></tr></thead><tbody id="tabela"></tbody></table></div>
   </section>
 
@@ -103,7 +113,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var api = (window.RASTAG && RASTAG.api) || '';
   var teste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; if (teste) api = decodeURIComponent(teste);
-  var pin = sessionStorage.getItem('rastag_pin') || '', eventos = [], app = '';
+  var pin = sessionStorage.getItem('rastag_pin') || '', eventos = [], app = '', clientes = [];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pedir(o) { o.pin = pin; return fetch(api, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); }); }
   function ver(id) { ['ecraPin', 'ecraLista', 'ecraEvento'].forEach(function (x) { $(x).classList.toggle('esc', x !== id); }); }
@@ -147,9 +157,61 @@
     pedir({ accao: 'rastagEntrar' }).then(function (r) {
       if (!r.ok) { pinErrado(RASTAG_UI.bloqueio(r) || 'PIN errado.'); sessionStorage.removeItem('rastag_pin'); ver('ecraPin'); return; }
       estadoEntrar(false);
-      sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista');
+      sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista'); carregarClientes();
     }).catch(function () { estadoEntrar(false); $('erroPin').textContent = 'Sem ligação.'; });
   }
+  function carregarClientes() {
+    return pedir({ accao: 'rastagClientes' }).then(function (r) {
+      if (!r.ok) return;
+      clientes = r.clientes; eventos = r.eventos; lista(); desenharClientes();
+    });
+  }
+  function desenharClientes() {
+    var n = {}; eventos.forEach(function (e) { if (e.conta) n[e.conta] = (n[e.conta] || 0) + 1; });
+    $('tabClientes').innerHTML = clientes.length ? clientes.map(function (c) {
+      return '<tr><td><b>' + esc(c.nome) + '</b><div class="nota">' + esc(c.conta) + '</div></td><td class="cod">' + esc(c.pin) + '</td><td>' + (n[c.conta] || 0) + '</td><td class="nota">' + esc(c.contacto || '') + '</td>' +
+        '<td style="text-align:right;white-space:nowrap"><button class="seg" style="padding:7px 12px;font-size:12.5px" data-msg="' + esc(c.conta) + '">Mensagem</button> <button class="seg" style="padding:7px 12px;font-size:12.5px" data-novopin="' + esc(c.conta) + '">Novo PIN</button></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="nota">Ainda não há clientes. Crie o primeiro em "+ Novo cliente".</td></tr>';
+    $('nConta').innerHTML = '<option value="">Escolha o cliente</option>' + clientes.map(function (c) { return '<option value="' + esc(c.conta) + '">' + esc(c.nome) + '</option>'; }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-novopin]'), function (b) {
+      b.onclick = function () {
+        var c = clientes.find(function (x) { return x.conta === b.getAttribute('data-novopin'); });
+        if (!confirm('Gerar um PIN novo para ' + c.nome + '? O PIN actual deixa de funcionar.')) return;
+        pedir({ accao: 'rastagClientePin', conta: c.conta }).then(function (r) { if (r.ok) { c.pin = r.pin; desenharClientes(); } else alert(r.erro); });
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-msg]'), function (b) {
+      b.onclick = function () {
+        var c = clientes.find(function (x) { return x.conta === b.getAttribute('data-msg'); });
+        var msg = mensagemConta(c);
+        (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { b.textContent = 'Copiada'; }, function () { prompt('Copie a mensagem:', msg); });
+      };
+    });
+  }
+  function mensagemConta(c) {
+    return 'Olá. A sua conta RASTAG está pronta.\n\n' +
+      '1. Abra ' + (app || 'a app RASTAG') + ' no telemóvel\n' +
+      '2. Instale a app (Partilhar > Adicionar ao ecrã principal no iPhone; Instalar no Android)\n' +
+      '3. Entre com o PIN da sua conta: ' + c.pin + '\n\n' +
+      'Na app vê todos os seus eventos. Quando contratar um evento novo, ele aparece lá sozinho, sem instalar nada de novo.';
+  }
+  $('btnNovoCliente').onclick = function () { $('caixaCliente').style.display = ''; $('caixaNovo').style.display = 'none'; $('cNome').focus(); };
+  $('btnCancelarCliente').onclick = function () { $('caixaCliente').style.display = 'none'; };
+  $('btnCriarCliente').onclick = function () {
+    $('erroCliente').textContent = '';
+    pedir({ accao: 'rastagNovoCliente', nome: $('cNome').value, contacto: $('cContacto').value }).then(function (r) {
+      if (!r.ok) { $('erroCliente').textContent = r.erro || 'Não foi possível.'; return; }
+      $('caixaCliente').style.display = 'none'; $('cNome').value = ''; $('cContacto').value = '';
+      var c = { conta: r.conta, nome: r.nome, pin: r.pin };
+      var msg = mensagemConta(c);
+      $('caixaCriado').style.display = '';
+      $('caixaCriado').innerHTML = '<h2 class="ok">Cliente criado</h2><div class="grelha"><div><div class="nota">Cliente</div><div class="destaque" style="font-size:22px;letter-spacing:0">' + esc(r.nome) + '</div></div><div><div class="nota">PIN da conta</div><div class="destaque">' + esc(r.pin) + '</div></div></div>' +
+        '<pre>' + esc(msg) + '</pre><div class="acoes"><button id="btnCopiarConta">Copiar mensagem para o cliente</button></div>';
+      $('btnCopiarConta').onclick = function () { navigator.clipboard.writeText(msg).then(function () { $('btnCopiarConta').textContent = 'Copiada'; }); };
+      carregarClientes();
+    }).catch(function () { $('erroCliente').textContent = 'Sem ligação.'; });
+  };
+
   function lista() {
     var act = eventos.filter(function (e) { return e.estado !== 'Terminado'; }).length;
     $('contagem').textContent = eventos.length + ' evento(s), ' + act + ' em curso';
@@ -158,20 +220,23 @@
     }).join('') : '<tr><td colspan="6" class="nota">Ainda não há eventos.</td></tr>';
     Array.prototype.forEach.call(document.querySelectorAll('tr[data-ev]'), function (tr) { tr.onclick = function () { abrir(tr.getAttribute('data-ev')); }; });
   }
-  $('btnNovo').onclick = function () { $('caixaNovo').style.display = ''; $('caixaCriado').style.display = 'none'; $('nCliente').focus(); };
+  $('btnNovo').onclick = function () { $('caixaCliente').style.display = 'none'; $('caixaNovo').style.display = ''; $('caixaCriado').style.display = 'none'; $('nConta').focus(); };
   $('btnCancelar').onclick = function () { $('caixaNovo').style.display = 'none'; };
   $('btnCriar').onclick = function () {
     var b = this; b.disabled = true; $('erroNovo').textContent = '';
-    pedir({ accao: 'rastagNovoEvento', cliente: $('nCliente').value, evento: $('nEvento').value, data: RASTAG_UI.dataTexto($('nData').value), hora: RASTAG_UI.horaTexto($('nHora').value), local: $('nLocal').value, pacote: $('nPacote').value, limite: $('nLimite').value })
+    if (!$('nConta').value) { $('erroNovo').textContent = 'Escolha o cliente (ou crie-o primeiro em "+ Novo cliente").'; b.disabled = false; return; }
+    var cli = clientes.find(function (x) { return x.conta === $('nConta').value; }) || {};
+    pedir({ accao: 'rastagNovoEvento', conta: $('nConta').value, cliente: cli.nome, evento: $('nEvento').value, data: RASTAG_UI.dataTexto($('nData').value), hora: RASTAG_UI.horaTexto($('nHora').value), local: $('nLocal').value, pacote: $('nPacote').value, limite: $('nLimite').value })
       .then(function (r) {
         b.disabled = false;
         if (!r.ok) { $('erroNovo').textContent = r.erro || 'Não foi possível.'; return; }
         $('caixaNovo').style.display = 'none';
-        mostrarCriado(r, $('nCliente').value, $('nEvento').value);
-        return pedir({ accao: 'rastagEntrar' }).then(function (x) { if (x.ok) { eventos = x.eventos; lista(); } });
+        mostrarCriado(r, cli, $('nEvento').value);
+        return carregarClientes();
       }).catch(function () { b.disabled = false; $('erroNovo').textContent = 'Sem ligação.'; });
   };
   function mensagemCliente(r, cliente, evento) {
+    if (cliente && cliente.pin) return 'Olá. O evento "' + evento + '" já está na sua app RASTAG.\n\nAbra a app e entre com o PIN da sua conta (' + cliente.pin + '). O evento aparece em "Os meus eventos".\n\nSe ainda não tem a app: abra ' + (app || r.linkApp) + ' no telemóvel e instale-a.';
     return 'Olá. O RASTAG do evento "' + evento + '" está pronto.\n\n' +
       '1. Abra ' + r.linkApp + ' no telemóvel\n' +
       '2. Instale a app (Partilhar > Adicionar ao ecrã principal no iPhone; Instalar no Android)\n' +
@@ -199,13 +264,30 @@
         '<div><div class="nota">Entraram</div><div class="destaque">' + r.resumo.presentes + '</div></div>' +
         '<div><div class="nota">PIN do administrador</div><div class="destaque">' + esc(r.pinAdmin || '·') + '</div></div></div>' +
         '<div class="grelha" style="margin-top:16px"><label>Estado<select id="eEstado">' + opc + '</select></label><label>Limite de convites<input id="eLimite" inputmode="numeric" value="' + esc(r.limite || '') + '"></label></div>' +
-        '<div class="acoes"><button id="eGuardar">Guardar estado e limite</button><button class="seg" id="eGerar">Gerar convites e lugares</button><a href="' + esc(r.folha) + '" target="_blank"><button class="seg">Abrir a folha</button></a><a href="' + esc(r.linkApp) + '" target="_blank"><button class="seg">Abrir a app do evento</button></a></div>' +
+        '<div class="acoes"><button id="eGuardar">Guardar estado e limite</button><button class="seg" id="eGerar">Gerar convites e lugares</button><button class="seg" id="eRel">Ver relatório</button><a href="' + esc(r.folha) + '" target="_blank"><button class="seg">Abrir a folha</button></a><a href="' + esc(r.linkApp) + '" target="_blank"><button class="seg">Abrir a app do evento</button></a></div>' +
         '<div class="erro" id="eMsg"></div>' +
         '<p class="nota">Terminado: os PINs deixam de entrar e só os convites continuam a abrir. "Gerar convites e lugares" dá código e link a quem ainda não tem e distribui os lugares pelas regras.</p>';
       $('eGuardar').onclick = function () {
         Promise.all([pedir({ accao: 'rastagEstado', ev: cod, estado: $('eEstado').value }), pedir({ accao: 'rastagLimite', ev: cod, limite: $('eLimite').value })])
           .then(function (x) { $('eMsg').innerHTML = x[0].ok && x[1].ok ? '<span class="ok">Guardado.</span>' : (x[0].erro || x[1].erro); return pedir({ accao: 'rastagEntrar' }); })
           .then(function (x) { if (x && x.ok) { eventos = x.eventos; lista(); } });
+      };
+      $('eRel').onclick = function () {
+        $('eMsg').textContent = 'A preparar o relatório...';
+        pedir({ accao: 'rastagRelatorio', ev: cod }).then(function (x) {
+          if (!x.ok) { $('eMsg').textContent = x.erro || 'Erro'; return; }
+          $('eMsg').textContent = '';
+          var el = document.createElement('div'); el.className = 'caixa'; el.style.marginTop = '16px';
+          el.innerHTML = '<h2>Relatório</h2><div class="grelha">' +
+            '<div><div class="nota">Presença</div><div class="destaque">' + x.percentagem + '%</div><div class="nota">' + x.presentes + ' de ' + x.total + '</div></div>' +
+            '<div><div class="nota">Pico</div><div class="destaque">' + esc(x.pico ? x.pico.hora : '·') + '</div><div class="nota">' + (x.pico ? x.pico.n + ' em 15 min' : '') + '</div></div>' +
+            '<div><div class="nota">Não vieram</div><div class="destaque">' + x.faltaram.length + '</div></div>' +
+            '<div><div class="nota">Ocorrências</div><div class="destaque">' + x.ocorrencias.length + '</div></div></div>' +
+            '<table style="margin-top:14px"><thead><tr><th>Nível</th><th>Entraram</th><th>Convidados</th></tr></thead><tbody>' + x.niveis.map(function (n) { return '<tr><td>' + esc(n.nome) + '</td><td>' + n.presentes + '</td><td>' + n.total + '</td></tr>'; }).join('') + '</tbody></table>' +
+            '<table style="margin-top:14px"><thead><tr><th>Porta</th><th>Entradas</th></tr></thead><tbody>' + x.portas.map(function (n) { return '<tr><td>' + esc(n.nome) + '</td><td>' + n.n + '</td></tr>'; }).join('') + '</tbody></table>' +
+            '<p class="nota">O PDF completo (com a lista de quem não veio e as ocorrências) descarrega-se no painel do evento, separador Relatório.</p>';
+          $('evCorpo').appendChild(el);
+        });
       };
       $('eGerar').onclick = function () {
         var b = this; b.disabled = true; $('eMsg').textContent = 'A gerar...';
