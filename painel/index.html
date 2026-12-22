@@ -160,7 +160,7 @@
   .form input, .form select, .form textarea { padding: 12px 14px; font-size: 15px; border-radius: 14px; border: 1px solid var(--linha); background: rgba(255,255,255,.05); color: var(--texto); font-family: inherit; width: 100%; }
   .form select option { color: #111; }
   .form .duas2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .form .nota2 { font-size: 12px; color: var(--suave); margin: -2px 0 0; }
+  .form .nota2, .ficha .instr .nota2 { font-size: 12px; color: var(--suave); margin: -2px 0 0; }
   .pinbig { text-align: center; margin: 14px 0; }
   .pinbig small { display: block; color: var(--suave); font-size: 12.5px; }
   .pinbig b { font: 800 40px Inter; letter-spacing: .18em; }
@@ -188,6 +188,13 @@
   .ficha .situacao { padding: 12px 14px; border-radius: 14px; font-size: 14px; margin-bottom: 14px; background: rgba(255,255,255,.05); }
   .ficha .situacao.sim { background: rgba(74,222,128,.1); color: #bbf7d0; }
   .ficha .situacao.off { background: rgba(239,68,68,.1); color: #fecaca; }
+  .ficha .instr { border: 1px solid var(--linha); background: var(--vidro); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+  .ficha .instr .tit { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--suave); margin-bottom: 6px; }
+  .ficha .instr .tit button { padding: 4px 10px; font-size: 12px; min-height: 0; }
+  .ficha .instr ol { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.45; }
+  .ficha .instr .vazio { font-size: 13.5px; color: var(--suave); }
+  .ficha .instr textarea, .ficha .instr input { width: 100%; box-sizing: border-box; margin-top: 4px; }
+  .ficha .instr label { display: block; font-size: 12px; color: var(--suave); margin-top: 8px; }
   .ficha .botoes { display: grid; gap: 8px; }
   .ficha .botoes button { width: 100%; padding: 14px; font-size: 15px; }
   .ficha .botoes .seg { background: var(--vidro); color: var(--texto); border: 1px solid var(--linha); }
@@ -532,7 +539,8 @@
     if (el && !e.target.closest('#ficha')) { abrirFicha(el.getAttribute('data-codigo')); $('resultados').classList.add('escondido'); }
   });
   $('ficha').addEventListener('click', function (e) { if (e.target === $('ficha')) fecharFicha(); });
-  function abrirFicha(codigo) { fichaAberta = codigo; verQR = false; $('ficha').classList.remove('escondido'); desenharFicha(); }
+  var editarInstr = false;
+  function abrirFicha(codigo) { fichaAberta = codigo; verQR = false; editarInstr = false; $('ficha').classList.remove('escondido'); desenharFicha(); }
   function fecharFicha() { fichaAberta = null; $('ficha').classList.add('escondido'); }
 
   function desenharFicha(msg, erro) {
@@ -555,11 +563,27 @@
       qr = '<div class="qrbox"><div class="qr" id="qrFicha"></div><div class="cod">' + esc(l[7]) + '</div></div>' +
         '<div class="partilha"><button class="seg" data-op="copiar">Copiar código</button><button data-op="partilhar">Partilhar convite</button></div>';
     }
+    // Instrução que a porta vê quando lê este convite (a escrita para o convidado ou a do nível)
+    var instr;
+    if (editarInstr) {
+      var tA = $('eInstr'), aA = $('eAvisar');
+      instr = '<div class="instr"><div class="tit"><span>Instrução para a porta</span></div>' +
+        '<textarea id="eInstr" rows="4" placeholder="Ex.: Acompanhar até à mesa 1.\nAvisar o anfitrião.">' + esc(tA ? tA.value : (l[15] || '')) + '</textarea>' +
+        '<p class="nota2">Uma linha por passo. Vazio = a instrução do nível.</p>' +
+        '<label>Avisar quando chegar<input id="eAvisar" autocomplete="off" placeholder="Ex.: Brayner, Protocolo" value="' + esc(aA ? aA.value : (l[16] || '')) + '"></label>' +
+        '<div class="botoes"><button data-op="guardarInstr">Guardar</button><button class="seg" data-op="cancelarInstr">Cancelar</button></div></div>';
+    } else {
+      var passos = String(l[17] || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      instr = '<div class="instr"><div class="tit"><span>Instrução para a porta' + (passos.length && !l[15] ? ' (do nível)' : '') + '</span>' +
+        (admin ? '<button class="seg" data-op="editarInstr">' + (l[15] ? 'Alterar' : 'Escrever') + '</button>' : '') + '</div>' +
+        (passos.length ? '<ol>' + passos.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<div class="vazio">Sem instrução. A porta só valida a entrada.</div>') +
+        (l[16] ? '<div class="vazio" style="margin-top:6px">Avisar: ' + esc(l[16]) + '</div>' : '') + '</div>';
+    }
     $('caixaFicha').innerHTML =
       '<div class="cab"><h3>' + esc(l[0]) + tag(l[5]) + '</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="sub2">' + esc([l[6], l[10]].filter(Boolean).join(', ')) + '</div>' +
       (dadosF.length ? '<div class="dados">' + dadosF.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' : '<div style="height:14px"></div>') +
-      situacao + qr + '<div class="botoes">' + botoes + '</div><div class="msg' + (erro ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div>';
+      situacao + instr + qr + '<div class="botoes">' + botoes + '</div><div class="msg' + (erro ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div>';
     $('btnFechar').onclick = fecharFicha;
     Array.prototype.forEach.call($('caixaFicha').querySelectorAll('[data-op]'), function (b) { b.onclick = function () { operar(b.getAttribute('data-op'), l, b); }; });
     if (verQR && window.QRCode) new QRCode($('qrFicha'), { text: l[7], width: 380, height: 380, colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
@@ -572,6 +596,20 @@
   };
   function operar(op, l, botao) {
     if (op === 'qr') { verQR = !verQR; desenharFicha(); return; }
+    if (op === 'editarInstr') { editarInstr = true; desenharFicha(); $('eInstr').focus(); return; }
+    if (op === 'cancelarInstr') { editarInstr = false; desenharFicha(); return; }
+    if (op === 'guardarInstr') {
+      var texto = $('eInstr').value.trim(), quem = $('eAvisar').value.trim();
+      botao.disabled = true; botao.textContent = 'A guardar...';
+      servidor('convidadoInstrucao', pin, { codigo: l[7], instrucao: texto, avisar: quem }).then(function (r) {
+        if (!r || !r.ok) { botao.disabled = false; botao.textContent = 'Guardar'; mensagemFicha((r && r.erro) || 'Não foi possível guardar.', true); return; }
+        l[15] = texto; l[16] = quem; l[17] = r.instrucao || '';
+        editarInstr = false;
+        desenharFicha('Instrução guardada. A porta recebe-a em menos de um minuto.');
+        actualizar(true);
+      }).catch(function () { botao.disabled = false; botao.textContent = 'Guardar'; mensagemFicha('Sem ligação. Tente de novo.', true); });
+      return;
+    }
     if (op === 'copiar') { (navigator.clipboard ? navigator.clipboard.writeText(l[7]) : Promise.reject()).then(function () { mensagemFicha('Código ' + l[7] + ' copiado.'); }, function () { prompt('Copie o código:', l[7]); }); return; }
     if (op === 'partilhar') { partilharConvite(l, botao); return; }
     if (CONFIRMAR[op] && !confirm(CONFIRMAR[op](l))) return;
