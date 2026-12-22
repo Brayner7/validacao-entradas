@@ -61,7 +61,7 @@
   <section id="ecraPin" class="entrada">
     <h1>RASTAG · Eventos</h1>
     <p class="nota">Área da equipa RASTAG.</p>
-    <input id="pin" type="password" maxlength="32" placeholder="PIN da área RASTAG" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <input id="pin" type="password" maxlength="6" placeholder="PIN da área RASTAG" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button id="btnEntrar">Entrar</button>
     <div class="erro" id="erroPin"></div>
   </section>
@@ -70,8 +70,8 @@
     <div class="topo"><h1>Eventos</h1><div class="sub" id="contagem"></div><button id="btnNovo">+ Novo evento</button><button class="seg" id="btnMudarPin">Mudar o PIN</button><button class="seg" id="btnSair">Sair</button></div>
     <div class="caixa" id="caixaPin" style="display:none">
       <h2>Mudar o PIN da área RASTAG</h2>
-      <p class="nota">6 a 32 caracteres: letras, números e símbolos, sem acentos nem espaços.</p>
-      <div class="grelha"><label>PIN novo<input id="pNovo" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Repetir<input id="pNovo2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+      <p class="nota">6 caracteres: letras, números e símbolos, sem acentos nem espaços.</p>
+      <div class="grelha"><label>PIN novo<input id="pNovo" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Repetir<input id="pNovo2" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
       <div class="acoes"><button id="btnGuardarPin">Guardar PIN</button><button class="seg" id="btnCancelarPin">Cancelar</button></div>
       <div class="erro" id="erroPin2"></div>
     </div>
@@ -111,7 +111,7 @@
   $('btnEntrar').onclick = function () { pin = $('pin').value.trim(); entrar(); };
   $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('btnEntrar').click(); };
 
-  /* Entrada com PIN: o botão reage logo (entra com Enter ou no botão) */
+  /* Entrada com PIN: o botão reage logo (PIN de 6 caracteres: ao 6.º entra sozinho) */
   var aVerificar = false;
   function estadoEntrar(on) {
     aVerificar = on;
@@ -124,12 +124,13 @@
   }
   $('pin').addEventListener('input', function () {
     $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
+    if (!aVerificar && $('pin').value.trim().length === 6) $('btnEntrar').click(); // o PIN tem sempre 6 caracteres: entra sozinho
   });
   $('btnMudarPin').onclick = function () { $('caixaPin').style.display = ''; $('pNovo').focus(); };
   $('btnCancelarPin').onclick = function () { $('caixaPin').style.display = 'none'; };
   $('btnGuardarPin').onclick = function () {
     var n = $('pNovo').value.trim();
-    if (!RASTAG_UI.pinValido(n)) { $('erroPin2').textContent = 'O PIN precisa de 6 a 32 caracteres, sem acentos nem espaços.'; return; }
+    if (!RASTAG_UI.pinValido(n)) { $('erroPin2').textContent = 'O PIN precisa de 6 caracteres, sem acentos nem espaços.'; return; }
     if (n !== $('pNovo2').value.trim()) { $('erroPin2').textContent = 'Os dois PINs não são iguais.'; return; }
     pedir({ accao: 'rastagMudarPin', novo: n }).then(function (r) {
       if (!r.ok) { $('erroPin2').textContent = r.erro || 'Não foi possível.'; return; }

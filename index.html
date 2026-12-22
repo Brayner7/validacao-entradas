@@ -236,7 +236,7 @@
   <label for="porta">O seu nome (opcional)</label>
   <input id="porta" placeholder="Ex.: Carla" autocomplete="off">
   <label for="pin">PIN</label>
-  <input id="pin" class="pin" type="password" maxlength="32" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <input id="pin" class="pin" type="password" maxlength="6" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <div style="height:20px"></div>
   <button id="btnEntrar">Entrar</button>
   <div id="erroPin" class="erro-texto"></div>
@@ -429,7 +429,7 @@
   $('btnEntrar').onclick = function () { entrar($('pin').value.trim(), $('porta').value.trim()); };
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
 
-  /* Entrada com PIN: o botão reage logo (o PIN pode ter letras e símbolos, por isso entra com Enter ou no botão) */
+  /* Entrada com PIN: o botão reage logo (PIN de 6 caracteres: ao 6.º entra sozinho) */
   var aVerificar = false;
   function estadoEntrar(on) {
     aVerificar = on;
@@ -442,6 +442,7 @@
   }
   $('pin').addEventListener('input', function () {
     $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
+    if (!aVerificar && $('pin').value.trim().length === 6) $('btnEntrar').click(); // o PIN tem sempre 6 caracteres: entra sozinho
   });
 
   function entrar(pin, porta) {

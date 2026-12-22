@@ -322,7 +322,7 @@
     <div class="rotulo">Coordenação</div>
     <h1>Painel<br>de entradas</h1>
   </div>
-  <input id="pin" class="pin" type="password" maxlength="32" placeholder="PIN" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <input id="pin" class="pin" type="password" maxlength="6" placeholder="PIN" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <button id="btnEntrar">Entrar</button>
   <div id="erroPin" class="erro"></div>
   <div id="semLigacao" class="erro escondido">Falta ligar ao evento. <a href="../" style="color:#c4b5ff">Abra o início</a> e cole o link que recebeu da coordenação.</div>
@@ -438,7 +438,7 @@
   $('btnEntrar').onclick = function () { entrar($('pin').value.trim()); };
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnEntrar').click(); });
 
-  /* Entrada com PIN: o botão reage logo (o PIN pode ter letras e símbolos, entra com Enter ou no botão) */
+  /* Entrada com PIN: o botão reage logo (PIN de 6 caracteres: ao 6.º entra sozinho) */
   var aVerificar = false;
   function estadoEntrar(on) {
     aVerificar = on;
@@ -451,6 +451,7 @@
   }
   $('pin').addEventListener('input', function () {
     $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
+    if (!aVerificar && $('pin').value.trim().length === 6) $('btnEntrar').click(); // o PIN tem sempre 6 caracteres: entra sozinho
   });
   var equipa = [], pushNoServidor = false, sessao = null, admin = false, limite = 0;
   function entrar(p) {
@@ -882,16 +883,16 @@
   /* ---------- o meu PIN: cada pessoa muda o seu (o administrador principal também) ---------- */
   $('btnMeuPin').onclick = function () {
     abrirModal('<div class="cab"><h3>Mudar o meu PIN</h3><button class="fechar" id="btnFechar">×</button></div>' +
-      '<p class="sub2">6 a 32 caracteres: letras, números e símbolos, sem acentos nem espaços.</p><div class="form">' +
-      '<label>PIN actual<input id="mpActual" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
-      '<label>PIN novo<input id="mpNovo" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
-      '<label>Repetir o PIN novo<input id="mpNovo2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<p class="sub2">6 caracteres: letras, números e símbolos, sem acentos nem espaços.</p><div class="form">' +
+      '<label>PIN actual<input id="mpActual" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<label>PIN novo<input id="mpNovo" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+      '<label>Repetir o PIN novo<input id="mpNovo2" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
       '<div class="botoes"><button id="btnMudarPin">Mudar PIN</button></div><div class="msg" id="msgFicha"></div></div>');
     $('mpActual').focus();
     $('btnMudarPin').onclick = function () {
       var a = $('mpActual').value.trim(), n = $('mpNovo').value.trim(), n2 = $('mpNovo2').value.trim();
       if (a !== pin) { mensagemFicha('O PIN actual não está certo.', true); return; }
-      if (!RASTAG_UI.pinValido(n)) { mensagemFicha('O PIN novo precisa de 6 a 32 caracteres, sem acentos nem espaços.', true); return; }
+      if (!RASTAG_UI.pinValido(n)) { mensagemFicha('O PIN novo precisa de 6 caracteres, sem acentos nem espaços.', true); return; }
       if (n !== n2) { mensagemFicha('Os dois PINs novos não são iguais.', true); return; }
       var b = $('btnMudarPin'); b.disabled = true; b.textContent = 'A mudar...';
       servidor('meuPin', pin, { novo: n }).then(function (r) {
