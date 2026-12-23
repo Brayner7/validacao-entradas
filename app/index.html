@@ -231,8 +231,8 @@
     <div><div class="rotulo" id="eventoInicio">Validação de entradas</div><h1>O que vai<br>fazer?</h1></div>
   </div>
   <div class="opcoes">
-    <button class="opcao" id="btnModoScanner"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30 V16 a6 6 0 0 1 6 -6 H30 M70 10 H84 a6 6 0 0 1 6 6 V30 M90 70 V84 a6 6 0 0 1 -6 6 H70 M30 90 H16 a6 6 0 0 1 -6 -6 V70"/></g><path d="M38 71 V29 H56 a11.5 11.5 0 0 1 0 23 H38 M52 52 L64 71" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>Scanner</b><span>Validar convites na porta</span></div><i>›</i></button>
     <button class="opcao" id="btnModoPainel"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor" opacity=".3"><rect x="8" y="8" width="24" height="24" rx="6"/><rect x="38" y="8" width="24" height="24" rx="6"/><rect x="38" y="38" width="24" height="24" rx="6"/><rect x="68" y="38" width="24" height="24" rx="6"/><rect x="8" y="68" width="24" height="24" rx="6"/><rect x="68" y="68" width="24" height="24" rx="6"/></g><g fill="currentColor"><rect x="8" y="38" width="24" height="24" rx="6"/><rect x="38" y="68" width="24" height="24" rx="6"/><rect x="68" y="8" width="24" height="24" rx="6"/></g></svg></div><div><b>Painel</b><span>Coordenação: entradas ao vivo e avisos</span></div><i>›</i></button>
+    <button class="opcao" id="btnModoScanner"><div class="simb"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30 V16 a6 6 0 0 1 6 -6 H30 M70 10 H84 a6 6 0 0 1 6 6 V30 M90 70 V84 a6 6 0 0 1 -6 6 H70 M30 90 H16 a6 6 0 0 1 -6 -6 V70"/></g><path d="M38 71 V29 H56 a11.5 11.5 0 0 1 0 23 H38 M52 52 L64 71" fill="none" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>Scanner</b><span>Validar convites na porta</span></div><i>›</i></button>
   </div>
   <button class="mudar-evento" id="btnMudarEvento">Os meus eventos ou outro evento</button>
   <button class="btn-instalar escondido" id="btnInstalar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13"/><path d="M6 12l6 6 6-6"/><path d="M5 21h14"/></svg>Instalar a app RASTAG</button>
@@ -597,7 +597,7 @@
     $('txtPacotes').textContent = 'A sua conta já usou o evento que tinha. Para criar um novo evento, escolha um pacote.';
     $('listaPacotes').innerHTML = PACOTES.map(function (p) {
       var corpo = 'Olá, equipa RASTAG.\n\nQuero o pacote ' + p[0] + ' (' + p[1].toLowerCase() + ') para um novo evento (ou para o evento que estou a testar).\n\n' +
-        'Nome: ' + (c.nome || '') + '\nEmail da conta: ' + (c.email || '') + '\nConta RASTAG: ' + (c.conta || '') + '\n\nNome do evento: \nData: \nNúmero de convidados: \n\nObrigado.';
+        'Nome: ' + (c.nome || '') + '\nTelefone: ' + (c.telefone || '') + '\nEmail da conta: ' + (c.email || '') + '\nConta RASTAG: ' + (c.conta || '') + '\n\nNome do evento: \nData: \nNúmero de convidados: \n\nObrigado.';
       var link = 'mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: pedido do pacote ' + p[0]) + '&body=' + encodeURIComponent(corpo);
       return '<div class="pac' + (p[3] ? ' destaque' : '') + '"><h2>' + esc(p[0]) + '</h2><div class="para">' + esc(p[1]) + '</div><ul>' + p[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<a class="btn-pac" href="' + link + '">Solicitar</a></div>';

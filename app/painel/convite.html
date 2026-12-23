@@ -112,6 +112,7 @@
   .noite .n-dentro { position: relative; padding: 34px 28px 26px; }
   .noite .n-logo { height: 40px; max-width: 220px; object-fit: contain; object-position: left; display: block; margin-bottom: 40px; }
   .noite .n-anf { font: 600 11px Inter, Arial, sans-serif; letter-spacing: .15em; text-transform: uppercase; color: var(--cor-clara); max-width: 280px; line-height: 1.6; margin: 0; }
+  .noite .n-ingresso { margin-bottom: 16px; }
   .noite .n-frase { margin: 18px 0 6px; color: rgba(255,255,255,.7); font-size: 15px; }
   .noite .n-nome { font: 900 44px/.98 "Inter Tight", Inter, Arial, sans-serif; letter-spacing: -.03em; margin: 0; overflow-wrap: anywhere; }
   .noite .n-vip { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 8px; background: #f3c46b; color: #3b2a00; font: 800 11px Inter, Arial, sans-serif; letter-spacing: .14em; }
@@ -195,10 +196,10 @@
     var det = bloco('data', 'Data', d.data, '', true) + bloco('hora', 'Hora', d.hora, '', !d.traje) + bloco('traje', 'Traje', d.traje) + bloco('local', 'Local', d.local, d.morada, true);
     cartao.innerHTML = '<div class="n-luz"></div><div class="n-estrias"></div><div class="n-fade"></div><div class="n-dentro">' +
       (lg ? '<img class="n-logo" src="' + lg + '" alt="">' : '<div style="height:6px"></div>') +
-      (d.anfitriao ? '<p class="n-anf">' + esc(d.anfitriao) + '</p>' : '') +
-      (d.frase ? '<p class="n-frase">' + esc(d.frase) + '</p>' : '') +
+      // Ingresso RASTAG: sem o nome de quem criou a conta; "Ingresso de acesso", o convidado e o evento
+      '<p class="n-anf n-ingresso">Ingresso de acesso</p>' +
       '<h1 class="n-nome">' + esc(d.nome) + '</h1>' + (d.vip ? '<span class="n-vip">VIP</span>' : '') +
-      (d.descricao || d.evento ? '<p class="n-desc">' + esc(d.descricao || d.evento) + '</p>' : '') +
+      (d.evento ? '<p class="n-desc">' + esc(d.evento) + '</p>' : '') +
       (det ? '<div class="n-det">' + det + '</div>' : '') +
       (linkN ? '<a class="n-mapa" href="' + linkN + '" target="_blank" rel="noopener">' + ICONE.mapa + 'Como chegar</a>' : '') +
       '<div class="n-acesso"><div class="qr" id="qr"></div><div><small>O seu acesso</small><span class="n-cod">' + esc(d.codigo) + '</span>' + (lugarN ? '<span class="n-lugar">' + lugarN + '</span>' : '') + '</div></div>' +

@@ -177,8 +177,8 @@
   function desenharClientes() {
     var n = {}; eventos.forEach(function (e) { if (e.conta) n[e.conta] = (n[e.conta] || 0) + 1; });
     $('tabClientes').innerHTML = clientes.length ? clientes.map(function (c) {
-      return '<tr><td><b>' + esc(c.nome) + '</b><div class="nota">' + esc(c.conta) + '</div></td><td class="cod">' + esc(c.pin) + '</td><td>' + (n[c.conta] || 0) + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + (c.pacote ? '<div class="nota">próximo: ' + esc(c.pacote) + '</div>' : '') + '</td><td class="nota">' + esc(c.contacto || '') + '</td>' +
-        '<td style="white-space:nowrap"><select data-pac="' + esc(c.conta) + '" style="padding:6px 8px;font-size:12.5px;width:auto">' + opcoesPacote(c.pacote || 'Essencial') + '</select> <button class="seg" style="padding:7px 12px;font-size:12.5px" data-dar="' + esc(c.conta) + '">Dar evento</button></td>' +
+      return '<tr><td><b>' + esc(c.nome) + '</b><div class="nota">' + esc(c.conta) + '</div></td><td class="cod">' + esc(c.pin) + '</td><td>' + (n[c.conta] || 0) + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + (c.pacote ? '<div class="nota">próximo: ' + esc(c.pacote) + ' · ' + (c.limite || LIMITES[c.pacote] || '') + ' convites</div>' : '') + '</td><td class="nota">' + esc(c.contacto || '') + '</td>' +
+        '<td style="white-space:nowrap"><select data-pac="' + esc(c.conta) + '" style="padding:6px 8px;font-size:12.5px;width:auto">' + opcoesPacote(c.pacote || 'Essencial') + '</select> <input type="number" min="1" max="20000" data-lim="' + esc(c.conta) + '" value="' + (LIMITES[c.pacote || 'Essencial'] || 150) + '" title="Número de convites" style="padding:6px 8px;font-size:12.5px;width:84px"> <button class="seg" style="padding:7px 12px;font-size:12.5px" data-dar="' + esc(c.conta) + '">Dar evento</button></td>' +
         '<td style="text-align:right;white-space:nowrap"><button class="seg" style="padding:7px 12px;font-size:12.5px" data-msg="' + esc(c.conta) + '">Mensagem</button> <button class="seg" style="padding:7px 12px;font-size:12.5px" data-novopin="' + esc(c.conta) + '">Novo PIN</button></td></tr>';
     }).join('') : '<tr><td colspan="6" class="nota">Ainda não há clientes. Crie o primeiro em "+ Novo cliente".</td></tr>';
     $('nConta').innerHTML = '<option value="">Escolha o cliente</option>' + clientes.map(function (c) { return '<option value="' + esc(c.conta) + '">' + esc(c.nome) + '</option>'; }).join('');
@@ -189,16 +189,20 @@
         pedir({ accao: 'rastagClientePin', conta: c.conta }).then(function (r) { if (r.ok) { c.pin = r.pin; desenharClientes(); } else alert(r.erro); });
       };
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pac]'), function (sel) {
+      sel.onchange = function () { document.querySelector('[data-lim="' + sel.getAttribute('data-pac') + '"]').value = LIMITES[sel.value] || ''; };
+    });
     // Dar mais um evento de um pacote: o próximo "Criar evento" do cliente na app sai com esse pacote
     Array.prototype.forEach.call(document.querySelectorAll('[data-dar]'), function (b) {
       b.onclick = function () {
         var conta = b.getAttribute('data-dar'), c = clientes.find(function (x) { return x.conta === conta; });
         var pac = document.querySelector('[data-pac="' + conta + '"]').value;
-        if (!confirm('Dar mais um evento ' + pac + ' (' + LIMITES[pac] + ' convites) a ' + c.nome + '?')) return;
+        var lim = parseInt(document.querySelector('[data-lim="' + conta + '"]').value, 10) || LIMITES[pac];
+        if (!confirm('Dar mais um evento ' + pac + ' com ' + lim + ' convites a ' + c.nome + '?')) return;
         b.disabled = true; b.textContent = 'A guardar...';
-        pedir({ accao: 'rastagDarEvento', conta: conta, pacote: pac }).then(function (r) {
+        pedir({ accao: 'rastagDarEvento', conta: conta, pacote: pac, limite: lim }).then(function (r) {
           if (!r.ok) { alert(r.erro || 'Não foi possível.'); b.disabled = false; b.textContent = 'Dar evento'; return; }
-          c.permitidos = r.permitidos; c.pacote = r.pacote; desenharClientes();
+          c.permitidos = r.permitidos; c.pacote = r.pacote; c.limite = r.limite; desenharClientes();
         }).catch(function () { alert('Sem ligação.'); b.disabled = false; b.textContent = 'Dar evento'; });
       };
     });
