@@ -103,6 +103,14 @@
   .opcoes { display: grid; gap: 12px; }
   .utilizador { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .form-pin { margin: 0; }
+  .pin-antigo { margin-top: 22px; }
+  .pin-antigo summary { color: var(--suave); font-size: 13.5px; text-align: center; cursor: pointer; list-style: none; padding: 8px; }
+  .pin-antigo summary::-webkit-details-marker { display: none; }
+  .duas-ne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .duas-ne > div { min-width: 0; }
+  #ecraNovoEvento input[type=date], #ecraNovoEvento input[type=time] { color-scheme: dark; -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 54px; text-align: left; }
+  .vazio-ev { text-align: center; padding: 26px 10px 10px; }
+  .vazio-ev .mais { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 14px; display: grid; place-items: center; background: rgba(124,92,255,.25); font-size: 32px; }
   .ou { display: flex; align-items: center; gap: 12px; margin: 26px 0 4px; color: var(--suave); font-size: 13px; }
   .ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--linha); }
   .cab-eventos { display: flex; align-items: flex-start; gap: 12px; margin: 8px 0 18px; }
@@ -243,15 +251,25 @@
   <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
     <div><div class="rotulo">RASTAG</div><h1>Entrar</h1></div>
   </div>
-  <label for="pinConta">Cliente RASTAG: o PIN da sua conta</label>
+  <form id="formEmail" autocomplete="on">
+  <label for="emailConta">Email</label>
+  <input id="emailConta" type="email" name="username" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="nome@empresa.ao">
+  <label for="senhaConta">Palavra-passe</label>
+  <input id="senhaConta" type="password" name="password" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+  </form>
+  <div style="height:14px"></div>
+  <button id="btnEmail">Entrar</button>
+  <div id="erroEmail" class="erro-texto"></div>
+  <p class="texto" style="text-align:center;font-size:14px;margin:4px 0 0">Ainda não tem conta? <a href="registo/" style="color:var(--lilas);font-weight:600">Experimente grátis</a></p>
+  <details class="pin-antigo"><summary>Tenho o PIN de uma conta antiga</summary>
   <form id="formConta" class="form-pin" autocomplete="on">
   <input class="utilizador" type="text" name="username" autocomplete="username" value="Conta RASTAG" tabindex="-1" aria-hidden="true">
   <input id="pinConta" class="pin" type="password" name="password" maxlength="6" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN">
   </form>
   <div style="height:10px"></div>
-  <button id="btnConta">Ver os meus eventos</button>
+  <button class="secundario" id="btnConta">Ver os meus eventos</button>
   <div id="erroConta" class="erro-texto"></div>
-  <p class="texto" style="text-align:center;font-size:14px;margin:4px 0 0">Ainda não tem conta? <a href="registo/" style="color:var(--lilas);font-weight:600">Experimente grátis</a></p>
+  </details>
   <div class="ou"><span>ou</span></div>
   <label for="codigoEvento">Equipa de um evento: o código do evento</label>
   <input id="codigoEvento" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código do evento">
@@ -264,7 +282,22 @@
 <section id="ecraEventos" class="ecra escondido">
   <div class="cab-eventos"><div><h1 id="nomeConta">Os meus eventos</h1><div class="texto" id="subConta"></div></div><button class="secundario mini" id="btnSairConta">Sair</button></div>
   <div id="listaEventos"><p class="texto">A carregar...</p></div>
+  <button id="btnCriarEvento" class="escondido" style="margin-top:6px">+ Criar evento</button>
   <button class="secundario" id="btnOutroEvento" style="margin-top:14px">Entrar noutro evento com um código</button>
+</section>
+
+<!-- Criar evento (pacote simples: nome, data, hora e local) -->
+<section id="ecraNovoEvento" class="ecra escondido">
+  <button class="voltar" id="btnVoltarNovo">‹ Os meus eventos</button>
+  <div class="cab-eventos"><div><h1>Novo evento</h1><div class="texto">Pode mudar tudo depois.</div></div></div>
+  <label for="neNome">Nome do evento</label>
+  <input id="neNome" autocomplete="off" placeholder="Ex.: Jantar de Natal">
+  <div class="duas-ne"><div><label for="neData">Data</label><input id="neData" type="date"></div><div><label for="neHora">Hora</label><input id="neHora" type="time"></div></div>
+  <label for="neLocal">Local</label>
+  <input id="neLocal" autocomplete="off" placeholder="Ex.: Restaurante Baía">
+  <div style="height:18px"></div>
+  <button id="btnNeCriar">Criar evento</button>
+  <div id="erroNe" class="erro-texto"></div>
 </section>
 
 <!-- 0. Sem ligação ao sistema configurada -->
@@ -396,7 +429,7 @@
 
   /* ================= ecrãs ================= */
   function mostrarEcra(id) {
-    ['ecraInicio', 'ecraLigar', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
+    ['ecraInicio', 'ecraLigar', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos', 'ecraNovoEvento'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
   }
   function aviso(txt, ms) {
     var a = $('avisoTopo'); a.textContent = txt; a.classList.remove('escondido');
@@ -472,10 +505,12 @@
      O cliente entra uma vez com o PIN da conta e a app abre sempre na lista dos seus eventos.
      Quem trabalha em vários eventos muda de evento com o código, sem reinstalar a app. */
   function caixaG(k) { return k === 'rastag_conta_pin' ? sessionStorage : localStorage; }
+  function temSessao() { return !!(lerG('rastag_conta_token') || lerG('rastag_conta_pin')); }
   function lerG(k) { try { return caixaG(k).getItem(k) || ''; } catch (e) { return ''; } }
   function guardarG(k, v) { try { if (v) caixaG(k).setItem(k, v); else caixaG(k).removeItem(k); } catch (e) {} }
   function pedirConta(o) {
-    o.pin = lerG('rastag_conta_pin') || o.pin;
+    if (lerG('rastag_conta_token')) o.token = lerG('rastag_conta_token');
+    else o.pin = lerG('rastag_conta_pin') || o.pin;
     return fetch(estado.servidor, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); });
   }
   var MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -485,8 +520,9 @@
     return m ? { d: +m[3], m: MESES[+m[2] - 1], t: new Date(+m[1], +m[2] - 1, +m[3]).getTime() } : { d: '·', m: '', t: 0 };
   }
   function mostrarEventos(r) {
-    $('nomeConta').textContent = 'Os meus eventos';
-    $('subConta').textContent = r.conta.nome;
+    $('nomeConta').textContent = 'Olá, ' + String(r.conta.nome || '').split(' ')[0];
+    $('subConta').textContent = (r.eventos || []).length ? 'Os seus eventos' : (r.conta.email || r.conta.nome);
+    $('btnCriarEvento').classList.toggle('escondido', !r.podeCriar || !(r.eventos || []).length);
     var ev = r.eventos || [];
     var cartao = function (e) {
       var dm = diaMes(e.data);
@@ -494,11 +530,17 @@
         '<div class="q"><b>' + esc(e.evento) + '</b><span>' + esc(/^\d{4}-\d{2}-\d{2}$/.test(e.data || '') && window.RASTAG_UI ? RASTAG_UI.dataTexto(e.data) : (e.data || 'Sem data')) + '</span></div><span class="ev-estado ' + esc(e.estado) + '">' + esc(e.estado === 'Terminado' ? 'Relatório' : e.estado) + '</span></button>';
     };
     var actuais = ev.filter(function (e) { return e.estado !== 'Terminado'; }), antigos = ev.filter(function (e) { return e.estado === 'Terminado'; });
-    $('listaEventos').innerHTML = !ev.length ? '<p class="texto">Ainda não tem eventos. Quando a RASTAG activar o seu evento, ele aparece aqui.</p>' :
+    $('listaEventos').innerHTML = !ev.length ? (r.podeCriar
+        ? '<div class="vazio-ev"><div class="mais">+</div><h1 style="font-size:24px;margin:0 0 6px">Crie o seu primeiro evento</h1><p class="texto">Só precisa do nome, da data, da hora e do local. Depois importa a lista de convidados do Excel.</p><button id="btnCriarPrimeiro">Criar evento</button></div>'
+        : '<p class="texto">Ainda não tem eventos. Para criar, peça um pacote: geral@rastag.ao</p>') :
       (actuais.length ? '<div class="seccao-ev">Em curso</div>' + actuais.map(cartao).join('') : '') +
       (antigos.length ? '<div class="seccao-ev">Anteriores</div>' + antigos.map(cartao).join('') : '');
     Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'), function (b) { b.onclick = function () { abrirEventoConta(b.getAttribute('data-ev'), b); }; });
+    if ($('btnCriarPrimeiro')) $('btnCriarPrimeiro').onclick = abrirNovoEvento;
     mostrarEcra('ecraEventos');
+    // Conta acabada de criar: vai directo ao "Novo evento"
+    var novo = ''; try { novo = sessionStorage.getItem('rastag_novo_evento') || ''; sessionStorage.removeItem('rastag_novo_evento'); } catch (e) {}
+    if (novo && r.podeCriar && !ev.length) { abrirNovoEvento(); return; }
     // Conta acabada de criar: abre logo o evento (e o painel abre o "Configurar evento")
     var abrir = ''; try { abrir = sessionStorage.getItem('rastag_abrir_evento') || ''; sessionStorage.removeItem('rastag_abrir_evento'); } catch (e) {}
     var bAbrir = abrir && document.querySelector('[data-ev="' + abrir + '"]');
@@ -509,10 +551,60 @@
     pedirConta({ accao: 'contaEvento', ev: cod }).then(function (r) {
       if (!r || !r.ok) { if (q) q.textContent = 'Erro'; alert((r && r.erro) || 'Não foi possível abrir.'); return; }
       // O painel deste evento entra sozinho com o PIN de administração
-      try { localStorage.setItem('rastag_ev', cod); sessionStorage.setItem(cod + ':painel_pin', r.pinAdmin); localStorage.setItem(cod + ':qr_modo', 'painel'); } catch (e) {}
+      irParaPainel(cod, r.pinAdmin);
       try { if (r.estado === 'Terminado') sessionStorage.setItem('rastag_aba', 'rel'); } catch (e) {}
       location.href = 'painel/?e=' + encodeURIComponent(cod);
     }).catch(function () { if (q) q.textContent = 'Sem rede'; });
+  }
+  function irParaPainel(cod, pinAdmin, novo) {
+    try { localStorage.setItem('rastag_ev', cod); sessionStorage.setItem(cod + ':painel_pin', pinAdmin); localStorage.setItem(cod + ':qr_modo', 'painel'); if (novo) sessionStorage.setItem('rastag_configurar', cod); } catch (e) {}
+  }
+  function abrirNovoEvento() {
+    ['neNome', 'neLocal'].forEach(function (id) { $(id).value = ''; });
+    $('erroNe').textContent = '';
+    mostrarEcra('ecraNovoEvento');
+    $('neNome').focus();
+  }
+  $('btnCriarEvento').onclick = abrirNovoEvento;
+  $('btnVoltarNovo').onclick = function () { mostrarEcra('ecraEventos'); };
+  $('btnNeCriar').onclick = function () {
+    var v = function (id) { return $(id).value.trim(); }, U = window.RASTAG_UI;
+    var falta = v('neNome').length < 2 ? ['neNome', 'Escreva o nome do evento.'] : !v('neData') ? ['neData', 'Escolha a data.'] : !v('neHora') ? ['neHora', 'Escolha a hora.'] : v('neLocal').length < 2 ? ['neLocal', 'Escreva o local.'] : null;
+    if (falta) { $('erroNe').textContent = falta[1]; $(falta[0]).focus(); return; }
+    var b = $('btnNeCriar'); b.disabled = true; b.classList.add('a-carregar'); b.textContent = 'A criar o evento...'; $('erroNe').textContent = '';
+    pedirConta({ accao: 'contaNovoEvento', evento: v('neNome'), data: U ? U.dataTexto(v('neData')) : v('neData'), hora: U ? U.horaTexto(v('neHora')) : v('neHora'), local: v('neLocal') }).then(function (r) {
+      if (!r || !r.ok) { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar evento'; $('erroNe').textContent = (r && r.erro === 'sessao') ? 'A sessão terminou. Entre outra vez.' : ((r && r.erro) || 'Não foi possível criar o evento.'); if (r && r.campo && $( { evento: 'neNome', data: 'neData', hora: 'neHora', local: 'neLocal' }[r.campo])) $({ evento: 'neNome', data: 'neData', hora: 'neHora', local: 'neLocal' }[r.campo]).focus(); return; }
+      b.textContent = 'Evento criado';
+      irParaPainel(r.codigo, r.pinAdmin, true);
+      location.href = 'painel/?e=' + encodeURIComponent(r.codigo);
+    }).catch(function () { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar evento'; $('erroNe').textContent = 'Sem ligação. Tente de novo.'; });
+  };
+  function entrarEmail() {
+    var email = $('emailConta').value.trim().toLowerCase(), senha = $('senhaConta').value;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('erroEmail').textContent = 'Escreva o seu email.'; $('emailConta').focus(); return; }
+    if (!senha) { $('erroEmail').textContent = 'Escreva a palavra-passe.'; $('senhaConta').focus(); return; }
+    var b = $('btnEmail'); b.classList.add('a-carregar'); b.disabled = true; b.textContent = 'A entrar...'; $('erroEmail').textContent = '';
+    fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'contaEntrar', email: email, senha: senha }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+      b.classList.remove('a-carregar'); b.disabled = false; b.textContent = 'Entrar';
+      if (!r || !r.ok) { $('erroEmail').textContent = (window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'Email ou palavra-passe errados.'; return; }
+      guardarG('rastag_conta_token', r.token); guardarG('rastag_conta_pin', ''); guardarG('rastag_tem_conta', '1'); $('senhaConta').value = '';
+      mostrarEventos(r);
+    }).catch(function () { b.classList.remove('a-carregar'); b.disabled = false; b.textContent = 'Entrar'; $('erroEmail').textContent = 'Sem ligação. Tente de novo.'; });
+  }
+  $('btnEmail').onclick = entrarEmail;
+  $('formEmail').addEventListener('submit', function (e) { e.preventDefault(); entrarEmail(); });
+  $('senhaConta').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); entrarEmail(); } });
+  /* Volta à lista de eventos com a sessão guardada (token) ou com o PIN antigo desta sessão */
+  function entrarGuardado() {
+    if (lerG('rastag_conta_token')) {
+      mostrarEcra('ecraEventos');
+      pedirConta({ accao: 'contaEntrar' }).then(function (r) {
+        if (!r || !r.ok) { guardarG('rastag_conta_token', ''); mostrarEcra('ecraConta'); $('erroEmail').textContent = 'A sessão terminou. Entre outra vez.'; return; }
+        mostrarEventos(r);
+      }).catch(function () { $('listaEventos').innerHTML = '<p class="texto">Sem ligação. Tente de novo.</p>'; });
+      return;
+    }
+    if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); } else mostrarEcra('ecraConta');
   }
   function entrarConta(pin) {
     var b = $('btnConta');
@@ -543,11 +635,11 @@
     location.href = './?e=' + c;
   };
   $('codigoEvento').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnCodigoEvento').click(); });
-  $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); guardarG('rastag_tem_conta', ''); $('pinConta').value = ''; mostrarEcra('ecraConta'); };
+  $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); guardarG('rastag_conta_token', ''); guardarG('rastag_tem_conta', ''); $('pinConta').value = ''; mostrarEcra('ecraConta'); };
   $('btnOutroEvento').onclick = function () { mostrarEcra('ecraConta'); $('codigoEvento').focus(); };
   $('btnMudarEvento').onclick = function () {
     try { localStorage.removeItem('rastag_ev'); } catch (e) {}
-    if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); } else mostrarEcra('ecraConta');
+    entrarGuardado();
   };
 
   // Formulários do PIN: o Enter do teclado entra; o nome de utilizador escondido diz ao gestor de palavras-passe de que evento é o PIN
@@ -559,13 +651,12 @@
     if (!estado.servidor) { mostrarEcra('ecraLigar'); return; }
     // Sistema com vários clientes e sem evento escolhido: a conta do cliente ou o código de um evento
     if (!EV && window.RASTAG && estado.servidor === RASTAG.api) {
-      if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); }
-      else mostrarEcra('ecraConta');
+      entrarGuardado();
       return;
     }
     // Cliente com conta que voltou ao início: a lista dos seus eventos (pede o PIN se a app foi fechada)
     if (lerG('rastag_tem_conta') && ler('qr_modo') !== 'scanner' && !/[?&]e=/.test(location.search)) {
-      if (lerG('rastag_conta_pin')) { mostrarEcra('ecraEventos'); entrarConta(lerG('rastag_conta_pin')); } else mostrarEcra('ecraConta');
+      entrarGuardado();
       return;
     }
     if (estado.evento) $('eventoInicio').textContent = estado.evento;

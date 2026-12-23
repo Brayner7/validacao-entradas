@@ -13,7 +13,7 @@
 <link rel="icon" href="../icone-192.png">
 <link rel="apple-touch-icon" href="../icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="../config.js"></script>
 <script src="../lib/comum.js"></script>
 <style>
@@ -378,33 +378,71 @@
     @keyframes entra { from { transform: translateX(36px); opacity: 0; } }
   }
 
-  /* PDF do relatório (impressão): só o relatório, em fundo claro */
+  /* PDF do relatório (impressão): desenho RASTAG em A4, uma folha por página */
   @media print {
-    @page { size: A4; margin: 14mm; }
+    @page { size: A4; margin: 0; }
     body > *:not(#relImprimir) { display: none !important; }
     body { background: #fff !important; }
     body::before, body::after { display: none !important; }
-    #relImprimir { display: block !important; color: #1b1438; font-family: Inter, Arial, sans-serif; }
-    #relImprimir .p-cab { display: flex; align-items: center; gap: 16px; border-bottom: 3px solid var(--cor-rel, #4a24ff); padding-bottom: 12px; margin-bottom: 16px; }
-    #relImprimir .p-cab img { height: 46px; }
-    #relImprimir h1 { font-size: 22px; margin: 0; }
-    #relImprimir .p-sub { font-size: 12px; color: #5b5480; }
-    #relImprimir .p-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    #relImprimir .p-k { border: 1px solid #ddd8f0; border-radius: 10px; padding: 10px; }
-    #relImprimir .p-k small { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; color: #6b6490; }
-    #relImprimir .p-k b { font-size: 20px; }
-    #relImprimir .p-k span { display: block; font-size: 10.5px; color: #6b6490; }
-    #relImprimir h2 { font-size: 13px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .05em; color: var(--cor-rel, #4a24ff); break-after: avoid; }
-    #relImprimir table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    #relImprimir th { text-align: left; font-size: 9.5px; text-transform: uppercase; color: #6b6490; border-bottom: 1px solid #ccc; padding: 5px 4px; }
-    #relImprimir td { border-bottom: 1px solid #eee; padding: 5px 4px; }
-    #relImprimir tr { break-inside: avoid; }
-    #relImprimir .p-graf { display: flex; align-items: flex-end; gap: 3px; height: 90px; border-bottom: 1px solid #ccc; }
-    #relImprimir .p-graf div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-size: 8.5px; color: #6b6490; }
-    #relImprimir .p-graf i { width: 100%; background: var(--cor-rel, #4a24ff); border-radius: 3px 3px 0 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    #relImprimir .p-eixo { display: flex; justify-content: space-between; font-size: 9px; color: #6b6490; margin-top: 3px; }
-    #relImprimir .p-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    #relImprimir .p-rod { margin-top: 18px; font-size: 9.5px; color: #8a84aa; text-align: center; }
+    #relImprimir { display: block !important; color: #120a3a; font-family: Inter, Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #relImprimir * { box-sizing: border-box; }
+    #relImprimir .rr-folha { width: 210mm; height: 296mm; position: relative; overflow: hidden; display: flex; flex-direction: column; break-after: page; page-break-after: always; background: #fff; }
+    #relImprimir .rr-folha:last-child { break-after: auto; page-break-after: auto; }
+    #relImprimir h1, #relImprimir h2 { font-family: "Inter Tight", Inter, Arial, sans-serif; margin: 0; letter-spacing: -.025em; }
+    #relImprimir p { margin: 0; }
+    #relImprimir .rr-miolo { padding: 12mm 15mm 0; flex: 1; }
+    #relImprimir .rr-rodape { display: flex; justify-content: space-between; align-items: center; margin: 0 15mm; padding: 5mm 0 7mm; font-size: 8.5pt; color: #6b6490; border-top: 1px solid #ebe8f7; }
+    #relImprimir .rr-rodape b { color: #120a3a; font-weight: 600; }
+    #relImprimir .rr-capa { position: relative; background: #07051a; color: #fff; padding: 12mm 15mm 11mm; overflow: hidden; }
+    #relImprimir .rr-capa .rr-luz { position: absolute; width: 240mm; height: 240mm; right: -110mm; top: -125mm; border-radius: 50%; background: radial-gradient(circle at 42% 42%, var(--rc) 0%, var(--rv) 22%, var(--re) 42%, rgba(7,5,26,0) 68%); }
+    #relImprimir .rr-capa .rr-estrias { position: absolute; right: 0; top: 0; bottom: 0; width: 48%; background: repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0, rgba(255,255,255,0) 2.4mm, rgba(5,0,30,.34) 5.3mm, rgba(255,255,255,.07) 5.8mm); }
+    #relImprimir .rr-capa > div:not(.rr-luz):not(.rr-estrias), #relImprimir .rr-capa > h1, #relImprimir .rr-capa > p { position: relative; }
+    #relImprimir .rr-capa .rr-topo { display: flex; justify-content: space-between; align-items: center; min-height: 10mm; }
+    #relImprimir .rr-capa .rr-topo img { height: 10mm; max-width: 60mm; object-fit: contain; object-position: left; }
+    #relImprimir .rr-capa .rr-topo span, #relImprimir .rr-capa .rr-tit { font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; color: var(--rc); font-weight: 600; }
+    #relImprimir .rr-capa h1 { font-size: 34pt; font-weight: 900; line-height: .98; margin-top: 16mm; max-width: 140mm; }
+    #relImprimir .rr-capa .rr-sub { margin-top: 4mm; font-size: 11pt; color: rgba(255,255,255,.75); }
+    #relImprimir .rr-capa .rr-tit { margin-top: 18mm; color: rgba(255,255,255,.6); }
+    #relImprimir .rr-kpis { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 3mm; margin: 9mm 15mm 0; }
+    #relImprimir .rr-kpi { border: 1px solid #ebe8f7; border-radius: 4.5mm; padding: 4.5mm; }
+    #relImprimir .rr-kpi small { display: block; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: #6b6490; font-weight: 700; }
+    #relImprimir .rr-kpi .rr-num { display: block; font: 900 26pt/1 "Inter Tight", Inter, Arial, sans-serif; margin: 2mm 0 1mm; color: #120a3a; }
+    #relImprimir .rr-kpi span { font-size: 9pt; color: #6b6490; }
+    #relImprimir .rr-kpi.rr-forte { background: var(--rv); border-color: var(--rv); color: #fff; }
+    #relImprimir .rr-kpi.rr-forte small, #relImprimir .rr-kpi.rr-forte span { color: rgba(255,255,255,.85); }
+    #relImprimir .rr-kpi.rr-forte .rr-num { color: #fff; }
+    #relImprimir .rr-bloco { margin-top: 8mm; break-inside: avoid; }
+    #relImprimir .rr-bloco h2 { font-size: 15pt; font-weight: 800; }
+    #relImprimir .rr-leg { font-size: 9.5pt; color: #6b6490; margin-top: 1mm; }
+    #relImprimir .rr-grafico { display: flex; align-items: flex-end; gap: 2.5mm; height: 50mm; margin-top: 6mm; padding-bottom: 1.5mm; border-bottom: 1.5px solid #ebe8f7; }
+    #relImprimir .rr-grafico div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 1.5mm; }
+    #relImprimir .rr-grafico b { font-size: 9pt; color: #6b6490; }
+    #relImprimir .rr-grafico i { display: block; width: 100%; border-radius: 2.5mm 2.5mm 1mm 1mm; background: var(--rs2); }
+    #relImprimir .rr-grafico div.rr-pico b { color: var(--rv); }
+    #relImprimir .rr-grafico div.rr-pico i { background: var(--rv); }
+    #relImprimir .rr-eixo { display: flex; gap: 2.5mm; margin-top: 2mm; }
+    #relImprimir .rr-eixo span { flex: 1; text-align: center; font-size: 8pt; color: #6b6490; }
+    #relImprimir .rr-nota-pico { display: inline-block; margin-top: 4mm; padding: 2mm 3mm; border-radius: 2.5mm; background: var(--rs); color: var(--re); font-weight: 600; font-size: 9.5pt; }
+    #relImprimir .rr-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+    #relImprimir .rr-barra { padding: 2.8mm 0; border-bottom: 1px solid #ebe8f7; }
+    #relImprimir .rr-barra .rr-l { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; font-size: 10pt; }
+    #relImprimir .rr-barra .rr-l b { font-weight: 600; }
+    #relImprimir .rr-barra .rr-l span { color: #6b6490; font-size: 9pt; white-space: nowrap; }
+    #relImprimir .rr-barra .rr-l span strong { color: #120a3a; font-size: 10pt; }
+    #relImprimir .rr-barra .rr-t { height: 2mm; border-radius: 2mm; background: var(--rs); margin-top: 2mm; overflow: hidden; }
+    #relImprimir .rr-barra .rr-t i { display: block; height: 100%; border-radius: 2mm; background: var(--rv); }
+    #relImprimir .rr-barra .rr-t i.rr-ouro { background: #f3c46b; }
+    #relImprimir .rr-conclusoes { margin-top: 8mm; background: var(--rs); border-radius: 5mm; padding: 5.5mm 6mm; break-inside: avoid; }
+    #relImprimir .rr-conclusoes h2 { font-size: 13pt; font-weight: 800; color: var(--re); }
+    #relImprimir .rr-conclusoes ul { margin: 3mm 0 0; padding-left: 4.5mm; font-size: 10pt; line-height: 1.5; }
+    #relImprimir .rr-conclusoes li { margin-bottom: 1.5mm; }
+    #relImprimir table { width: 100%; border-collapse: collapse; margin-top: 4mm; font-size: 9pt; }
+    #relImprimir th { text-align: left; font-size: 7.5pt; letter-spacing: .1em; text-transform: uppercase; color: #6b6490; font-weight: 700; padding: 2mm; border-bottom: 1.5px solid #ebe8f7; }
+    #relImprimir td { padding: 1.4mm 2mm; border-bottom: 1px solid #ebe8f7; vertical-align: top; }
+    #relImprimir .rr-tag { display: inline-block; padding: .5mm 1.8mm; border-radius: 1.5mm; font-weight: 700; font-size: 7.5pt; background: var(--rs); color: var(--re); white-space: nowrap; }
+    #relImprimir .rr-tag.rr-n1 { background: #fdf1d8; color: #7a5300; }
+    #relImprimir .rr-cab-folha { display: flex; justify-content: space-between; align-items: center; padding-bottom: 4mm; border-bottom: 1px solid #ebe8f7; font-size: 9pt; color: #6b6490; }
+    #relImprimir .rr-cab-folha b { color: #120a3a; font-family: "Inter Tight", Inter, Arial, sans-serif; font-size: 11pt; }
   }
 
   /* Entrada com PIN: reacção imediata */
@@ -414,6 +452,7 @@
   input.pin::placeholder { letter-spacing: normal; font-size: 16px; }
   input.abanar { animation: abana .32s; border-color: #f87171 !important; }
   @keyframes abana { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+  body.simples .so-completo { display: none !important; }
 </style>
 </head>
 <body>
@@ -570,7 +609,7 @@
     $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
     if (!aVerificar && $('pin').value.trim().length === 6) $('btnEntrar').click(); // o PIN tem sempre 6 caracteres: entra sozinho
   });
-  var equipa = [], pushNoServidor = false, sessao = null, admin = false, limite = 0;
+  var equipa = [], pushNoServidor = false, sessao = null, admin = false, limite = 0, simples = false;
   function entrar(p) {
     if (!api) { $('semLigacao').classList.remove('escondido'); return; }
     if (!p) { $('erroPin').textContent = 'Escreva o PIN.'; return; }
@@ -587,6 +626,7 @@
       equipa = r.equipa || []; pushNoServidor = !!r.push;
       sessao = r.sessao || { nome: 'Coordenação', papel: 'Coordenação', generico: true };
       admin = !!r.admin; limite = r.limite || 0;
+      simples = /^simples$/i.test(r.pacote || ''); document.body.classList.toggle('simples', simples);
       desenharSessao();
       $('ecraPin').classList.add('escondido');
       $('ecraPainel').classList.remove('escondido');
@@ -597,7 +637,7 @@
       actualizar();
       setInterval(actualizar, 8000);
       // Primeira entrada depois do registo: o evento abre no "Configurar evento"
-      try { if (admin && sessionStorage.getItem('rastag_configurar') === EV) { sessionStorage.removeItem('rastag_configurar'); setTimeout(function () { abrirConfig(0); }, 400); } } catch (e) {}
+      try { if (admin && sessionStorage.getItem('rastag_configurar') === EV) { sessionStorage.removeItem('rastag_configurar'); setTimeout(function () { abrirConfig(simples ? 4 : 0); }, 400); } } catch (e) {}
     }).catch(function () { estadoEntrar(false); $('erroPin').textContent = 'Sem ligação. Tente de novo.'; });
   }
 
@@ -690,7 +730,7 @@
   /* ---------- lista de convidados e ficha ---------- */
   // lista: [nome, presente, hora, zona, mesa, nível, cargo, código, estado, validado por, empresa, lugar, categoria, telefone, link,
   //         instrução própria, avisar, instrução que a porta vê, tem foto]
-  var filtro = 'todos', limite = 40, fichaAberta = null, verQR = false, fichaEstado = '';
+  var filtro = 'todos', limiteLista = 40, fichaAberta = null, verQR = false, fichaEstado = '';
   function linhaDe(codigo) {
     if (!dados || !codigo) return null;
     for (var i = 0; i < dados.lista.length; i++) if (dados.lista[i][7] === codigo) return dados.lista[i];
@@ -707,13 +747,13 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('#chips button'), function (b) {
     b.onclick = function () {
-      filtro = b.getAttribute('data-f'); limite = 40;
+      filtro = b.getAttribute('data-f'); limiteLista = 40;
       Array.prototype.forEach.call(document.querySelectorAll('#chips button'), function (x) { x.classList.toggle('on', x === b); });
       desenharConvidados();
     };
   });
-  $('filtroConv').addEventListener('input', function () { limite = 40; desenharConvidados(); });
-  $('btnMais').onclick = function () { limite += 60; desenharConvidados(); };
+  $('filtroConv').addEventListener('input', function () { limiteLista = 40; desenharConvidados(); });
+  $('btnMais').onclick = function () { limiteLista += 60; desenharConvidados(); };
 
   function desenharConvidados() {
     if (!dados) return;
@@ -729,11 +769,11 @@
       if (filtro === 'off' && e !== 'desactivado') return false;
       return !q || sem([l[0], l[6], l[10], l[7], l[12]].join(' ')).indexOf(q) !== -1;
     }).sort(function (a, b) { return (a[5] || 3) - (b[5] || 3) || String(a[0]).localeCompare(String(b[0])); });
-    $('listaConv').innerHTML = lista.length ? lista.slice(0, limite).map(function (l) {
+    $('listaConv').innerHTML = lista.length ? lista.slice(0, limiteLista).map(function (l) {
       var sub = [l[6] || l[10], l[3], l[4] ? 'Mesa ' + l[4] : ''].filter(Boolean).join(' · ');
       return '<li' + (l[7] ? ' data-codigo="' + esc(l[7]) + '"' : '') + '><div class="quem"><b>' + esc(l[0]) + tag(l[5]) + '</b><span>' + esc(sub) + '</span></div>' + pilula(l) + '</li>';
     }).join('') : '<li class="vazio">Ninguém nesta lista.</li>';
-    $('btnMais').classList.toggle('escondido', lista.length <= limite);
+    $('btnMais').classList.toggle('escondido', lista.length <= limiteLista);
   }
 
   document.addEventListener('click', function (e) {
@@ -788,12 +828,12 @@
     }
     var foto = fotos[l[7]];
     var av = '<div class="av-ficha">' + (foto ? '<img src="' + foto + '" alt="">' : '<span>' + esc(iniciaisDe(l[0])) + '</span>') +
-      (admin ? '<button class="av-mudar" data-op="foto" title="' + (l[18] ? 'Mudar a foto' : 'Pôr foto') + '">' + (l[18] ? 'Mudar' : '+ Foto') + '</button>' : '') + '</div>';
+      (admin && !simples ? '<button class="av-mudar" data-op="foto" title="' + (l[18] ? 'Mudar a foto' : 'Pôr foto') + '">' + (l[18] ? 'Mudar' : '+ Foto') + '</button>' : '') + '</div>';
     $('caixaFicha').innerHTML =
-      '<div class="cab">' + av + '<h3>' + esc(l[0]) + tag(l[5]) + (admin && l[18] ? '<button class="seg tirar-foto" data-op="semFoto">Tirar a foto</button>' : '') + '</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div class="cab">' + av + '<h3>' + esc(l[0]) + tag(l[5]) + (admin && l[18] && !simples ? '<button class="seg tirar-foto" data-op="semFoto">Tirar a foto</button>' : '') + '</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="sub2">' + esc([l[6], l[10]].filter(Boolean).join(', ')) + '</div>' +
       (dadosF.length ? '<div class="dados">' + dadosF.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' : '<div style="height:14px"></div>') +
-      situacao + instr + qr + '<div class="botoes">' + botoes + '</div><div class="msg' + (erro ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div>';
+      situacao + (simples ? '' : instr) + qr + '<div class="botoes">' + botoes + '</div><div class="msg' + (erro ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div>';
     $('btnFechar').onclick = fecharFicha;
     Array.prototype.forEach.call($('caixaFicha').querySelectorAll('[data-op]'), function (b) { b.onclick = function () { operar(b.getAttribute('data-op'), l, b); }; });
     if (l[18] && foto === undefined) carregarFoto(l[7]);
@@ -1021,13 +1061,13 @@
   function desenharMais() {
     var itens = [];
     if (admin) {
-      itens.push(['⚙', 'Configurar o evento', 'Dados, marca, salas, protocolo', function () { abrirConfig(0); }]);
-      itens.push(['⇪', 'Importar convidados', 'Excel ou CSV', function () { abrirConfig(4); }]);
-      itens.push(['⚿', 'Acessos da equipa', 'PINs das portas e da coordenação', function () { $('btnAcessos').click(); }]);
+      itens.push(['⚙', 'Configurar o evento', simples ? 'Nome, data, hora e local' : 'Dados, marca, salas, protocolo', function () { abrirConfig(0); }]);
+      itens.push(['⇪', 'Importar convidados', simples ? 'Excel com Nome, Empresa e Nível' : 'Excel ou CSV', function () { abrirConfig(4); }]);
+      itens.push(['⚿', 'Acessos da equipa', simples ? '1 coordenador e as portas' : 'PINs das portas e da coordenação', function () { $('btnAcessos').click(); }]);
     }
     if (!sessao.generico) itens.push(['✱', 'Mudar o meu PIN', '', function () { $('btnMeuPin').click(); }]);
     itens.push(['⌗', 'Abrir o scanner', 'Validar convites neste telemóvel', function () { guardar('qr_modo', 'scanner'); location.href = '../' + (EV ? '?e=' + EV : ''); }]);
-    if ((function () { try { return sessionStorage.getItem('rastag_conta_pin') || ''; } catch (e) { return ''; } })()) itens.push(['▤', 'Os meus eventos', 'Voltar à lista dos eventos', function () { guardar('qr_modo', ''); location.href = '../'; }]);
+    if ((function () { try { return sessionStorage.getItem('rastag_conta_pin') || localStorage.getItem('rastag_conta_token') || ''; } catch (e) { return ''; } })()) itens.push(['▤', 'Os meus eventos', 'Voltar à lista dos eventos', function () { guardar('qr_modo', ''); location.href = '../'; }]);
     $('secMais').innerHTML = '<h2 style="font-size:22px;margin:4px 0 12px">Mais</h2><div class="cartao">' + $('quemSou2').innerHTML + '</div>' +
       '<div class="menu">' + itens.map(function (x, i) { return '<button data-mi="' + i + '"><span class="ic">' + x[0] + '</span><span class="t">' + esc(x[1]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span><span class="seta">›</span></button>'; }).join('') + '</div>' +
       '<button class="sair" id="btnSairPainel">Sair deste evento</button>';
@@ -1086,24 +1126,66 @@
     Array.prototype.forEach.call(el.querySelectorAll('[data-ver]'), function (b) { b.onclick = function () { $(b.getAttribute('data-ver')).classList.remove('escondido'); b.remove(); }; });
   }
   function imprimirRelatorio(r) {
-    var max = Math.max.apply(null, (r.ritmo || []).map(function (x) { return x.n; }).concat([1]));
-    var tab = function (cab, linhas) { return '<table><thead><tr>' + cab.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + linhas.map(function (l) { return '<tr>' + l.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; };
-    var pc = function (a, b) { return b ? Math.round(a / b * 100) + '%' : ''; };
+    var pc = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
+    var cor = r.cor && /^#[0-9a-f]{6}$/i.test(r.cor) ? r.cor : '#6c4bff';
+    var rgb = [1, 3, 5].map(function (k) { return parseInt(cor.slice(k, k + 2), 16); });
+    var mx = function (alvo, p) { return 'rgb(' + rgb.map(function (v, i) { return Math.round(v + (alvo[i] - v) * p); }).join(',') + ')'; };
     var el = $('relImprimir');
-    el.style.setProperty('--cor-rel', r.cor && /^#[0-9a-f]{6}$/i.test(r.cor) ? r.cor : '#4a24ff');
-    el.innerHTML = '<div class="p-cab">' + (r.logotipo ? '<img src="' + r.logotipo + '" alt="">' : '') + '<div><h1>' + esc(r.evento || 'Evento') + '</h1><div class="p-sub">Relatório de entradas · ' + esc([r.data, r.hora, r.local].filter(Boolean).join(' · ')) + '</div></div></div>' +
-      '<div class="p-kpis"><div class="p-k"><small>Presença</small><b>' + r.percentagem + '%</b><span>' + r.presentes + ' de ' + r.total + '</span></div>' +
-      '<div class="p-k"><small>Pico</small><b>' + (r.pico ? esc(r.pico.hora) : '·') + '</b><span>' + (r.pico ? r.pico.n + ' em 15 min' : '') + '</span></div>' +
-      '<div class="p-k"><small>Primeira / última</small><b>' + esc(r.primeira || '·') + '</b><span>' + esc(r.ultima || '') + '</span></div>' +
-      '<div class="p-k"><small>Não vieram</small><b>' + r.faltaram.length + '</b><span>' + r.ocorrencias.length + ' ocorrências</span></div></div>' +
-      (r.ritmo.length ? '<h2>Entradas por meia hora</h2><div class="p-graf">' + r.ritmo.map(function (x) { return '<div>' + (x.n || '') + '<i style="height:' + Math.round(x.n / max * 100) + '%"></i></div>'; }).join('') + '</div><div class="p-eixo"><span>' + esc(r.ritmo[0].hora) + '</span><span>' + esc(r.ritmo[r.ritmo.length - 1].hora) + '</span></div>' : '') +
-      '<div class="p-duas"><div><h2>Por nível</h2>' + tab(['Nível', 'Entraram', 'Convidados', '%'], r.niveis.map(function (x) { return [x.nome, x.presentes, x.total, pc(x.presentes, x.total)]; })) + '</div>' +
-      '<div><h2>Por porta</h2>' + tab(['Porta', 'Entradas'], r.portas.map(function (x) { return [x.nome, x.n]; })) + '</div></div>' +
-      (r.zonas.length > 1 ? '<h2>Por sala</h2>' + tab(['Sala', 'Entraram', 'Convidados', '%'], r.zonas.map(function (x) { return [x.nome, x.presentes, x.total, pc(x.presentes, x.total)]; })) : '') +
-      '<h2>Não vieram (' + r.faltaram.length + ')</h2>' + tab(['Nome', 'Nível', 'Cargo', 'Empresa', 'Mesa'], r.faltaram.map(function (x) { return [x.nome, niveis[x.nivel - 1] || x.nivel, x.cargo, x.empresa, x.mesa]; })) +
-      (r.ocorrencias.length ? '<h2>Ocorrências (' + r.ocorrencias.length + ')</h2>' + tab(['Quando', 'Nome', 'Porta', 'O que aconteceu'], r.ocorrencias.map(function (x) { return [x.quando, x.nome, x.porta, x.texto]; })) : '') +
-      '<div class="p-rod">Gerado pelo RASTAG a ' + esc(r.gerado) + '</div>';
-    setTimeout(function () { window.print(); }, 300);
+    el.style.setProperty('--rv', cor); el.style.setProperty('--rc', mx([255, 255, 255], .62)); el.style.setProperty('--re', mx([0, 0, 0], .5));
+    el.style.setProperty('--rs', mx([255, 255, 255], .92)); el.style.setProperty('--rs2', mx([255, 255, 255], .72));
+    var rodape = function (n) { return '<div class="rr-rodape"><span><b>Relatório gerado pelo RASTAG</b> · ' + esc(r.gerado) + '</span><span>Página ' + n + '</span></div>'; };
+    var cab = '<div class="rr-cab-folha"><b>' + esc(r.evento || 'Evento') + '</b><span>' + esc([r.data, r.local].filter(Boolean).join(' · ')) + '</span></div>';
+    var maxPorta = Math.max.apply(null, (r.portas || []).map(function (p) { return p.n; }).concat([1]));
+    var barra = function (nome, a, b, ouro) {
+      var larg = b != null ? pc(a, b) : pc(a, maxPorta);
+      return '<div class="rr-barra"><div class="rr-l"><b>' + esc(nome) + '</b><span>' + (b != null ? '<strong>' + a + '</strong> de ' + b + ' · ' + pc(a, b) + '%' : '<strong>' + a + '</strong> entradas') + '</span></div><div class="rr-t"><i class="' + (ouro ? 'rr-ouro' : '') + '" style="width:' + larg + '%"></i></div></div>';
+    };
+    var ritmo = r.ritmo || [];
+    var max = Math.max.apply(null, ritmo.map(function (x) { return x.n; }).concat([1]));
+    var picoMeia = ritmo.reduce(function (m, x) { return !m || x.n > m.n ? x : m; }, null);
+    // Conclusões tiradas só dos números deste evento
+    var conc = [];
+    if (picoMeia && r.presentes) {
+      var k = ritmo.indexOf(picoMeia), jan = ritmo.slice(Math.max(0, k - 1), k + 2), n = jan.reduce(function (s2, x) { return s2 + x.n; }, 0);
+      conc.push('Entre as ' + jan[0].hora + (ritmo[k + 2] ? ' e as ' + ritmo[k + 2].hora : ' e o fim') + (n === 1 ? ' entrou 1 pessoa' : ' entraram ' + n + ' pessoas') + ' (' + pc(n, r.presentes) + '% das entradas). É a hora de ter mais gente nas portas.');
+    }
+    var pt = (r.portas || []).slice().sort(function (a, b) { return b.n - a.n; })[0];
+    if (pt && r.presentes && (r.portas || []).length > 1) conc.push('A ' + pt.nome.toLowerCase() + ' recebeu ' + pc(pt.n, r.presentes) + '% das entradas (' + pt.n + ').');
+    (r.niveis || []).forEach(function (n2) { if (n2.total && pc(n2.presentes, n2.total) < 90) conc.push(n2.nome + ': vieram ' + pc(n2.presentes, n2.total) + '% (' + (n2.total - n2.presentes) + ' não vieram). Vale a pena confirmar presenças antes do próximo evento.'); });
+    if (r.ocorrencias.length) conc.push(r.ocorrencias.length + ' ocorrência(s) na porta (ver a tabela).');
+    var ang = (pc(r.presentes, r.total) / 100 * 2 * Math.PI * 26).toFixed(1);
+    var logo = r.logotipoBranco || '';
+    var f1 = '<section class="rr-folha"><div class="rr-capa"><div class="rr-luz"></div><div class="rr-estrias"></div>' +
+      '<div class="rr-topo">' + (logo ? '<img src="' + logo + '" alt="">' : '<span>' + esc(r.anfitriao || '') + '</span>') + '<span>Relatório do evento</span></div>' +
+      '<h1>' + esc(r.evento || 'Evento') + '</h1><p class="rr-sub">' + esc([r.data, r.hora, r.local].filter(Boolean).join(' · ')) + '</p><p class="rr-tit">Entradas, protocolo e porta</p></div>' +
+      '<div class="rr-kpis"><div class="rr-kpi rr-forte"><small>Presença</small><div style="display:flex;align-items:center;gap:3.5mm"><svg viewBox="0 0 64 64" style="width:16mm;height:16mm;flex:none"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + ang + ' 999" transform="rotate(-90 32 32)"/></svg><div><span class="rr-num">' + r.percentagem + '%</span><span>' + r.presentes + ' de ' + r.total + ' convidados</span></div></div></div>' +
+      '<div class="rr-kpi"><small>Pico</small><span class="rr-num">' + esc(r.pico ? r.pico.hora : '·') + '</span><span>' + (r.pico ? r.pico.n + ' entradas em 15 min' : 'sem entradas') + '</span></div>' +
+      '<div class="rr-kpi"><small>Primeira entrada</small><span class="rr-num">' + esc(r.primeira || '·') + '</span><span>Última às ' + esc(r.ultima || '·') + '</span></div>' +
+      '<div class="rr-kpi"><small>Não vieram</small><span class="rr-num">' + r.faltaram.length + '</span><span>' + r.ocorrencias.length + ' ocorrências</span></div></div>' +
+      '<div class="rr-miolo" style="padding-top:0">' + (ritmo.length ? '<div class="rr-bloco"><h2>Entradas por meia hora</h2><p class="rr-leg">Quantas pessoas entraram em cada meia hora, em todas as portas.</p>' +
+        '<div class="rr-grafico">' + ritmo.map(function (x) { return '<div class="' + (x === picoMeia ? 'rr-pico' : '') + '"><b>' + x.n + '</b><i style="height:' + Math.round(x.n / max * 100) + '%"></i></div>'; }).join('') + '</div>' +
+        '<div class="rr-eixo">' + ritmo.map(function (x) { return '<span>' + esc(x.hora) + '</span>'; }).join('') + '</div>' +
+        (r.pico ? '<span class="rr-nota-pico">Pico às ' + esc(r.pico.hora) + ': ' + r.pico.n + ' entradas em 15 minutos</span>' : '') + '</div>' : '<div class="rr-bloco"><p class="rr-leg">Ainda não houve entradas.</p></div>') +
+      '</div>' + rodape(1) + '</section>';
+    var f2 = '<section class="rr-folha"><div class="rr-miolo">' + cab +
+      '<div class="rr-duas"><div class="rr-bloco"><h2>Por nível</h2><p class="rr-leg">Quem veio, em cada nível.</p>' + r.niveis.map(function (n2, i) { return barra(n2.nome, n2.presentes, n2.total, i === 0); }).join('') + '</div>' +
+      (r.zonas.length > 1 ? '<div class="rr-bloco"><h2>Por sala</h2><p class="rr-leg">Ocupação de cada sala.</p>' + r.zonas.map(function (z) { return barra(z.nome, z.presentes, z.total); }).join('') + '</div>'
+        : '<div class="rr-bloco"><h2>Por porta</h2><p class="rr-leg">Por onde as pessoas entraram.</p>' + (r.portas.length ? r.portas.map(function (p2) { return barra(p2.nome, p2.n); }).join('') : '<p class="rr-leg">Sem entradas.</p>') + '</div>') + '</div>' +
+      (r.zonas.length > 1 ? '<div class="rr-bloco"><h2>Por porta</h2><p class="rr-leg">Por onde as pessoas entraram.</p>' + r.portas.map(function (p2) { return barra(p2.nome, p2.n); }).join('') + '</div>' : '') +
+      (conc.length ? '<div class="rr-conclusoes"><h2>Para o próximo evento</h2><ul>' + conc.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (r.ocorrencias.length ? '<div class="rr-bloco"><h2>Ocorrências · ' + r.ocorrencias.length + '</h2><table><thead><tr><th>Hora</th><th>O que aconteceu</th><th>Convidado</th><th>Porta</th></tr></thead><tbody>' +
+        r.ocorrencias.slice(0, 12).map(function (o) { return '<tr><td>' + esc(String(o.quando).slice(11, 16).replace(':', 'h')) + '</td><td>' + esc(o.texto) + '</td><td>' + esc(o.nome || '·') + '</td><td>' + esc(o.porta) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+      '</div>' + rodape(2) + '</section>';
+    var linhas = r.faltaram.map(function (x) { return '<tr><td>' + esc(x.nome) + '</td><td><span class="rr-tag rr-n' + esc(x.nivel) + '">' + esc(niveis[x.nivel - 1] || x.nivel) + '</span></td><td>' + esc(x.cargo || '') + '</td><td>' + esc(x.empresa || '') + '</td><td>' + esc(x.mesa ? 'Mesa ' + x.mesa : '') + '</td></tr>'; });
+    var fs = '', pag = 3;
+    for (var a = 0; a < linhas.length; a += 30) {
+      fs += '<section class="rr-folha"><div class="rr-miolo">' + cab + '<div class="rr-bloco" style="margin-top:6mm"><h2>Não vieram · ' + r.faltaram.length + '</h2>' +
+        '<table><thead><tr><th>Nome</th><th>Nível</th><th>Cargo</th><th>Empresa</th><th>Mesa</th></tr></thead><tbody>' + linhas.slice(a, a + 30).join('') + '</tbody></table></div></div>' + rodape(pag++) + '</section>';
+    }
+    el.innerHTML = f1 + f2 + fs;
+    var img = el.querySelector('img');
+    var imprimir = function () { setTimeout(function () { window.print(); }, 300); };
+    if (img && !img.complete) { img.onload = img.onerror = imprimir; } else imprimir();
   }
 
   /* ---------- o meu PIN: cada pessoa muda o seu (o administrador principal também) ---------- */
@@ -1138,6 +1220,7 @@
 
   $('btnNovoConvite').onclick = function () { formConvite(); };
   function formConvite(msg) {
+    if (simples) { formConviteSimples(msg); return; }
     var nv = (niveis || []).map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i === 2 ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(n) + '</option>'; }).join('');
     abrirModal('<div class="cab"><h3>Novo convite</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="sub2">' + (dados ? dados.usados + (limite ? ' de ' + limite : '') + ' convites usados' : '') + '</div>' +
@@ -1182,6 +1265,29 @@
     };
   }
 
+
+  /* Pacote simples: só Nome, Empresa e Nível (VIP ou Convidado) */
+  function formConviteSimples(msg) {
+    abrirModal('<div class="cab"><h3>Novo convite</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div class="sub2">' + (dados ? dados.usados + (limite ? ' de ' + limite : '') + ' convites usados' : '') + '</div>' +
+      '<div class="form">' +
+      '<label>Nome *<input id="nNome" autocomplete="off" placeholder="Ex.: Ana Lopes"></label>' +
+      '<label>Empresa<input id="nEmpresa" autocomplete="off" placeholder="Opcional"></label>' +
+      '<label>Nível<select id="nNivel"><option value="3" selected>Convidado</option><option value="1">VIP</option></select></label>' +
+      '<p class="nota2">Quando chega um VIP, a porta vê-o a dourado e o coordenador é avisado.</p>' +
+      '<div class="botoes"><button id="btnCriar">Criar convite</button></div>' +
+      '<div class="msg' + (msg ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div></div>');
+    $('nNome').focus();
+    $('btnCriar').onclick = function () {
+      var v = function (id) { return $(id).value.trim(); };
+      if (!v('nNome')) { mensagemFicha('Escreva o nome do convidado.', true); return; }
+      var b = $('btnCriar'); b.disabled = true; b.textContent = 'A criar...';
+      servidor('convidadoNovo', pin, { dados: { nome: v('nNome'), empresa: v('nEmpresa'), nivel: v('nNivel') } }).then(function (r) {
+        if (!r || !r.ok) { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha((r && r.erro) || 'Não foi possível criar.', true); return; }
+        return actualizar(true).then(function () { abrirFicha(r.codigo); verQR = true; desenharFicha('Convite criado. Partilhe-o com o convidado.'); });
+      }).catch(function () { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha('Sem ligação. Tente de novo.', true); });
+    };
+  }
 
   /* ---------- assistente de configuração (administração) ----------
      Evento > Marca e convite > Salas e mesas > Protocolo > Convidados > Equipa e acessos.
@@ -1248,9 +1354,16 @@
 
   function desenharConfig(msg, erro) {
     var c = CFG.campos;
-    var nav = PASSOS.map(function (p, i) { return '<button class="passo' + (i === passoCfg ? ' on' : '') + '" data-passo="' + i + '"><b>' + (i + 1) + '</b>' + p + '</button>'; }).join('');
-    var corpo = '', ultimo = passoCfg === PASSOS.length - 1;
-    if (passoCfg === 0) {
+    var vis = passosVisiveis();
+    var nav = vis.map(function (i, k) { return '<button class="passo' + (i === passoCfg ? ' on' : '') + '" data-passo="' + i + '"><b>' + (k + 1) + '</b>' + (simples && i === 5 ? 'Acessos' : PASSOS[i]) + '</button>'; }).join('');
+    var corpo = '', ultimo = passoCfg === vis[vis.length - 1];
+    if (passoCfg === 0 && simples) {
+      corpo = '<p class="sub2">Os dados que aparecem no convite, na porta e no painel.</p>' +
+        campo('cEvento', 'Nome do evento *', c.evento, { ph: 'Ex.: Jantar de Natal' }) +
+        '<div class="duas2">' + campo('cData', 'Data', RASTAG_UI.dataIso(c.data), { tipo: 'date', nota: c.data && !RASTAG_UI.dataIso(c.data) ? 'Agora: ' + esc(c.data) : '' }) + campo('cHora', 'Hora', RASTAG_UI.horaIso(c.hora), { tipo: 'time' }) + '</div>' +
+        campo('cLocal', 'Local', c.local, { ph: 'Ex.: Restaurante Baía' }) +
+        '<div class="so-completo">' + campo('cAnfitriao', 'Quem convida', c.anfitriao) + campo('cMorada', 'Morada', c.morada) + campo('cTraje', 'Traje', c.traje) + campo('cContacto', 'Contacto', c.contacto) + '</div>';
+    } else if (passoCfg === 0) {
       corpo = '<p class="sub2">Os dados que aparecem no convite, na porta e no painel.</p>' +
         campo('cEvento', 'Nome do evento *', c.evento, { ph: 'Ex.: Jantar de Gala 2027' }) +
         campo('cAnfitriao', 'Quem convida', c.anfitriao, { ph: 'Ex.: A Administração da empresa' }) +
@@ -1287,6 +1400,12 @@
             campo('cAvisar' + n, 'Avisar quando chegar', c['avisar' + n], { ph: n === 3 ? 'Normalmente vazio' : 'Nomes ou funções da equipa, separados por vírgula' }) + '</div>';
         }).join('') +
         '<p class="nota2">Na instrução pode usar {zona}, {mesa}, {lugar}, {como chegar} e {responsavel}: a porta troca pelos dados de cada convidado. Cada convite pode ter uma instrução própria, que vale em vez desta.</p>';
+    } else if (passoCfg === 4 && simples) {
+      corpo = '<p class="sub2">' + CFG.convidados + (CFG.limite ? ' de ' + CFG.limite : '') + ' convites usados.' + (CFG.limite ? ' Pode juntar mais ' + Math.max(0, CFG.limite - CFG.convidados) + '.' : '') + '</p>' +
+        '<div class="importar"><p><b>Importar a lista do Excel</b></p><p class="sub2">Uma linha por convidado, com três colunas: <b>Nome</b>, <b>Empresa</b> e <b>Nível</b> (VIP ou Convidado). Quem não tem nível fica Convidado.</p>' +
+        '<div class="duas2"><button id="btnFicheiro">Escolher ficheiro</button><button class="seg" id="btnModelo">Descarregar modelo</button></div>' +
+        '<input type="file" id="fLista" accept=".xlsx,.xls,.csv" class="escondido"><div id="previa"></div></div>' +
+        '<p class="nota2">Para um convidado de cada vez, use "+ Novo convite" no painel.</p>';
     } else if (passoCfg === 4) {
       corpo = '<p class="sub2">' + CFG.convidados + (CFG.limite ? ' de ' + CFG.limite : '') + ' convites usados.' + (CFG.limite ? ' O pacote permite mais ' + Math.max(0, CFG.limite - CFG.convidados) + '.' : '') + '</p>' +
         '<div class="importar"><p><b>Importar a lista do Excel</b></p><p class="sub2">Uma linha por convidado, com o nome na primeira linha de títulos. As colunas que o sistema reconhece: Nome, Nível, Cargo, Tratamento, Empresa, Categoria, Zona, Mesa, Acompanhantes, Telefone, Email, Instrução, Avisar. As outras são ignoradas.</p>' +
@@ -1294,21 +1413,24 @@
         '<input type="file" id="fLista" accept=".xlsx,.xls,.csv" class="escondido"><div id="previa"></div></div>' +
         '<p class="nota2">Para um convidado de cada vez, use "+ Novo convite" no painel.</p>';
     } else {
-      corpo = '<p class="sub2">Quem trabalha no evento. Os nomes e funções servem para os avisos (por exemplo, "Avisar: Protocolo" avisa todas as pessoas com essa função).</p>' +
+      corpo = simples
+        ? '<p class="sub2">Neste pacote: <b>1 administrador</b> (você), <b>1 coordenador</b> e as <b>portas</b> que precisar. Cada um recebe um PIN e a mensagem para entrar na app. O coordenador é avisado quando chega um VIP.</p><div class="so-completo">' + tabelaEd('tEquipa', CFG.equipa) + '</div>'
+        : '<p class="sub2">Quem trabalha no evento. Os nomes e funções servem para os avisos (por exemplo, "Avisar: Protocolo" avisa todas as pessoas com essa função).</p>' +
         tabelaEd('tEquipa', CFG.equipa) +
-        '<h4>Acessos à app</h4><p class="sub2">Cada porta e cada pessoa da coordenação recebe um PIN próprio. Crie-os depois de guardar a equipa.</p>' +
+        '<h4>Acessos à app</h4><p class="sub2">Cada porta e cada pessoa da coordenação recebe um PIN próprio. Crie-os depois de guardar a equipa.</p>';
+      corpo +=
         '<button class="seg" id="btnIrAcessos">Gerir acessos e PINs</button>';
     }
     $('caixaFicha').innerHTML = '<div class="cab"><h3>Configurar o evento</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="passos">' + nav + '</div><div class="form">' + corpo + '</div>' +
-      '<div class="botoes cfg-botoes">' + (passoCfg ? '<button class="seg" id="btnAnterior">Anterior</button>' : '<span></span>') +
+      '<div class="botoes cfg-botoes">' + (passoCfg !== vis[0] ? '<button class="seg" id="btnAnterior">Anterior</button>' : '<span></span>') +
       (passoCfg === 4 ? '<button id="btnGuardarCfg">Seguir</button>' : '<button id="btnGuardarCfg">' + (ultimo ? 'Guardar e concluir' : 'Guardar e seguir') + '</button>') + '</div>' +
       '<div class="msg' + (erro ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div>';
     $('btnFechar').onclick = fecharFicha;
     Array.prototype.forEach.call($('caixaFicha').querySelectorAll('[data-passo]'), function (b) {
       b.onclick = function () { passoCfg = +b.getAttribute('data-passo'); desenharConfig(); };
     });
-    if ($('btnAnterior')) $('btnAnterior').onclick = function () { passoCfg--; desenharConfig(); };
+    if ($('btnAnterior')) $('btnAnterior').onclick = function () { var v2 = passosVisiveis(); passoCfg = v2[Math.max(0, v2.indexOf(passoCfg) - 1)]; desenharConfig(); };
     $('btnGuardarCfg').onclick = guardarPasso;
     ligarTabelas();
     if (passoCfg === 1) ligarLogos();
@@ -1317,6 +1439,8 @@
     $('caixaFicha').scrollTop = 0;
   }
 
+  function passosVisiveis() { return simples ? [0, 4, 5] : [0, 1, 2, 3, 4, 5]; }
+  function passoSeguinte() { var v2 = passosVisiveis(), k = v2.indexOf(passoCfg); return k > -1 && k < v2.length - 1 ? v2[k + 1] : passoCfg; }
   function guardarCfg(passo, dadosP) {
     return servidor('configGuardar', pin, { passo: passo, dados: dadosP }).then(function (r) {
       if (!r || !r.ok) throw new Error((r && r.erro) || 'Não foi possível guardar.');
@@ -1341,7 +1465,7 @@
     } else if (passoCfg === 5) {
       pedidos.push(['equipa', { linhas: lerTabelaEd('tEquipa') }]);
     }
-    if (!pedidos.length) { passoCfg++; desenharConfig(); return; }
+    if (!pedidos.length) { passoCfg = passoSeguinte(); desenharConfig(); return; }
     b.disabled = true; b.textContent = 'A guardar...';
     var msgs = [];
     pedidos.reduce(function (p, x) { return p.then(function () { return guardarCfg(x[0], x[1]).then(function (r) { msgs.push(r.mensagem); }); }); }, Promise.resolve())
@@ -1349,8 +1473,9 @@
         logoNovo = {};
         if (passoCfg === 0 && CFG.campos.evento) $('evento').textContent = CFG.campos.evento;
         if (passoCfg === 3) niveis = [CFG.campos.nivel1 || 'Nível 1', CFG.campos.nivel2 || 'Nível 2', CFG.campos.nivel3 || 'Nível 3'];
-        if (passoCfg < PASSOS.length - 1) passoCfg++;
-        desenharConfig(passoCfg === PASSOS.length - 1 && pedidos[0][0] === 'equipa' ? 'Configuração concluída. ' + msgs.join(' ') : msgs.join(' '));
+        var eraUltimo = passoSeguinte() === passoCfg;
+        passoCfg = passoSeguinte();
+        desenharConfig(eraUltimo && pedidos[0][0] === 'equipa' ? 'Configuração concluída. ' + msgs.join(' ') : msgs.join(' '));
       })
       .catch(function (e) { b.disabled = false; b.textContent = 'Guardar e seguir'; mensagemConfig(e && e.message && e.message !== 'Failed to fetch' ? e.message : 'Sem ligação. Tente de novo.', true); });
   }
@@ -1404,7 +1529,8 @@
     listaLida = null;
     $('btnFicheiro').onclick = function () { $('fLista').click(); };
     $('btnModelo').onclick = function () {
-      var csv = '\ufeffNome;Nível;Cargo;Tratamento;Empresa;Categoria;Zona;Mesa;Acompanhantes;Telefone;Email;Instrução;Avisar\n' +
+      var csv = simples ? '\ufeffNome;Empresa;Nível\nAna Lopes;Empresa Exemplo;VIP\nCarlos Neto;Empresa Exemplo;Convidado\n'
+        : '\ufeffNome;Nível;Cargo;Tratamento;Empresa;Categoria;Zona;Mesa;Acompanhantes;Telefone;Email;Instrução;Avisar\n' +
         'Ana Lopes;1;Directora;Senhora Directora;Empresa Exemplo;Parceiros;;;0;;;;\n';
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'RASTAG - Modelo da lista de convidados.csv'; a.click();
     };
@@ -1468,7 +1594,7 @@
   $('btnAcessos').onclick = function () { listaAcessos(); };
   var PAPEL_TXT = { 'Porta': 'Só o scanner', 'Coordenação': 'Scanner, painel e avisos', 'Administração': 'Tudo, incluindo convites e acessos' };
   function listaAcessos(msg) {
-    abrirModal('<div class="cab"><h3>Acessos</h3><button class="fechar" id="btnFechar">×</button></div><div class="sub2">Um PIN para cada porta e para cada pessoa. Quem sai, desactiva-se só o seu acesso.</div>' +
+    abrirModal('<div class="cab"><h3>Acessos</h3><button class="fechar" id="btnFechar">×</button></div><div class="sub2">' + (simples ? 'Neste pacote: 1 coordenador e as portas que precisar. Cada um tem o seu PIN.' : 'Um PIN para cada porta e para cada pessoa. Quem sai, desactiva-se só o seu acesso.') + '</div>' +
       '<div class="botoes" style="margin-top:14px"><button id="btnNovoAcesso">+ Novo acesso</button></div><div id="listaAcessos" style="margin-top:10px"><p class="sub2">A carregar...</p></div><div class="msg" id="msgFicha">' + esc(msg || '') + '</div>');
     $('btnNovoAcesso').onclick = function () { formAcesso(); };
     servidor('acessos', pin).then(function (r) {
@@ -1480,7 +1606,7 @@
           '<span>' + (a.activo ? 'PIN <b data-pin="' + esc(a.pin) + '">••••••</b>' : 'Desactivado') + (a.funcao ? ' · ' + esc(a.funcao) : '') + '</span></div>' +
           (a.activo ? '<button data-ver="' + esc(a.pin) + '">Ver</button><button data-part="' + esc(a.pin) + '">Partilhar</button><button data-off="' + esc(a.pin) + '">Desactivar</button>'
             : '<button data-on="' + esc(a.pin) + '">Reactivar</button>') + '</div>';
-      }).join('') : '<p class="sub2">Ainda não há acessos. Crie um para cada porta e para cada pessoa da coordenação.</p>';
+      }).join('') : '<p class="sub2">' + (simples ? 'Ainda não há acessos. Crie um para o coordenador e um para cada porta.' : 'Ainda não há acessos. Crie um para cada porta e para cada pessoa da coordenação.') + '</p>';
       var porPin = {}; l.forEach(function (a) { porPin[a.pin] = a; });
       Array.prototype.forEach.call($('listaAcessos').querySelectorAll('button'), function (b) {
         b.onclick = function () {
@@ -1499,9 +1625,9 @@
   function formAcesso() {
     abrirModal('<div class="cab"><h3>Novo acesso</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="form"><label>Nome da pessoa ou da porta *<input id="aNome" autocomplete="off" placeholder="Ex.: Porta principal, ou Elisabeth"></label>' +
-      '<label>Papel<select id="aPapel"><option value="Porta">Porta: só o scanner</option><option value="Coordenação">Coordenação: scanner, painel e avisos</option><option value="Administração">Administração: tudo, incluindo convites e acessos</option></select></label>' +
-      '<label>Função (opcional)<input id="aFuncao" autocomplete="off" placeholder="Ex.: Protocolo"></label>' +
-      '<p class="nota2">A função serve para os avisos: "Avisar nível 2: Protocolo" avisa todas as pessoas com essa função.</p>' +
+      '<label>Papel<select id="aPapel"><option value="Porta">Porta: só o scanner</option><option value="Coordenação">' + (simples ? 'Coordenador: scanner, painel e avisos dos VIP' : 'Coordenação: scanner, painel e avisos') + '</option>' + (simples ? '' : '<option value="Administração">Administração: tudo, incluindo convites e acessos</option>') + '</select></label>' +
+      '<div class="so-completo"><label>Função (opcional)<input id="aFuncao" autocomplete="off" placeholder="Ex.: Protocolo"></label>' +
+      '<p class="nota2">A função serve para os avisos: "Avisar nível 2: Protocolo" avisa todas as pessoas com essa função.</p></div>' +
       '<div class="botoes"><button id="btnCriarAcesso">Criar acesso</button><button class="seg" id="btnVoltarAcessos">Voltar</button></div><div class="msg" id="msgFicha"></div></div>');
     $('btnVoltarAcessos').onclick = function () { listaAcessos(); };
     $('btnCriarAcesso').onclick = function () {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>RASTAG · Experimentar grátis</title>
-<meta name="description" content="Crie a sua conta RASTAG e experimente com um evento de demonstração de 10 convites.">
+<meta name="description" content="Crie a sua conta RASTAG e experimente com 10 convites.">
 <meta name="theme-color" content="#07051a">
 <link rel="icon" href="../icone-192.png">
 <link rel="apple-touch-icon" href="../icone-180.png">
@@ -40,6 +40,9 @@
   .duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .duas > div { min-width: 0; }
   input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; }
+  .ver-senha { position: relative; }
+  .ver-senha input { padding-right: 70px; }
+  .ver-senha button { position: absolute; right: 6px; top: 6px; width: auto; margin: 0; padding: 10px 14px; font-size: 13px; background: rgba(255,255,255,.1); color: var(--texto); }
   .pote { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   button { width: 100%; padding: 17px; font-size: 16px; font-weight: 800; border: 0; border-radius: 999px; font-family: inherit; background: var(--texto); color: #120a3a; cursor: pointer; margin-top: 22px; }
   button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); font-weight: 700; margin-top: 10px; }
@@ -64,58 +67,29 @@
     <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
       <div class="rotulo">RASTAG</div>
       <h1>Experimente<br>grátis</h1>
-      <p>Crie a sua conta e teste o RASTAG com um evento de demonstração.</p>
+      <p>Crie a sua conta e o seu primeiro evento com 10 convites. Sem cartão.</p>
     </div>
     <div class="vantagens">
       <div><b>10</b>convites com QR para testar</div>
-      <div><b>1 app</b>porta, painel e relatório</div>
-      <div><b>2 min</b>e fica pronto a usar</div>
+      <div><b>Excel</b>importe a lista de convidados</div>
+      <div><b>1 app</b>porta, coordenação e relatório</div>
     </div>
 
     <form id="form" autocomplete="on" novalidate>
-      <h2>Quem é</h2>
-      <label for="empresa">Empresa ou organização *</label>
-      <input id="empresa" name="organization" autocomplete="organization" placeholder="Ex.: Nome da sua empresa">
-      <label for="pessoa">O seu nome *</label>
+      <label for="pessoa">O seu nome</label>
       <input id="pessoa" name="name" autocomplete="name" placeholder="Ex.: Ana Lopes">
-      <div class="duas">
-        <div><label for="telefone">Telefone ou WhatsApp *</label><input id="telefone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9XX XXX XXX"></div>
-        <div><label for="email">Email <i>(opcional)</i></label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nome@empresa.ao"></div>
-      </div>
-
-      <h2>O evento</h2>
-      <label for="evento">Nome do evento *</label>
-      <input id="evento" autocomplete="off" placeholder="Ex.: Jantar de Gala 2027">
-      <div class="duas">
-        <div><label for="data">Data <i>(opcional)</i></label><input id="data" type="date"></div>
-        <div><label for="hora">Hora <i>(opcional)</i></label><input id="hora" type="time"></div>
-      </div>
-      <label for="local">Local <i>(opcional)</i></label>
-      <input id="local" autocomplete="off" placeholder="Ex.: Salão de festas">
+      <label for="telefone">Telefone ou WhatsApp</label>
+      <input id="telefone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9XX XXX XXX">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="nome@empresa.ao">
+      <label for="senha">Palavra-passe <i>(pelo menos 8 caracteres)</i></label>
+      <div class="ver-senha"><input id="senha" name="new-password" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"><button type="button" id="btnVer" aria-label="Mostrar a palavra-passe">Ver</button></div>
       <input class="pote" id="site" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <button id="btnCriar" type="submit">Criar a minha conta</button>
       <div class="erro" id="erro"></div>
-      <p class="nota">Já tem conta? <a href="../">Entre na app</a> com o PIN da sua conta.</p>
+      <p class="nota">Já tem conta? <a href="../">Entrar</a></p>
     </form>
-  </section>
-
-  <section id="ecraPronto" class="escondido">
-    <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
-      <div class="rotulo">Conta criada</div>
-      <h1 id="olaNome">Está pronto</h1>
-      <p>O seu evento de demonstração já está na app.</p>
-    </div>
-    <div class="pin-final"><small>O PIN da sua conta</small><b id="pinNovo"></b></div>
-    <p class="nota" style="margin-top:6px">Guarde este PIN: é com ele que entra na app. Quando entrar, o telemóvel oferece-se para o guardar.</p>
-    <ol class="passos">
-      <li><i>1</i><span>Carregue em "Abrir a app": o evento abre logo no "Configurar evento".</span></li>
-      <li><i>2</i><span>Ponha os dados do evento, o logótipo, as salas e importe os convidados (até 10 na demonstração).</span></li>
-      <li><i>3</i><span>Partilhe os convites e valide as entradas com a câmara do telemóvel.</span></li>
-    </ol>
-    <button id="btnAbrir">Abrir a app</button>
-    <button class="seg" id="btnCopiar">Copiar o PIN</button>
-    <p class="nota">Para mais convites, a equipa RASTAG activa o pacote do seu evento.</p>
   </section>
 </main>
 <script>
@@ -123,7 +97,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var api = (window.RASTAG && RASTAG.api) || '';
   var teste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; if (teste) api = decodeURIComponent(teste);
-  var pinCriado = '', eventoCriado = '';
 
   function erro(msg, campo) {
     $('erro').textContent = msg || '';
@@ -131,43 +104,29 @@
     if (campo && $(campo)) { $(campo).classList.add('mal'); $(campo).focus(); }
   }
   Array.prototype.forEach.call(document.querySelectorAll('input'), function (i) { i.addEventListener('input', function () { i.classList.remove('mal'); }); });
+  $('btnVer').onclick = function () { var i = $('senha'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; this.textContent = v ? 'Esconder' : 'Ver'; };
 
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (id) { return $(id).value.trim(); };
-    if (v('empresa').length < 2) return erro('Escreva o nome da empresa ou organização.', 'empresa');
     if (v('pessoa').length < 2) return erro('Escreva o seu nome.', 'pessoa');
     if (v('telefone').replace(/\D/g, '').length < 9) return erro('Escreva um telefone válido.', 'telefone');
-    if (v('email') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) return erro('O email não parece certo.', 'email');
-    if (v('evento').length < 2) return erro('Escreva o nome do evento.', 'evento');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) return erro('Escreva um email válido.', 'email');
+    if ($('senha').value.length < 8) return erro('A palavra-passe precisa de pelo menos 8 caracteres.', 'senha');
     erro('');
     var b = $('btnCriar'); b.disabled = true; b.classList.add('a-carregar'); b.textContent = 'A criar a sua conta...';
-    var U = window.RASTAG_UI;
-    var pedido = { accao: 'registo', empresa: v('empresa'), pessoa: v('pessoa'), telefone: v('telefone'), email: v('email'),
-      evento: v('evento'), data: U ? U.dataTexto(v('data')) : v('data'), hora: U ? U.horaTexto(v('hora')) : v('hora'), local: v('local'), site: $('site').value };
+    var pedido = { accao: 'registo', pessoa: v('pessoa'), telefone: v('telefone'), email: v('email').toLowerCase(), senha: $('senha').value, site: $('site').value };
     fetch(api, { method: 'POST', body: JSON.stringify(pedido), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
-      b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar a minha conta';
-      if (!r || !r.ok) { erro((r && r.erro) || 'Não foi possível criar a conta. Tente de novo.', r && r.campo); return; }
-      pinCriado = r.pin; eventoCriado = r.evento || '';
-      $('pinNovo').textContent = r.pin;
-      $('olaNome').textContent = 'Está pronto, ' + v('pessoa').split(' ')[0];
-      $('ecraForm').classList.add('escondido'); $('ecraPronto').classList.remove('escondido');
-      window.scrollTo(0, 0);
+      if (!r || !r.ok) { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar a minha conta'; erro((r && r.erro) || 'Não foi possível criar a conta. Tente de novo.', r && r.campo); return; }
+      // A app abre já com a conta, na lista de eventos vazia, com "Criar evento"
+      try { localStorage.setItem('rastag_conta_token', r.token); localStorage.setItem('rastag_tem_conta', '1'); localStorage.removeItem('rastag_ev'); localStorage.removeItem('qr_modo'); sessionStorage.setItem('rastag_novo_evento', '1'); } catch (x) {}
+      b.textContent = 'Conta criada';
+      location.href = '../';
     }).catch(function () {
       b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar a minha conta';
       erro('Sem ligação. Verifique a internet e tente de novo.');
     });
   });
-
-  $('btnAbrir').onclick = function () {
-    // A app abre já com a conta: o PIN passa só para esta sessão; da próxima vez, o PIN é pedido
-    try { sessionStorage.setItem('rastag_conta_pin', pinCriado); if (eventoCriado) { sessionStorage.setItem('rastag_abrir_evento', eventoCriado); sessionStorage.setItem('rastag_configurar', eventoCriado); } localStorage.setItem('rastag_tem_conta', '1'); localStorage.removeItem('rastag_ev'); } catch (e) {}
-    location.href = '../';
-  };
-  $('btnCopiar').onclick = function () {
-    var b = this;
-    (navigator.clipboard ? navigator.clipboard.writeText(pinCriado) : Promise.reject()).then(function () { b.textContent = 'PIN copiado'; }, function () { prompt('Copie o PIN:', pinCriado); });
-  };
 })();
 </script>
 </body>

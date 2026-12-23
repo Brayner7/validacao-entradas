@@ -10,6 +10,7 @@
 <link rel="icon" href="../icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@700;800;900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
@@ -101,6 +102,39 @@
   .aviso { padding: 48px 24px; text-align: center; }
   .aviso h1 { font-family: var(--serif); font-size: 28px; margin: 0 0 10px; }
   .aviso p { color: var(--cinza); margin: 0; line-height: 1.5; }
+
+  /* ---------- Estilo Noite (RASTAG, pacote simples) ---------- */
+  .noite { background: #07051a; color: #fff; border-radius: 30px; box-shadow: 0 30px 70px rgba(7,5,26,.35); overflow: hidden; font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .noite .n-luz { position: absolute; width: 640px; height: 640px; right: -330px; top: -320px; border-radius: 50%; background: radial-gradient(circle at 42% 42%, var(--cor-clara) 0%, var(--cor) 22%, var(--cor-escura) 42%, rgba(7,5,26,0) 68%); }
+  .noite .n-estrias { position: absolute; right: 0; top: 0; width: 54%; height: 330px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0, rgba(255,255,255,0) 8px, rgba(5,0,30,.34) 18px, rgba(255,255,255,.07) 20px); -webkit-mask: linear-gradient(180deg, #000 55%, transparent); mask: linear-gradient(180deg, #000 55%, transparent); }
+  .noite .n-fade { display: none; }
+  .noite .n-dentro { position: relative; padding: 34px 28px 26px; }
+  .noite .n-logo { height: 40px; max-width: 220px; object-fit: contain; object-position: left; display: block; margin-bottom: 40px; }
+  .noite .n-anf { font: 600 11px Inter, Arial, sans-serif; letter-spacing: .15em; text-transform: uppercase; color: var(--cor-clara); max-width: 280px; line-height: 1.6; margin: 0; }
+  .noite .n-frase { margin: 18px 0 6px; color: rgba(255,255,255,.7); font-size: 15px; }
+  .noite .n-nome { font: 900 44px/.98 "Inter Tight", Inter, Arial, sans-serif; letter-spacing: -.03em; margin: 0; overflow-wrap: anywhere; }
+  .noite .n-vip { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 8px; background: #f3c46b; color: #3b2a00; font: 800 11px Inter, Arial, sans-serif; letter-spacing: .14em; }
+  .noite .n-desc { font: 700 21px/1.2 "Inter Tight", Inter, Arial, sans-serif; margin: 12px 0 0; letter-spacing: -.015em; }
+  .noite .n-det { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 26px; }
+  .noite .n-det div { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 13px 14px; }
+  .noite .n-det div.largo { grid-column: 1 / -1; }
+  .noite .n-det small { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--cor-clara); font-weight: 600; margin-bottom: 6px; }
+  .noite .n-det small svg { width: 14px; height: 14px; color: var(--cor-clara); margin: 0; }
+  .noite .n-det b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .noite .n-det span { display: block; font-size: 12.5px; color: rgba(255,255,255,.6); margin-top: 2px; }
+  .noite .n-mapa { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding: 13px; border-radius: 999px; background: #fff; color: #120a3a; font: 700 14px Inter, Arial, sans-serif; text-decoration: none; }
+  .noite .n-mapa svg { width: 16px; height: 16px; }
+  .noite .n-acesso { margin-top: 20px; background: #fff; color: #120a3a; border-radius: 22px; padding: 18px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+  .noite .n-acesso .qr { padding: 0; border-radius: 0; background: #fff; }
+  .noite .n-acesso .qr img, .noite .n-acesso .qr canvas { width: 132px !important; height: 132px !important; display: block; }
+  .noite .n-acesso small { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #6b6490; font-weight: 700; }
+  .noite .n-cod { display: block; margin: 8px 0 10px; font: 600 15px ui-monospace, Menlo, monospace; letter-spacing: .14em; }
+  .noite .n-lugar { display: inline-block; padding: 6px 10px; border-radius: 9px; background: var(--cor-suave); color: var(--cor-escura); font: 700 13px Inter, Arial, sans-serif; }
+  .noite .n-nota { margin: 16px 0 0; font-size: 12px; color: rgba(255,255,255,.55); text-align: center; line-height: 1.5; }
+  .noite .n-marca { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; color: rgba(255,255,255,.4); font: 600 10.5px Inter, Arial, sans-serif; letter-spacing: .06em; }
+  .noite .n-marca i { width: 13px; height: 13px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
+  .noite .n-marca i b { border-radius: 1.5px; background: rgba(255,255,255,.3); } .noite .n-marca i b.on { background: rgba(255,255,255,.75); }
+  html.pdf .noite { border-radius: 0; box-shadow: none; }
 </style>
 </head>
 <body>
@@ -143,6 +177,7 @@
       r.setProperty('--cor-escura', mistura(rgb, [0, 0, 0], .45));
       r.setProperty('--cor-suave', mistura(rgb, [255, 255, 255], .93));
       r.setProperty('--cor-linha', mistura(rgb, [255, 255, 255], .72));
+      r.setProperty('--cor-clara', mistura(rgb, [255, 255, 255], .62));
     }
   
     var ICONE = {
@@ -165,7 +200,28 @@
     cartao.classList.add(moderno ? 'moderno' : 'classico');
     document.title = d.evento ? d.evento + ' | Convite' : 'Convite';
   
-    if (!d.encontrado) {
+    var noite = /noite/i.test(d.estilo || '');
+    if (noite && d.encontrado) {
+      cartao.classList.remove('classico'); cartao.classList.add('noite');
+      var lg = d.logotipoBranco || '';
+      var lugarN = [d.categoria, d.mesa ? 'Mesa ' + d.mesa : ''].filter(Boolean).map(esc).join(' · ');
+      var mapaN = d.morada || d.local;
+      var linkN = mapaN ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([d.local, d.morada].filter(Boolean).join(', ')) : '';
+      var bloco = function (ic, rot, val, sub, largo) { return val ? '<div' + (largo ? ' class="largo"' : '') + '><small>' + ICONE[ic] + rot + '</small><b>' + esc(val) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' : ''; };
+      var det = bloco('data', 'Data', d.data, '', true) + bloco('hora', 'Hora', d.hora, '', !d.traje) + bloco('traje', 'Traje', d.traje) + bloco('local', 'Local', d.local, d.morada, true);
+      cartao.innerHTML = '<div class="n-luz"></div><div class="n-estrias"></div><div class="n-dentro">' +
+        (lg ? '<img class="n-logo" src="' + lg + '" alt="">' : '<div style="height:6px"></div>') +
+        (d.anfitriao ? '<p class="n-anf">' + esc(d.anfitriao) + '</p>' : '') +
+        (d.frase ? '<p class="n-frase">' + esc(d.frase) + '</p>' : '') +
+        '<h1 class="n-nome">' + esc(d.nome) + '</h1>' + (d.vip ? '<span class="n-vip">VIP</span>' : '') +
+        (d.descricao || d.evento ? '<p class="n-desc">' + esc(d.descricao || d.evento) + '</p>' : '') +
+        (det ? '<div class="n-det">' + det + '</div>' : '') +
+        (linkN ? '<a class="n-mapa" href="' + linkN + '" target="_blank" rel="noopener">' + ICONE.mapa + 'Como chegar</a>' : '') +
+        '<div class="n-acesso"><div class="qr" id="qr"></div><div><small>O seu acesso</small><span class="n-cod">' + esc(d.codigo) + '</span>' + (lugarN ? '<span class="n-lugar">' + lugarN + '</span>' : '') + '</div></div>' +
+        '<p class="n-nota">' + esc(d.nota || 'Pessoal e intransmissível. Mostre este QR à entrada.') + (d.contacto ? '<br>' + esc(d.contacto) : '') + '</p>' +
+        '<div class="n-marca"><i><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b class="on"></b><b></b></i>Validado por RASTAG</div></div>';
+      try { new QRCode(document.getElementById('qr'), { text: d.codigo, width: 396, height: 396, colorDark: '#120a3a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+    } else if (!d.encontrado) {
       cartao.innerHTML = d.semRede ? '<div class="aviso"><h1>Sem ligação</h1><p>Verifique a internet e abra o convite de novo.</p></div>' : '<div class="aviso"><h1>Convite não encontrado</h1><p>Confirme o link que recebeu ou contacte a organização.</p></div>';
     } else {
       var logo = moderno ? (d.logotipoBranco || d.logotipo) : d.logotipo;
