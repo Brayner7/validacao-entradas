@@ -254,6 +254,10 @@
   .nivel-n { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--lilas); }
   .importar { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--linha); border-radius: 18px; }
   .importar p { margin: 0; }
+  .juntados { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .juntados li { font-size: 14px; padding: 8px 10px; border-radius: 10px; background: var(--vidro); }
+  .juntados small { color: var(--suave); }
+  .tag-vip { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(243,196,107,.2); color: #f3c46b; }
   .previa-t { overflow-x: auto; border: 1px solid var(--linha); border-radius: 12px; }
   .previa-t table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
   .previa-t th, .previa-t td { padding: 7px 9px; text-align: left; border-bottom: 1px solid var(--linha); white-space: nowrap; }
@@ -1405,7 +1409,11 @@
         '<div class="importar"><p><b>Importar a lista do Excel</b></p><p class="sub2">Uma linha por convidado, com três colunas: <b>Nome</b>, <b>Empresa</b> e <b>Nível</b> (VIP ou Convidado). Quem não tem nível fica Convidado.</p>' +
         '<div class="duas2"><button id="btnFicheiro">Escolher ficheiro</button><button class="seg" id="btnModelo">Descarregar modelo</button></div>' +
         '<input type="file" id="fLista" accept=".xlsx,.xls,.csv" class="escondido"><div id="previa"></div></div>' +
-        '<p class="nota2">Para um convidado de cada vez, use "+ Novo convite" no painel.</p>';
+        '<div class="importar" style="margin-top:12px"><p><b>Ou juntar um a um</b></p>' +
+        '<label>Nome *<input id="mNome" autocomplete="off" placeholder="Ex.: Ana Lopes"></label>' +
+        '<label>Empresa<input id="mEmpresa" autocomplete="off" placeholder="Opcional"></label>' +
+        '<label>Nível<select id="mNivel"><option value="3" selected>Convidado</option><option value="1">VIP</option></select></label>' +
+        '<button class="seg" id="btnJuntarUm">Juntar convidado</button><div class="msg" id="msgUm"></div><ul class="juntados" id="juntados"></ul></div>';
     } else if (passoCfg === 4) {
       corpo = '<p class="sub2">' + CFG.convidados + (CFG.limite ? ' de ' + CFG.limite : '') + ' convites usados.' + (CFG.limite ? ' O pacote permite mais ' + Math.max(0, CFG.limite - CFG.convidados) + '.' : '') + '</p>' +
         '<div class="importar"><p><b>Importar a lista do Excel</b></p><p class="sub2">Uma linha por convidado, com o nome na primeira linha de títulos. As colunas que o sistema reconhece: Nome, Nível, Cargo, Tratamento, Empresa, Categoria, Zona, Mesa, Acompanhantes, Telefone, Email, Instrução, Avisar. As outras são ignoradas.</p>' +
@@ -1435,10 +1443,33 @@
     ligarTabelas();
     if (passoCfg === 1) ligarLogos();
     if (passoCfg === 4) ligarImportar();
+    if (passoCfg === 4 && simples) ligarJuntarUm();
     if ($('btnIrAcessos')) $('btnIrAcessos').onclick = function () { $('caixaFicha').classList.remove('larga'); listaAcessos(); };
     $('caixaFicha').scrollTop = 0;
   }
 
+  /* Pacote simples: juntar convidados à mão no assistente, um a seguir ao outro */
+  var juntadosAgora = [];
+  function ligarJuntarUm() {
+    var lista = function () { $('juntados').innerHTML = juntadosAgora.map(function (j) { return '<li><b>' + esc(j.nome) + '</b>' + (j.vip ? ' <span class="tag-vip">VIP</span>' : '') + (j.empresa ? ' <small>' + esc(j.empresa) + '</small>' : '') + '</li>'; }).join(''); };
+    lista();
+    var juntar = function () {
+      var nome = $('mNome').value.trim(), m = $('msgUm');
+      if (!nome) { m.textContent = 'Escreva o nome.'; m.classList.add('erro2'); $('mNome').focus(); return; }
+      var b = $('btnJuntarUm'); b.disabled = true; b.textContent = 'A juntar...'; m.textContent = ''; m.classList.remove('erro2');
+      servidor('convidadoNovo', pin, { dados: { nome: nome, empresa: $('mEmpresa').value.trim(), nivel: $('mNivel').value } }).then(function (r) {
+        b.disabled = false; b.textContent = 'Juntar convidado';
+        if (!r || !r.ok) { m.textContent = (r && r.erro) || 'Não foi possível juntar.'; m.classList.add('erro2'); return; }
+        CFG.convidados = r.usados; juntadosAgora.unshift({ nome: nome, empresa: $('mEmpresa').value.trim(), vip: $('mNivel').value === '1' });
+        m.textContent = nome + ' juntado. ' + r.usados + (r.limite ? ' de ' + r.limite : '') + ' convites usados.';
+        var sub = $('caixaFicha').querySelector('.form > .sub2'); if (sub) sub.textContent = r.usados + (r.limite ? ' de ' + r.limite : '') + ' convites usados.' + (r.limite ? ' Pode juntar mais ' + Math.max(0, r.limite - r.usados) + '.' : '');
+        $('mNome').value = ''; $('mEmpresa').value = ''; $('mNivel').value = '3'; $('mNome').focus();
+        lista(); actualizar(true);
+      }).catch(function () { b.disabled = false; b.textContent = 'Juntar convidado'; m.textContent = 'Sem ligação. Tente de novo.'; m.classList.add('erro2'); });
+    };
+    $('btnJuntarUm').onclick = juntar;
+    $('mNome').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); juntar(); } });
+  }
   function passosVisiveis() { return simples ? [0, 4, 5] : [0, 1, 2, 3, 4, 5]; }
   function passoSeguinte() { var v2 = passosVisiveis(), k = v2.indexOf(passoCfg); return k > -1 && k < v2.length - 1 ? v2[k + 1] : passoCfg; }
   function guardarCfg(passo, dadosP) {
