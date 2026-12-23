@@ -1598,6 +1598,7 @@
       '<div class="botoes" style="margin-top:14px"><button id="btnNovoAcesso">+ Novo acesso</button></div><div id="listaAcessos" style="margin-top:10px"><p class="sub2">A carregar...</p></div><div class="msg" id="msgFicha">' + esc(msg || '') + '</div>');
     $('btnNovoAcesso').onclick = function () { formAcesso(); };
     servidor('acessos', pin).then(function (r) {
+      if (!$('listaAcessos')) return; // a janela já mudou (ex.: "Novo acesso" antes de a lista chegar)
       if (!r || !r.ok) { $('listaAcessos').innerHTML = '<p class="sub2">Sem permissão.</p>'; return; }
       var ordem = { 'Administração': 0, 'Coordenação': 1, 'Porta': 2 };
       var l = r.acessos.sort(function (a, b) { return (b.activo - a.activo) || ordem[a.papel] - ordem[b.papel] || a.nome.localeCompare(b.nome); });
@@ -1620,7 +1621,7 @@
           servidor('acessoEstado', pin, { alvo: k, activar: on }).then(function (r) { listaAcessos(r && r.ok ? (on ? 'Acesso reactivado.' : 'Acesso desactivado.') : (r && r.erro) || 'Não foi possível.'); });
         };
       });
-    }).catch(function () { $('listaAcessos').innerHTML = '<p class="sub2">Sem ligação.</p>'; });
+    }).catch(function () { if ($('listaAcessos')) $('listaAcessos').innerHTML = '<p class="sub2">Sem ligação.</p>'; });
   }
   function formAcesso() {
     abrirModal('<div class="cab"><h3>Novo acesso</h3><button class="fechar" id="btnFechar">×</button></div>' +
