@@ -1071,7 +1071,8 @@
     }
     if (!sessao.generico) itens.push(['✱', 'Mudar o meu PIN', '', function () { $('btnMeuPin').click(); }]);
     itens.push(['⌗', 'Abrir o scanner', 'Validar convites neste telemóvel', function () { guardar('qr_modo', 'scanner'); location.href = '../' + (EV ? '?e=' + EV : ''); }]);
-    if ((function () { try { return sessionStorage.getItem('rastag_conta_pin') || localStorage.getItem('rastag_conta_token') || ''; } catch (e) { return ''; } })()) itens.push(['▤', 'Os meus eventos', 'Voltar à lista dos eventos', function () { guardar('qr_modo', ''); location.href = '../'; }]);
+    // "Os meus eventos" fica sempre em primeiro lugar
+    if ((function () { try { return sessionStorage.getItem('rastag_conta_pin') || localStorage.getItem('rastag_conta_token') || ''; } catch (e) { return ''; } })()) itens.unshift(['▤', 'Os meus eventos', 'Voltar à lista dos eventos', function () { guardar('qr_modo', ''); location.href = '../'; }]);
     $('secMais').innerHTML = '<h2 style="font-size:22px;margin:4px 0 12px">Mais</h2><div class="cartao">' + $('quemSou2').innerHTML + '</div>' +
       '<div class="menu">' + itens.map(function (x, i) { return '<button data-mi="' + i + '"><span class="ic">' + x[0] + '</span><span class="t">' + esc(x[1]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span><span class="seta">›</span></button>'; }).join('') + '</div>' +
       '<button class="sair" id="btnSairPainel">Sair deste evento</button>';

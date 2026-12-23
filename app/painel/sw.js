@@ -1,6 +1,6 @@
 /* RASTAG Painel: recebe os avisos (push) mesmo com a app fechada e guarda a app para abrir depressa.
    Mudar a VERSAO sempre que se publicar uma versão nova. */
-const VERSAO = 'rastag-painel-v30';
+const VERSAO = 'rastag-painel-v31';
 const APP = ['./', 'index.html', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 
 self.addEventListener('install', e => {
