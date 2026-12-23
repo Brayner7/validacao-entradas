@@ -588,15 +588,15 @@
   function criarOuPacotes() { if (podeCriarActual) abrirNovoEvento(); else abrirPacotes(); }
   $('btnCriarEvento').onclick = criarOuPacotes;
   var PACOTES = [
-    ['Essencial', 'Até 150 convidados', ['Convites em PDF com QR', 'App da porta, com e sem rede', 'Lista de entradas em directo'], false],
-    ['Protocolo', 'Até 400 convidados', ['Tudo do Essencial', 'Níveis, instruções e tratamento', 'Avisos de VIP e painel da coordenação', 'Zonas, mesas e lugares', 'Relatório depois do evento'], true],
-    ['Gala', 'Até 1 000 convidados', ['Tudo do Protocolo', 'Ensaio antes do evento', 'Equipa RASTAG na porta', 'Rede 4G de reserva'], false]
+    ['Essencial', 'Até 150 convidados', ['Evento com nome, data, hora e local', 'Convidados do Excel ou um a um: Nome, Empresa, VIP ou Convidado', 'Convite RASTAG com QR', '1 coordenador e as portas que precisar', 'Aviso ao coordenador quando chega um VIP', 'App da porta, com e sem rede', 'Relatório em PDF'], false],
+    ['Profissional', 'Até 400 convidados', ['Tudo do Essencial', 'Convite com o logótipo e as cores do evento', 'Três níveis, com cargo, tratamento e instruções', 'Fotos dos convidados', 'Zonas, mesas e lugares', 'Avisos por pessoa: coordenação, protocolo, anfitrião', 'Equipa de coordenação sem limite'], true],
+    ['Premium', 'Até 1 000 convidados', ['Tudo do Profissional', 'Ensaio antes do evento', 'Equipa RASTAG na porta', 'Rede 4G de reserva'], false]
   ];
   function abrirPacotes() {
     var c = contaActual || {};
     $('txtPacotes').textContent = 'A sua conta já usou o evento que tinha. Para criar um novo evento, escolha um pacote.';
     $('listaPacotes').innerHTML = PACOTES.map(function (p) {
-      var corpo = 'Olá, equipa RASTAG.\n\nQuero o pacote ' + p[0] + ' (' + p[1].toLowerCase() + ') para um novo evento.\n\n' +
+      var corpo = 'Olá, equipa RASTAG.\n\nQuero o pacote ' + p[0] + ' (' + p[1].toLowerCase() + ') para um novo evento (ou para o evento que estou a testar).\n\n' +
         'Nome: ' + (c.nome || '') + '\nEmail da conta: ' + (c.email || '') + '\nConta RASTAG: ' + (c.conta || '') + '\n\nNome do evento: \nData: \nNúmero de convidados: \n\nObrigado.';
       var link = 'mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: pedido do pacote ' + p[0]) + '&body=' + encodeURIComponent(corpo);
       return '<div class="pac' + (p[3] ? ' destaque' : '') + '"><h2>' + esc(p[0]) + '</h2><div class="para">' + esc(p[1]) + '</div><ul>' + p[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +

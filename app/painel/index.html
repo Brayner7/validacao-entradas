@@ -155,6 +155,9 @@
 
   /* Barra da administração */
   .adminbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 14px; border-radius: 20px; background: var(--vidro); border: 1px solid var(--linha); }
+  .faixa-teste { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; padding: 14px 16px; border-radius: 20px; background: rgba(108,75,255,.12); border: 1px solid rgba(108,75,255,.35); font-size: 14px; line-height: 1.45; }
+  .faixa-teste div { flex: 1; min-width: 200px; }
+  .faixa-teste a { background: #6c4bff; color: #fff; text-decoration: none; font-weight: 600; padding: 10px 16px; border-radius: 999px; white-space: nowrap; }
   .adminbar .quem-sou { flex: 1; min-width: 160px; font-size: 13.5px; color: var(--suave); }
   .adminbar .quem-sou b { color: var(--texto); }
   .adminbar button { padding: 11px 16px; font-size: 14px; }
@@ -497,6 +500,7 @@
     <button class="seg" id="btnRelatorio">Relatório</button>
     <button class="seg" id="btnMeuPin">Mudar o meu PIN</button>
   </div>
+  <div id="faixaTeste" class="faixa-teste escondido" data-aba-de="inicio"></div>
   <div id="avisos" class="avisos escondido" data-aba-de="inicio"></div>
   <div id="alerta" data-aba-de="inicio"></div>
 
@@ -630,7 +634,9 @@
       equipa = r.equipa || []; pushNoServidor = !!r.push;
       sessao = r.sessao || { nome: 'Coordenação', papel: 'Coordenação', generico: true };
       admin = !!r.admin; limite = r.limite || 0;
-      simples = /^simples$/i.test(r.pacote || ''); document.body.classList.toggle('simples', simples);
+      // Teste e Essencial usam o painel simples; Profissional e Premium o completo
+      simples = /^(simples|teste|essencial)$/i.test(r.pacote || ''); document.body.classList.toggle('simples', simples);
+      faixaTeste(/^teste$/i.test(r.pacote || '') && admin, r);
       desenharSessao();
       $('ecraPin').classList.add('escondido');
       $('ecraPainel').classList.remove('escondido');
@@ -643,6 +649,15 @@
       // Primeira entrada depois do registo: o evento abre no "Configurar evento"
       try { if (admin && sessionStorage.getItem('rastag_configurar') === EV) { sessionStorage.removeItem('rastag_configurar'); setTimeout(function () { abrirConfig(simples ? 4 : 0); }, 400); } } catch (e) {}
     }).catch(function () { estadoEntrar(false); $('erroPin').textContent = 'Sem ligação. Tente de novo.'; });
+  }
+
+  /* Teste grátis: 5 convites. Pedir um pacote activa este mesmo evento (o email vai com o código) */
+  function faixaTeste(on, r) {
+    var f = $('faixaTeste'); f.classList.toggle('escondido', !on); if (!on) return;
+    var corpo = 'Olá, equipa RASTAG.\n\nQuero activar um pacote neste evento, que estou a testar:\n\n' +
+      'Evento: ' + (r.evento || '') + '\nCódigo do evento: ' + EV + '\n\nPacote (Essencial, Profissional ou Premium): \nNúmero de convidados: \n\nObrigado.';
+    f.innerHTML = '<div><b>Teste grátis.</b> Este evento tem ' + (limite || 5) + ' convites. Quando quiser avançar, peça um pacote e activamos este mesmo evento, sem perder nada.</div>' +
+      '<a href="mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: activar pacote no evento ' + EV) + '&body=' + encodeURIComponent(corpo) + '">Pedir um pacote</a>';
   }
 
   /* ---------- dados ---------- */

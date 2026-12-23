@@ -86,8 +86,8 @@
         <label>Data<input id="nData" type="date"></label>
         <label>Hora<input id="nHora" type="time"></label>
         <label>Local<input id="nLocal" placeholder="Ex.: Salão de festas"></label>
-        <label>Pacote<select id="nPacote"><option>Essencial</option><option selected>Protocolo</option><option>Gala</option></select></label>
-        <label>Limite de convites<input id="nLimite" inputmode="numeric" placeholder="Ex.: 150"></label>
+        <label>Pacote<select id="nPacote"><option>Essencial</option><option selected>Profissional</option><option>Premium</option></select></label>
+        <label>Limite de convites<input id="nLimite" inputmode="numeric" value="400"></label>
       </div>
       <div class="acoes"><button id="btnCriar">Criar evento</button><button class="seg" id="btnCancelar">Cancelar</button></div>
       <div class="erro" id="erroNovo"></div>
@@ -101,7 +101,7 @@
       <div class="erro" id="erroCliente"></div>
     </div>
     <h2 style="margin-top:8px">Clientes</h2>
-    <div class="caixa"><table><thead><tr><th>Cliente</th><th>PIN da conta</th><th>Eventos</th><th>Contacto</th><th></th></tr></thead><tbody id="tabClientes"></tbody></table></div>
+    <div class="caixa"><table><thead><tr><th>Cliente</th><th>PIN da conta</th><th>Eventos</th><th>Contacto</th><th>Dar mais um evento</th><th></th></tr></thead><tbody id="tabClientes"></tbody></table></div>
     <h2>Eventos</h2>
     <div class="caixa"><table><thead><tr><th>Código</th><th>Cliente</th><th>Evento</th><th>Data</th><th>Limite</th><th>Estado</th></tr></thead><tbody id="tabela"></tbody></table></div>
   </section>
@@ -117,6 +117,11 @@
   var api = (window.RASTAG && RASTAG.api) || '';
   var teste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; if (teste) api = decodeURIComponent(teste);
   var pin = sessionStorage.getItem('rastag_pin') || '', eventos = [], app = '', clientes = [];
+  /* Pacotes (23/12/2026): o teste grátis é o Essencial com 5 convites */
+  var LIMITES = { Teste: 5, Essencial: 150, Profissional: 400, Premium: 1000 };
+  function opcoesPacote(actual, comTeste) {
+    return (comTeste ? ['Teste'] : []).concat(['Essencial', 'Profissional', 'Premium']).map(function (x) { return '<option' + (x === actual ? ' selected' : '') + '>' + x + '</option>'; }).join('');
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pedir(o) { o.pin = pin; return fetch(api, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); }); }
   function ver(id) { ['ecraPin', 'ecraLista', 'ecraEvento'].forEach(function (x) { $(x).classList.toggle('esc', x !== id); }); }
@@ -172,15 +177,29 @@
   function desenharClientes() {
     var n = {}; eventos.forEach(function (e) { if (e.conta) n[e.conta] = (n[e.conta] || 0) + 1; });
     $('tabClientes').innerHTML = clientes.length ? clientes.map(function (c) {
-      return '<tr><td><b>' + esc(c.nome) + '</b><div class="nota">' + esc(c.conta) + '</div></td><td class="cod">' + esc(c.pin) + '</td><td>' + (n[c.conta] || 0) + '</td><td class="nota">' + esc(c.contacto || '') + '</td>' +
+      return '<tr><td><b>' + esc(c.nome) + '</b><div class="nota">' + esc(c.conta) + '</div></td><td class="cod">' + esc(c.pin) + '</td><td>' + (n[c.conta] || 0) + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + (c.pacote ? '<div class="nota">próximo: ' + esc(c.pacote) + '</div>' : '') + '</td><td class="nota">' + esc(c.contacto || '') + '</td>' +
+        '<td style="white-space:nowrap"><select data-pac="' + esc(c.conta) + '" style="padding:6px 8px;font-size:12.5px;width:auto">' + opcoesPacote(c.pacote || 'Essencial') + '</select> <button class="seg" style="padding:7px 12px;font-size:12.5px" data-dar="' + esc(c.conta) + '">Dar evento</button></td>' +
         '<td style="text-align:right;white-space:nowrap"><button class="seg" style="padding:7px 12px;font-size:12.5px" data-msg="' + esc(c.conta) + '">Mensagem</button> <button class="seg" style="padding:7px 12px;font-size:12.5px" data-novopin="' + esc(c.conta) + '">Novo PIN</button></td></tr>';
-    }).join('') : '<tr><td colspan="5" class="nota">Ainda não há clientes. Crie o primeiro em "+ Novo cliente".</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="nota">Ainda não há clientes. Crie o primeiro em "+ Novo cliente".</td></tr>';
     $('nConta').innerHTML = '<option value="">Escolha o cliente</option>' + clientes.map(function (c) { return '<option value="' + esc(c.conta) + '">' + esc(c.nome) + '</option>'; }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('[data-novopin]'), function (b) {
       b.onclick = function () {
         var c = clientes.find(function (x) { return x.conta === b.getAttribute('data-novopin'); });
         if (!confirm('Gerar um PIN novo para ' + c.nome + '? O PIN actual deixa de funcionar.')) return;
         pedir({ accao: 'rastagClientePin', conta: c.conta }).then(function (r) { if (r.ok) { c.pin = r.pin; desenharClientes(); } else alert(r.erro); });
+      };
+    });
+    // Dar mais um evento de um pacote: o próximo "Criar evento" do cliente na app sai com esse pacote
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dar]'), function (b) {
+      b.onclick = function () {
+        var conta = b.getAttribute('data-dar'), c = clientes.find(function (x) { return x.conta === conta; });
+        var pac = document.querySelector('[data-pac="' + conta + '"]').value;
+        if (!confirm('Dar mais um evento ' + pac + ' (' + LIMITES[pac] + ' convites) a ' + c.nome + '?')) return;
+        b.disabled = true; b.textContent = 'A guardar...';
+        pedir({ accao: 'rastagDarEvento', conta: conta, pacote: pac }).then(function (r) {
+          if (!r.ok) { alert(r.erro || 'Não foi possível.'); b.disabled = false; b.textContent = 'Dar evento'; return; }
+          c.permitidos = r.permitidos; c.pacote = r.pacote; desenharClientes();
+        }).catch(function () { alert('Sem ligação.'); b.disabled = false; b.textContent = 'Dar evento'; });
       };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-msg]'), function (b) {
@@ -223,6 +242,7 @@
     }).join('') : '<tr><td colspan="6" class="nota">Ainda não há eventos.</td></tr>';
     Array.prototype.forEach.call(document.querySelectorAll('tr[data-ev]'), function (tr) { tr.onclick = function () { abrir(tr.getAttribute('data-ev')); }; });
   }
+  $('nPacote').onchange = function () { $('nLimite').value = LIMITES[this.value] || ''; };
   $('btnNovo').onclick = function () { $('caixaCliente').style.display = 'none'; $('caixaNovo').style.display = ''; $('caixaCriado').style.display = 'none'; $('nConta').focus(); };
   $('btnCancelar').onclick = function () { $('caixaNovo').style.display = 'none'; };
   $('btnCriar').onclick = function () {
@@ -268,12 +288,16 @@
         '<div><div class="nota">Convidados</div><div class="destaque">' + r.convidados + (r.limite ? ' / ' + esc(r.limite) : '') + '</div></div>' +
         '<div><div class="nota">Entraram</div><div class="destaque">' + r.resumo.presentes + '</div></div>' +
         '<div><div class="nota">PIN de administração do evento</div><div class="destaque">' + esc(r.pinAdmin || '·') + '</div></div></div>' +
-        '<div class="grelha" style="margin-top:16px"><label>Estado<select id="eEstado">' + opc + '</select></label><label>Limite de convites<input id="eLimite" inputmode="numeric" value="' + esc(r.limite || '') + '"></label></div>' +
-        '<div class="acoes"><button id="eGuardar">Guardar estado e limite</button><button class="seg" id="eGerar">Gerar convites e lugares</button><button class="seg" id="eRel">Ver relatório</button><a href="' + esc(r.folha) + '" target="_blank"><button class="seg">Abrir a folha</button></a><a href="' + esc(r.linkApp) + '" target="_blank"><button class="seg">Abrir a app do evento</button></a></div>' +
+        '<div class="grelha" style="margin-top:16px"><label>Estado<select id="eEstado">' + opc + '</select></label><label>Pacote<select id="ePacote">' + (LIMITES[e.pacote] ? '' : '<option selected value="">' + esc(e.pacote || 'Sem pacote') + '</option>') + opcoesPacote(e.pacote, true) + '</select></label><label>Limite de convites<input id="eLimite" inputmode="numeric" value="' + esc(r.limite || '') + '"></label></div>' +
+        '<div class="acoes"><button id="eGuardar">Guardar estado, pacote e limite</button><button class="seg" id="eGerar">Gerar convites e lugares</button><button class="seg" id="eRel">Ver relatório</button><a href="' + esc(r.folha) + '" target="_blank"><button class="seg">Abrir a folha</button></a><a href="' + esc(r.linkApp) + '" target="_blank"><button class="seg">Abrir a app do evento</button></a></div>' +
         '<div class="erro" id="eMsg"></div>' +
-        '<p class="nota">Terminado: as portas deixam de entrar; o cliente continua a ver o painel e o relatório. "Gerar convites e lugares" dá código e link a quem ainda não tem e distribui os lugares pelas regras.</p>';
+        '<p class="nota">Activar um pacote: escolha o pacote e guarde. O limite muda para o do pacote (pode escrever outro). Teste e Essencial usam o painel simples; Profissional e Premium o completo. ' +
+        'Terminado: as portas deixam de entrar; o cliente continua a ver o painel e o relatório. "Gerar convites e lugares" dá código e link a quem ainda não tem e distribui os lugares pelas regras.</p>';
+      $('ePacote').onchange = function () { if (LIMITES[this.value]) $('eLimite').value = LIMITES[this.value]; };
       $('eGuardar').onclick = function () {
-        Promise.all([pedir({ accao: 'rastagEstado', ev: cod, estado: $('eEstado').value }), pedir({ accao: 'rastagLimite', ev: cod, limite: $('eLimite').value })])
+        // Com pacote escolhido, activa-o (pacote e limite); sem pacote, só o limite
+        var pac = $('ePacote').value;
+        Promise.all([pedir({ accao: 'rastagEstado', ev: cod, estado: $('eEstado').value }), pac ? pedir({ accao: 'rastagPacote', ev: cod, pacote: pac, limite: $('eLimite').value }) : pedir({ accao: 'rastagLimite', ev: cod, limite: $('eLimite').value })])
           .then(function (x) { $('eMsg').innerHTML = x[0].ok && x[1].ok ? '<span class="ok">Guardado.</span>' : (x[0].erro || x[1].erro); return pedir({ accao: 'rastagEntrar' }); })
           .then(function (x) { if (x && x.ok) { eventos = x.eventos; lista(); } });
       };
