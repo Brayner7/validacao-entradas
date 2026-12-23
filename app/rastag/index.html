@@ -6,9 +6,16 @@
 <meta name="robots" content="noindex, nofollow">
 <title>RASTAG · Eventos</title>
 <link rel="icon" href="../icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07051a">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../config.js"></script>
 <script src="../lib/comum.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <style>
   :root { --fundo:#07051a; --violeta:#7c5cff; --lilas:#c4b5ff; --texto:#f6f4ff; --suave:#a49dc8; --linha:rgba(255,255,255,.09); --vidro:rgba(255,255,255,.05); --ok:#4ade80; --ouro:#f3c46b; }
   * { box-sizing: border-box; }
@@ -49,6 +56,46 @@
   .nota { font-size: 12.5px; color: var(--suave); line-height: 1.5; }
   pre { white-space: pre-wrap; background: rgba(255,255,255,.04); border-radius: 12px; padding: 14px; font: 13.5px/1.5 Inter; color: #e9e5ff; }
   a { color: var(--lilas); }
+
+  /* Cartões (clientes e pedidos) e ficha do cliente */
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .cartao { text-align: left; display: grid; gap: 6px; padding: 16px; border-radius: 18px; border: 1px solid var(--linha); background: var(--vidro); color: var(--texto); font-weight: 400; cursor: pointer; }
+  .cartao:hover { border-color: rgba(196,181,255,.35); }
+  .cartao b { font-size: 16px; }
+  .cartao .linha2 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--suave); }
+  .pill { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(196,181,255,.14); color: #ddd5ff; }
+  .pill.ouro { background: rgba(243,196,107,.16); color: var(--ouro); }
+  .pill.novo { background: rgba(74,222,128,.14); color: var(--ok); }
+  .cab-ped { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .cab-ped h2 { margin: 0; flex: 1; }
+  .pedido { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--linha); }
+  .pedido:last-child { border-bottom: 0; }
+  .pedido .acoes { margin-top: 4px; }
+  .pedido.tratado { opacity: .55; }
+  .contactos { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+  .contactos a { text-decoration: none; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--linha); color: var(--texto); font-weight: 700; font-size: 13.5px; }
+  .ficha-sec { padding: 16px 0; border-top: 1px solid var(--linha); }
+  .ficha-sec h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
+  .ev-li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha); cursor: pointer; }
+  .ev-li:last-child { border-bottom: 0; }
+  .dar { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: end; }
+  /* Telemóvel: tabelas em cartões, botões mais pequenos */
+  @media (max-width: 760px) {
+    main { padding: 18px 14px 50px; }
+    h1 { font-size: 22px; }
+    .topo { gap: 8px; }
+    .topo .sub { flex-basis: 100%; order: 2; }
+    .topo button { padding: 10px 14px; font-size: 13px; }
+    .caixa { padding: 14px; border-radius: 16px; }
+    #tabelaEventos thead { display: none; }
+    #tabelaEventos tr { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+    #tabelaEventos td { border: 0; padding: 0; }
+    #tabelaEventos td:nth-child(2), #tabelaEventos td:nth-child(4), #tabelaEventos td:nth-child(5) { font-size: 12.5px; color: var(--suave); }
+    #tabelaEventos td:nth-child(3) { grid-column: 1 / -1; order: -1; font-weight: 700; font-size: 15px; }
+    .dar { grid-template-columns: 1fr 90px; }
+    .dar button { grid-column: 1 / -1; }
+    .destaque { font-size: 24px; }
+  }
 
   /* Entrada com PIN: reacção imediata */
   button.a-carregar { opacity: .85; pointer-events: none; }
@@ -100,10 +147,20 @@
       <div class="acoes"><button id="btnCriarCliente">Criar cliente</button><button class="seg" id="btnCancelarCliente">Cancelar</button></div>
       <div class="erro" id="erroCliente"></div>
     </div>
+    <div class="caixa" id="caixaPedidos">
+      <div class="cab-ped"><h2>Pedidos de pacote</h2><button class="seg" id="btnAvisos">Receber avisos neste telemóvel</button></div>
+      <div class="nota" id="notaAvisos"></div>
+      <div id="listaPedidos"><p class="nota">A carregar...</p></div>
+    </div>
     <h2 style="margin-top:8px">Clientes</h2>
-    <div class="caixa"><table><thead><tr><th>Cliente</th><th>PIN da conta</th><th>Eventos</th><th>Contacto</th><th>Dar mais um evento</th><th></th></tr></thead><tbody id="tabClientes"></tbody></table></div>
+    <div class="cartoes" id="listaClientes"></div>
     <h2>Eventos</h2>
-    <div class="caixa"><table><thead><tr><th>Código</th><th>Cliente</th><th>Evento</th><th>Data</th><th>Limite</th><th>Estado</th></tr></thead><tbody id="tabela"></tbody></table></div>
+    <div class="caixa"><table id="tabelaEventos"><thead><tr><th>Código</th><th>Cliente</th><th>Evento</th><th>Data</th><th>Limite</th><th>Estado</th></tr></thead><tbody id="tabela"></tbody></table></div>
+  </section>
+
+  <section id="ecraCliente" class="esc">
+    <div class="topo"><button class="seg" id="btnVoltarCli">‹ Clientes</button><h1 id="cliTitulo"></h1><div class="sub" id="cliSub"></div></div>
+    <div class="caixa" id="cliCorpo"></div>
   </section>
 
   <section id="ecraEvento" class="esc">
@@ -124,7 +181,7 @@
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pedir(o) { o.pin = pin; return fetch(api, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); }); }
-  function ver(id) { ['ecraPin', 'ecraLista', 'ecraEvento'].forEach(function (x) { $(x).classList.toggle('esc', x !== id); }); }
+  function ver(id) { window.scrollTo(0, 0); ['ecraPin', 'ecraLista', 'ecraCliente', 'ecraEvento'].forEach(function (x) { $(x).classList.toggle('esc', x !== id); }); }
 
   $('btnEntrar').onclick = function () { pin = $('pin').value.trim(); entrar(); };
   $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('btnEntrar').click(); };
@@ -165,7 +222,7 @@
     pedir({ accao: 'rastagEntrar' }).then(function (r) {
       if (!r.ok) { pinErrado(RASTAG_UI.bloqueio(r) || 'PIN errado.'); sessionStorage.removeItem('rastag_pin'); ver('ecraPin'); return; }
       estadoEntrar(false);
-      sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista'); carregarClientes();
+      sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista'); carregarClientes(); carregarPedidos();
     }).catch(function () { estadoEntrar(false); $('erroPin').textContent = 'Sem ligação.'; });
   }
   function carregarClientes() {
@@ -174,46 +231,143 @@
       clientes = r.clientes; eventos = r.eventos; lista(); desenharClientes();
     });
   }
+  function usadosDe(conta) { return eventos.filter(function (e) { return e.conta === conta; }).length; }
   function desenharClientes() {
-    var n = {}; eventos.forEach(function (e) { if (e.conta) n[e.conta] = (n[e.conta] || 0) + 1; });
-    $('tabClientes').innerHTML = clientes.length ? clientes.map(function (c) {
-      return '<tr><td><b>' + esc(c.nome) + '</b><div class="nota">' + esc(c.conta) + '</div></td><td class="cod">' + esc(c.pin) + '</td><td>' + (n[c.conta] || 0) + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + (c.pacote ? '<div class="nota">próximo: ' + esc(c.pacote) + ' · ' + (c.limite || LIMITES[c.pacote] || '') + ' convites</div>' : '') + '</td><td class="nota">' + esc(c.contacto || '') + '</td>' +
-        '<td style="white-space:nowrap"><select data-pac="' + esc(c.conta) + '" style="padding:6px 8px;font-size:12.5px;width:auto">' + opcoesPacote(c.pacote || 'Essencial') + '</select> <input type="number" min="1" max="20000" data-lim="' + esc(c.conta) + '" value="' + (LIMITES[c.pacote || 'Essencial'] || 150) + '" title="Número de convites" style="padding:6px 8px;font-size:12.5px;width:84px"> <button class="seg" style="padding:7px 12px;font-size:12.5px" data-dar="' + esc(c.conta) + '">Dar evento</button></td>' +
-        '<td style="text-align:right;white-space:nowrap"><button class="seg" style="padding:7px 12px;font-size:12.5px" data-msg="' + esc(c.conta) + '">Mensagem</button> <button class="seg" style="padding:7px 12px;font-size:12.5px" data-novopin="' + esc(c.conta) + '">Novo PIN</button></td></tr>';
-    }).join('') : '<tr><td colspan="6" class="nota">Ainda não há clientes. Crie o primeiro em "+ Novo cliente".</td></tr>';
+    $('listaClientes').innerHTML = clientes.length ? clientes.slice().reverse().map(function (c) {
+      var u = usadosDe(c.conta);
+      return '<button class="cartao" data-cli="' + esc(c.conta) + '"><b>' + esc(c.nome) + '</b>' +
+        '<div class="linha2"><span>' + u + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + ' evento(s)</span>' +
+        (c.pacote ? '<span class="pill ouro">próximo: ' + esc(c.pacote) + '</span>' : (c.email && u <= 1 ? '<span class="pill">Teste</span>' : '')) + '</div>' +
+        '<div class="linha2">' + esc(c.telefone || c.contacto || '') + '</div></button>';
+    }).join('') : '<p class="nota">Ainda não há clientes.</p>';
     $('nConta').innerHTML = '<option value="">Escolha o cliente</option>' + clientes.map(function (c) { return '<option value="' + esc(c.conta) + '">' + esc(c.nome) + '</option>'; }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-novopin]'), function (b) {
-      b.onclick = function () {
-        var c = clientes.find(function (x) { return x.conta === b.getAttribute('data-novopin'); });
-        if (!confirm('Gerar um PIN novo para ' + c.nome + '? O PIN actual deixa de funcionar.')) return;
-        pedir({ accao: 'rastagClientePin', conta: c.conta }).then(function (r) { if (r.ok) { c.pin = r.pin; desenharClientes(); } else alert(r.erro); });
-      };
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-pac]'), function (sel) {
-      sel.onchange = function () { document.querySelector('[data-lim="' + sel.getAttribute('data-pac') + '"]').value = LIMITES[sel.value] || ''; };
-    });
-    // Dar mais um evento de um pacote: o próximo "Criar evento" do cliente na app sai com esse pacote
-    Array.prototype.forEach.call(document.querySelectorAll('[data-dar]'), function (b) {
-      b.onclick = function () {
-        var conta = b.getAttribute('data-dar'), c = clientes.find(function (x) { return x.conta === conta; });
-        var pac = document.querySelector('[data-pac="' + conta + '"]').value;
-        var lim = parseInt(document.querySelector('[data-lim="' + conta + '"]').value, 10) || LIMITES[pac];
-        if (!confirm('Dar mais um evento ' + pac + ' com ' + lim + ' convites a ' + c.nome + '?')) return;
-        b.disabled = true; b.textContent = 'A guardar...';
-        pedir({ accao: 'rastagDarEvento', conta: conta, pacote: pac, limite: lim }).then(function (r) {
-          if (!r.ok) { alert(r.erro || 'Não foi possível.'); b.disabled = false; b.textContent = 'Dar evento'; return; }
-          c.permitidos = r.permitidos; c.pacote = r.pacote; c.limite = r.limite; desenharClientes();
-        }).catch(function () { alert('Sem ligação.'); b.disabled = false; b.textContent = 'Dar evento'; });
-      };
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-msg]'), function (b) {
-      b.onclick = function () {
-        var c = clientes.find(function (x) { return x.conta === b.getAttribute('data-msg'); });
-        var msg = mensagemConta(c);
-        (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { b.textContent = 'Copiada'; }, function () { prompt('Copie a mensagem:', msg); });
-      };
-    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cli]'), function (b) { b.onclick = function () { abrirCliente(b.getAttribute('data-cli')); }; });
   }
+  function soDigitos(t) { return String(t || '').replace(/\D/g, ''); }
+  function whats(t) { var d = soDigitos(t); if (d.length === 9 && d[0] === '9') d = '244' + d; return d.length >= 11 ? 'https://wa.me/' + d : ''; }
+  /* Ficha do cliente: contactos, eventos, dar mais um evento, entrar como o cliente (apoio) e recuperar a palavra-passe */
+  function abrirCliente(conta) {
+    var c = clientes.find(function (x) { return x.conta === conta; });
+    if (!c) return;
+    ver('ecraCliente');
+    var meus = eventos.filter(function (e) { return e.conta === conta; }).slice().reverse();
+    $('cliTitulo').textContent = c.nome;
+    $('cliSub').textContent = c.conta + (c.criadoEm ? ' · desde ' + c.criadoEm : '');
+    var tel = c.telefone || '', w = whats(tel);
+    $('cliCorpo').innerHTML =
+      '<div class="contactos">' + (tel ? '<a href="tel:' + esc(soDigitos(tel)) + '">Ligar</a>' : '') + (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+        (c.email ? '<a href="mailto:' + esc(c.email) + '">Email</a>' : '') + '</div>' +
+      '<div class="grelha"><div><div class="nota">Telefone</div><b>' + esc(tel || '·') + '</b></div><div><div class="nota">Email</div><b>' + esc(c.email || '·') + '</b></div>' +
+        (c.email ? '' : '<div><div class="nota">PIN da conta</div><b class="cod">' + esc(c.pin) + '</b></div>') +
+        '<div><div class="nota">Eventos</div><b>' + meus.length + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + '</b>' + (c.pacote ? '<div class="nota">próximo: ' + esc(c.pacote) + ' · ' + esc(c.limite || LIMITES[c.pacote] || '') + ' convites</div>' : '') + '</div></div>' +
+      '<div class="ficha-sec"><h3>Eventos</h3>' + (meus.length ? meus.map(function (e) {
+        return '<div class="ev-li" data-ev2="' + esc(e.codigo) + '"><div><b>' + esc(e.evento) + '</b><div class="nota">' + esc([e.codigo, e.data, e.pacote, e.limite ? e.limite + ' convites' : ''].filter(Boolean).join(' · ')) + '</div></div><span class="estado ' + esc(e.estado) + '">' + esc(e.estado) + '</span></div>';
+      }).join('') : '<p class="nota">Ainda sem eventos.</p>') + '</div>' +
+      '<div class="ficha-sec"><h3>Activar pacote</h3><p class="nota">Para o evento que está a testar: abra-o acima, escolha o pacote e guarde. Para um evento novo: dê mais um evento.</p>' +
+        '<div class="dar"><label>Pacote<select id="fPac">' + opcoesPacote(c.pacote || 'Essencial') + '</select></label><label>Convites<input id="fLim" type="number" min="1" max="20000" value="' + (LIMITES[c.pacote || 'Essencial'] || 150) + '"></label><button id="fDar">Dar mais um evento</button></div></div>' +
+      '<div class="ficha-sec"><h3>Apoio</h3><div class="acoes" style="margin-top:0">' +
+        '<button class="seg" id="fComo">Entrar como este cliente</button>' +
+        (c.email ? '<button class="seg" id="fSenha">Enviar link para nova palavra-passe</button>' : '<button class="seg" id="fMsg">Mensagem com o PIN</button><button class="seg" id="fNovoPin">Novo PIN</button>') +
+      '</div><div class="erro" id="fMsgTxt"></div></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ev2]'), function (el) { el.onclick = function () { abrir(el.getAttribute('data-ev2'), conta); }; });
+    $('fPac').onchange = function () { $('fLim').value = LIMITES[this.value] || ''; };
+    $('fDar').onclick = function () {
+      var b = this, pac = $('fPac').value, lim = parseInt($('fLim').value, 10) || LIMITES[pac];
+      if (!confirm('Dar mais um evento ' + pac + ' com ' + lim + ' convites a ' + c.nome + '?')) return;
+      b.disabled = true; b.textContent = 'A guardar...';
+      pedir({ accao: 'rastagDarEvento', conta: conta, pacote: pac, limite: lim }).then(function (r) {
+        b.disabled = false; b.textContent = 'Dar mais um evento';
+        if (!r.ok) { $('fMsgTxt').textContent = r.erro || 'Não foi possível.'; return; }
+        c.permitidos = r.permitidos; c.pacote = r.pacote; c.limite = r.limite; abrirCliente(conta); $('fMsgTxt').innerHTML = '<span class="ok">Feito. O próximo evento que criar sai ' + esc(r.pacote) + ', com ' + esc(r.limite) + ' convites.</span>';
+      }).catch(function () { b.disabled = false; b.textContent = 'Dar mais um evento'; $('fMsgTxt').textContent = 'Sem ligação.'; });
+    };
+    $('fComo').onclick = function () {
+      if (!confirm('Abrir a app como ' + c.nome + '? Neste navegador fica com a sessão do cliente até tocar em Sair.')) return;
+      pedir({ accao: 'rastagEntrarComo', conta: conta }).then(function (r) {
+        if (!r.ok) { $('fMsgTxt').textContent = r.erro || 'Não foi possível.'; return; }
+        try {
+          localStorage.removeItem('rastag_ev');
+          if (r.token) { localStorage.setItem('rastag_conta_token', r.token); sessionStorage.removeItem('rastag_conta_pin'); }
+          else { sessionStorage.setItem('rastag_conta_pin', r.pinConta); localStorage.removeItem('rastag_conta_token'); }
+          localStorage.setItem('rastag_tem_conta', '1');
+        } catch (e) {}
+        window.open('../', '_blank');
+      }).catch(function () { $('fMsgTxt').textContent = 'Sem ligação.'; });
+    };
+    if ($('fSenha')) $('fSenha').onclick = function () {
+      var b = this; if (!confirm('Enviar a ' + c.email + ' um link para escolher outra palavra-passe?')) return;
+      b.disabled = true;
+      pedir({ accao: 'rastagLinkSenha', conta: conta }).then(function (r) {
+        b.disabled = false;
+        $('fMsgTxt').innerHTML = r.ok ? '<span class="ok">Link enviado para ' + esc(c.email) + '.</span>' : esc(r.erro || 'Não foi possível.');
+      }).catch(function () { b.disabled = false; $('fMsgTxt').textContent = 'Sem ligação.'; });
+    };
+    if ($('fMsg')) $('fMsg').onclick = function () {
+      var msg = mensagemConta(c);
+      (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { $('fMsgTxt').innerHTML = '<span class="ok">Mensagem copiada.</span>'; }, function () { prompt('Copie a mensagem:', msg); });
+    };
+    if ($('fNovoPin')) $('fNovoPin').onclick = function () {
+      if (!confirm('Gerar um PIN novo para ' + c.nome + '? O PIN actual deixa de funcionar.')) return;
+      pedir({ accao: 'rastagClientePin', conta: conta }).then(function (r) { if (r.ok) { c.pin = r.pin; abrirCliente(conta); } else $('fMsgTxt').textContent = r.erro; });
+    };
+  }
+  $('btnVoltarCli').onclick = function () { ver('ecraLista'); };
+
+  /* Pedidos de pacote (o cliente tocou em "Solicitar" ou "Pedir um pacote") */
+  function carregarPedidos() {
+    return pedir({ accao: 'rastagPedidos' }).then(function (r) {
+      if (!r.ok) return;
+      $('notaAvisos').textContent = r.avisos ? r.avisos + ' telemóvel(eis) recebe(m) os avisos dos pedidos.' : 'Nenhum telemóvel recebe ainda os avisos. Toque em "Receber avisos neste telemóvel".';
+      var novos = r.pedidos.filter(function (x) { return x.estado !== 'Tratado'; }).length;
+      $('listaPedidos').innerHTML = r.pedidos.length ? r.pedidos.slice(0, 12).map(function (x) {
+        var tel = x.telefone, w = whats(tel);
+        return '<div class="pedido' + (x.estado === 'Tratado' ? ' tratado' : '') + '"><div><b>' + esc(x.cliente || x.conta || 'Cliente') + '</b> pediu <b>' + esc(x.pacote || 'um pacote') + '</b>' + (x.evento ? ' para ' + esc(x.evento) : '') +
+          ' ' + (x.estado === 'Tratado' ? '<span class="pill">Tratado</span>' : '<span class="pill novo">Novo</span>') + '</div>' +
+          '<div class="nota">' + esc([x.data, tel, x.email].filter(Boolean).join(' · ')) + '</div>' +
+          '<div class="acoes contactos" style="margin:4px 0 0">' + (tel ? '<a href="tel:' + esc(soDigitos(tel)) + '">Ligar</a>' : '') +
+            (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+            (x.conta ? '<button class="seg" data-pcli="' + esc(x.conta) + '">Abrir cliente</button>' : '') +
+            (x.estado !== 'Tratado' ? '<button class="seg" data-ptrat="' + x.linha + '">Marcar como tratado</button>' : '') + '</div></div>';
+      }).join('') : '<p class="nota">Ainda não há pedidos.</p>';
+      $('caixaPedidos').querySelector('h2').textContent = 'Pedidos de pacote' + (novos ? ' · ' + novos + ' novo(s)' : '');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pcli]'), function (b) { b.onclick = function () { abrirCliente(b.getAttribute('data-pcli')); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ptrat]'), function (b) {
+        b.onclick = function () { b.disabled = true; pedir({ accao: 'rastagPedidoTratado', linha: b.getAttribute('data-ptrat') }).then(carregarPedidos); };
+      });
+    }).catch(function () {});
+  }
+
+  /* Avisos no telemóvel (Firebase, como os avisos do painel). No iPhone, só com a área no ecrã principal. */
+  var FIREBASE = {"apiKey": "AIzaSyCLn1fzQyssoKGalnFj6f9yq0Khk4fgZvs", "authDomain": "rastag-b1d87.firebaseapp.com", "projectId": "rastag-b1d87", "storageBucket": "rastag-b1d87.firebasestorage.app", "messagingSenderId": "75248415892", "appId": "1:75248415892:web:dde3d78607abc851cff081"};
+  var VAPID = 'BMA7QWBtSaPB3kuexwN5Z9zO6QEoYagClAmB0IQ7uShsWoERjTApPN4xvvI6fPQSv1wChi_jzfsIuDrrcPBjZ0U';
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var instalada = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.tipo === 'push' && pin) carregarPedidos(); });
+  $('btnAvisos').onclick = function () {
+    var b = this;
+    if (ios && !instalada) { $('notaAvisos').innerHTML = 'No iPhone: toque em <b>Partilhar</b> e em <b>Adicionar ao ecrã principal</b>. Abra a área a partir do ícone e toque outra vez aqui.'; return; }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { $('notaAvisos').textContent = 'Este navegador não recebe avisos.'; return; }
+    b.disabled = true; b.textContent = 'A activar...';
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') throw new Error('É preciso aceitar as notificações.');
+      return navigator.serviceWorker.register('sw.js').then(function (reg) {
+        return navigator.serviceWorker.ready.then(function () {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE);
+          return firebase.messaging().getToken({ vapidKey: VAPID, serviceWorkerRegistration: reg });
+        });
+      });
+    }).then(function (token) {
+      var m = navigator.userAgent.match(/iPhone|iPad|Android|Windows|Macintosh/);
+      return pedir({ accao: 'rastagAvisos', token: token, aparelho: (m ? m[0] : 'Navegador') + (instalada ? ' (app)' : '') });
+    }).then(function (r) {
+      b.disabled = false; b.textContent = 'Receber avisos neste telemóvel';
+      $('notaAvisos').innerHTML = r && r.ok ? '<span class="ok">Avisos ligados neste telemóvel.' + (r.teste ? ' Enviámos um aviso de teste.' : '') + '</span>' : 'O sistema não aceitou o registo.';
+      carregarPedidos();
+    }).catch(function (e) {
+      b.disabled = false; b.textContent = 'Receber avisos neste telemóvel';
+      $('notaAvisos').textContent = e && e.message && e.message.length < 90 && !/firebase|messaging/i.test(e.message) ? e.message : 'Não foi possível activar. Tente de novo.';
+    });
+  };
   function mensagemConta(c) {
     return 'Olá. A sua conta RASTAG está pronta.\n\n' +
       '1. Abra ' + (app || 'a app RASTAG') + ' no telemóvel\n' +
@@ -281,7 +435,10 @@
       '<pre id="msgCliente">' + esc(msg) + '</pre><div class="acoes"><button id="btnCopiarMsg">Copiar mensagem para o cliente</button></div>';
     $('btnCopiarMsg').onclick = function () { navigator.clipboard.writeText(msg).then(function () { $('btnCopiarMsg').textContent = 'Copiada'; }); };
   }
-  function abrir(cod) {
+  var voltarPara = '';
+  function abrir(cod, deCliente) {
+    voltarPara = deCliente || '';
+    $('btnVoltar').textContent = deCliente ? '‹ Cliente' : '‹ Eventos';
     ver('ecraEvento'); $('evTitulo').textContent = cod; $('evSub').textContent = 'A carregar...'; $('evCorpo').innerHTML = '';
     pedir({ accao: 'rastagEvento', ev: cod }).then(function (r) {
       if (!r.ok) { $('evSub').textContent = r.erro || 'Erro'; return; }
@@ -328,7 +485,7 @@
       };
     });
   }
-  $('btnVoltar').onclick = function () { ver('ecraLista'); };
+  $('btnVoltar').onclick = function () { if (voltarPara) abrirCliente(voltarPara); else ver('ecraLista'); };
   $('formPin').addEventListener('submit', function (e) { e.preventDefault(); });
   if (pin) entrar();
 })();

@@ -53,6 +53,15 @@
   button { width: 100%; padding: 16px; font-size: 16px; font-weight: 700; border: 0; border-radius: 999px; font-family: inherit; background: var(--texto); color: #120a3a; cursor: pointer; }
   button.secundario { background: var(--vidro); color: var(--texto); border: 1px solid var(--linha); font-weight: 600; }
   button:disabled { opacity: .5; }
+  .conv-papel, .conv-faz { margin-top: 14px; padding: 16px 18px; border-radius: 20px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+  .conv-papel small, .conv-faz small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a99cf0; margin-bottom: 6px; }
+  .conv-papel b { display: block; font-size: 20px; }
+  .conv-papel span { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(196,181,255,.16); color: #d9d0ff; }
+  .conv-faz ul { margin: 0; padding-left: 18px; line-height: 1.6; font-size: 15px; }
+  #ecraConvite label { margin-top: 18px; }
+  #ecraConvite #btnAceitar { margin-top: 18px; }
+  .nota-conv { font-size: 13px; color: rgba(255,255,255,.55); margin: 6px 0 0; }
+  #logoConvite { max-height: 38px; max-width: 170px; }
   .erro-texto { color: #fca5a5; font-size: 14px; min-height: 20px; margin-top: 12px; text-align: center; line-height: 1.4; }
 
   /* Scanner */
@@ -269,6 +278,7 @@
   <div style="height:14px"></div>
   <button id="btnEmail">Entrar</button>
   <div id="erroEmail" class="erro-texto"></div>
+  <p class="texto" style="text-align:center;font-size:14px;margin:0 0 4px"><a href="#" id="btnEsqueci" style="color:var(--lilas);font-weight:600">Esqueci-me da palavra-passe</a></p>
   <p class="texto so-entrar" style="text-align:center;font-size:14px;margin:4px 0 0">Ainda não tem conta? <a href="registo/" style="color:var(--lilas);font-weight:600">Experimente grátis</a></p>
   <details class="pin-antigo"><summary>Tenho o PIN de uma conta antiga</summary>
   <form id="formConta" class="form-pin" autocomplete="on">
@@ -331,6 +341,33 @@
 </section>
 
 <!-- 1. Entrada com PIN -->
+<!-- Convite da equipa: o link traz o PIN; a pessoa vê o evento e o papel e aceita -->
+<section id="ecraConvite" class="ecra escondido">
+  <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
+    <img id="logoConvite" class="escondido" alt="">
+    <div><div class="rotulo">RASTAG · Convite para a equipa</div><h1 id="convEvento">A abrir o convite...</h1></div>
+  </div>
+  <div id="convCorpo"></div>
+  <div id="erroConvite" class="erro-texto"></div>
+</section>
+
+<!-- Nova palavra-passe: o link do email traz ?nova=... -->
+<section id="ecraNovaSenha" class="ecra escondido">
+  <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
+    <div><div class="rotulo">RASTAG</div><h1>Nova<br>palavra-passe</h1></div>
+  </div>
+  <form id="formNovaSenha" autocomplete="on">
+  <input class="utilizador" type="text" name="username" autocomplete="username" id="utilNova" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <label for="novaSenha">Palavra-passe nova (mínimo 8 caracteres)</label>
+  <input id="novaSenha" type="password" name="new-password" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+  <label for="novaSenha2">Repetir</label>
+  <input id="novaSenha2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+  </form>
+  <div style="height:14px"></div>
+  <button id="btnNovaSenha">Guardar e entrar</button>
+  <div id="erroNovaSenha" class="erro-texto"></div>
+</section>
+
 <section id="ecraPin" class="ecra escondido">
   <button class="voltar" id="btnVoltarPin">‹ Início</button>
   <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
@@ -447,7 +484,7 @@
 
   /* ================= ecrãs ================= */
   function mostrarEcra(id) {
-    ['ecraInicio', 'ecraLigar', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos', 'ecraNovoEvento', 'ecraPacotes'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
+    ['ecraInicio', 'ecraLigar', 'ecraConvite', 'ecraNovaSenha', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos', 'ecraNovoEvento', 'ecraPacotes'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
   }
   function aviso(txt, ms) {
     var a = $('avisoTopo'); a.textContent = txt; a.classList.remove('escondido');
@@ -589,7 +626,7 @@
   $('btnCriarEvento').onclick = criarOuPacotes;
   var PACOTES = [
     ['Essencial', 'Até 150 convidados', ['Evento com nome, data, hora e local', 'Convidados do Excel ou um a um: Nome, Empresa, VIP ou Convidado', 'Convite RASTAG com QR', '1 coordenador e as portas que precisar', 'Aviso ao coordenador quando chega um VIP', 'App da porta, com e sem rede', 'Relatório em PDF'], false],
-    ['Profissional', 'Até 400 convidados', ['Tudo do Essencial', 'Convite com o logótipo e as cores do evento', 'Três níveis, com cargo, tratamento e instruções', 'Fotos dos convidados', 'Zonas, mesas e lugares', 'Avisos por pessoa: coordenação, protocolo, anfitrião', 'Equipa de coordenação sem limite'], true],
+    ['Profissional', 'Até 400 convidados', ['Tudo do Essencial', 'Convite com o logótipo e as cores do evento', 'Até 7 níveis à medida, com cargo, tratamento e instruções', 'Fotos dos convidados', 'Zonas, mesas e lugares', 'Avisos por pessoa: coordenação, protocolo, anfitrião', 'Equipa de coordenação sem limite'], true],
     ['Premium', 'Até 1 000 convidados', ['Tudo do Profissional', 'Ensaio antes do evento', 'Equipa RASTAG na porta', 'Rede 4G de reserva'], false]
   ];
   function abrirPacotes() {
@@ -600,8 +637,12 @@
         'Nome: ' + (c.nome || '') + '\nTelefone: ' + (c.telefone || '') + '\nEmail da conta: ' + (c.email || '') + '\nConta RASTAG: ' + (c.conta || '') + '\n\nNome do evento: \nData: \nNúmero de convidados: \n\nObrigado.';
       var link = 'mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: pedido do pacote ' + p[0]) + '&body=' + encodeURIComponent(corpo);
       return '<div class="pac' + (p[3] ? ' destaque' : '') + '"><h2>' + esc(p[0]) + '</h2><div class="para">' + esc(p[1]) + '</div><ul>' + p[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-        '<a class="btn-pac" href="' + link + '">Solicitar</a></div>';
+        '<a class="btn-pac" data-pedido="' + esc(p[0]) + '" href="' + link + '">Solicitar</a></div>';
     }).join('');
+    // O email sai do telemóvel do cliente; a equipa RASTAG recebe logo um aviso com o contacto
+    Array.prototype.forEach.call($('listaPacotes').querySelectorAll('[data-pedido]'), function (a) {
+      a.addEventListener('click', function () { pedirConta({ accao: 'contaPedido', pacote: a.getAttribute('data-pedido') }).catch(function () {}); });
+    });
     mostrarEcra('ecraPacotes');
     window.scrollTo(0, 0);
   }
@@ -693,8 +734,90 @@
   $('pinConta').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnConta').click(); });
   $('utilPin').value = 'RASTAG ' + (EV || 'porta');
 
+  /* ================= convite da equipa =================
+     O administrador partilha um link com o PIN no fim (#convite=...). A pessoa vê o evento, o papel e o que
+     pode fazer, e entra com um toque. O PIN continua a valer para entrar noutro telemóvel. */
+  var PAPEL_FAZ = {
+    'Porta': ['Ler os convites com a câmara do telemóvel', 'Ver quem é cada convidado e o que fazer'],
+    'Coordenação': ['Ver as entradas ao vivo no painel', 'Receber um aviso quando chega um convidado importante', 'Procurar convidados e validar à mão quem não tem o QR'],
+    'Administração': ['Tudo o que a coordenação faz', 'Criar convites e dar acessos à equipa', 'Configurar o evento']
+  };
+  var PAPEL_NOME = { 'Porta': 'Porta', 'Coordenação': 'Coordenação', 'Administração': 'Administração' };
+  function pinDoConvite() {
+    var m = location.hash.match(/[#&]convite=([^&]+)/);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return ''; }
+  }
+  function abrirConvite(pinC) {
+    // O PIN sai do endereço logo que é lido (não fica no histórico nem em capturas de ecrã)
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    mostrarEcra('ecraConvite');
+    $('convCorpo').innerHTML = '<p class="texto">A confirmar o convite...</p>';
+    servidor({ accao: 'conviteEquipa', pin: pinC }, 20000).then(function (r) {
+      if (!r || !r.ok) {
+        $('convEvento').textContent = 'Convite sem efeito';
+        $('convCorpo').innerHTML = '<p class="texto">' + esc((window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'Este acesso foi desactivado ou o link está incompleto. Peça um convite novo a quem organiza o evento.') + '</p>';
+        return;
+      }
+      if (r.evento) { $('convEvento').textContent = r.evento; guardar('qr_evento', r.evento); }
+      if (r.logotipo) { $('logoConvite').src = r.logotipo; $('logoConvite').classList.remove('escondido'); }
+      var quando = [r.data, r.hora, r.local].filter(Boolean).join(' · ');
+      var porta = r.papel === 'Porta';
+      $('convCorpo').innerHTML = (quando ? '<p class="texto">' + esc(quando) + '</p>' : '') +
+        '<div class="conv-papel"><small>O seu acesso</small><b>' + esc(r.generico ? PAPEL_NOME[r.papel] : r.nome) + '</b><span>' + esc(PAPEL_NOME[r.papel] || r.papel) + '</span></div>' +
+        '<div class="conv-faz"><small>O que pode fazer</small><ul>' + (PAPEL_FAZ[r.papel] || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+        (porta ? '<label for="convNome">O seu nome (opcional)</label><input id="convNome" placeholder="Ex.: Carla" autocomplete="off"><p class="nota-conv">Aparece no registo de entradas: "' + esc(r.nome || 'Porta') + ', Carla".</p>' : '') +
+        '<button id="btnAceitar">Aceitar e entrar</button>';
+      $('btnAceitar').onclick = function () {
+        if (porta) {
+          var n = $('convNome').value.trim();
+          var p = (r.nome || 'Porta') + (n ? ', ' + n : '');
+          mostrarEcra('ecraPin'); $('porta').value = p; $('pin').value = pinC;
+          entrar(pinC, p);
+        } else {
+          guardar('painel_pin', pinC); guardar('qr_modo', 'painel');
+          location.href = 'painel/' + (EV ? '?e=' + EV : '');
+        }
+      };
+    }).catch(function () {
+      $('convEvento').textContent = 'Sem ligação';
+      $('convCorpo').innerHTML = '<p class="texto">Verifique a internet e abra outra vez o link do convite.</p>';
+    });
+  }
+
+  /* ================= recuperar a palavra-passe ================= */
+  $('btnEsqueci').onclick = function (e) {
+    e.preventDefault();
+    var em = $('emailConta').value.trim();
+    if (!em) { $('erroEmail').textContent = 'Escreva primeiro o email da sua conta e toque outra vez em "Esqueci-me da palavra-passe".'; $('emailConta').focus(); return; }
+    $('erroEmail').textContent = 'A enviar...';
+    fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'contaEsqueci', email: em }), redirect: 'follow' }).then(function (r) { return r.json(); })
+      .then(function (r) { $('erroEmail').innerHTML = '<span style="color:#c4f5d4">' + esc(r.mensagem || r.erro || 'Não foi possível.') + '</span>'; })
+      .catch(function () { $('erroEmail').textContent = 'Sem ligação. Tente de novo.'; });
+  };
+  function abrirNovaSenha(t) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    mostrarEcra('ecraNovaSenha'); $('utilNova').value = 'Conta RASTAG';
+    $('btnNovaSenha').onclick = function () {
+      var a = $('novaSenha').value, b2 = $('novaSenha2').value, b = $('btnNovaSenha');
+      if (a.length < 8) { $('erroNovaSenha').textContent = 'A palavra-passe precisa de pelo menos 8 caracteres.'; return; }
+      if (a !== b2) { $('erroNovaSenha').textContent = 'As duas não são iguais.'; return; }
+      b.disabled = true; b.textContent = 'A guardar...'; $('erroNovaSenha').textContent = '';
+      fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'contaNovaSenha', t: t, senha: a }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+        b.disabled = false; b.textContent = 'Guardar e entrar';
+        if (!r.ok) { $('erroNovaSenha').textContent = r.erro || 'Não foi possível.'; return; }
+        guardarG('rastag_conta_token', r.token); guardarG('rastag_conta_pin', ''); guardarG('rastag_tem_conta', '1');
+        entrarGuardado();
+      }).catch(function () { b.disabled = false; b.textContent = 'Guardar e entrar'; $('erroNovaSenha').textContent = 'Sem ligação. Tente de novo.'; });
+    };
+  }
+
   function inicio() {
     if (!estado.servidor) { mostrarEcra('ecraLigar'); return; }
+    var pinC = pinDoConvite();
+    if (pinC) { abrirConvite(pinC); return; }
+    var nova = (location.search.match(/[?&]nova=([^&]+)/) || [])[1];
+    if (nova) { abrirNovaSenha(decodeURIComponent(nova)); return; }
     // Sistema com vários clientes e sem evento escolhido: a conta do cliente ou o código de um evento
     if (!EV && window.RASTAG && estado.servidor === RASTAG.api) {
       entrarGuardado();
@@ -987,7 +1110,7 @@
   function caixas(r) {
     var c = [];
     if (r.zona) c.push(['Zona', r.zona]); if (r.mesa) c.push(['Mesa', r.mesa]); if (r.lugar) c.push(['Lugar', r.lugar]);
-    if (r.nivel <= 2 && r.acompanhantes) c.push(['Acompanh.', r.acompanhantes]);
+    if (imp(r) && r.acompanhantes) c.push(['Acompanh.', r.acompanhantes]);
     return c.length ? '<div class="caixas">' + c.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' : '';
   }
   function instrucao(r, titulo) {
@@ -1003,30 +1126,32 @@
   }
 
   var temporizador = null;
+  // Importante = todos os níveis menos o último (o servidor diz; listas antigas guardadas no telemóvel: níveis 1 e 2)
+  function imp(r) { return r.importante != null ? !!r.importante : r.nivel <= 2; }
   function mostrar(r) {
     var el = $('resultado'), html = '', fundo = '', duracao = 0;
     var guardado = r.local && r.estado === 'ok' ? '<div class="guardado">Guardado no telemóvel. Vai para a folha quando a ligação voltar.</div>' : '';
-    if (r.estado === 'ok' && r.nivel <= 2) {
-      fundo = 'o-n' + r.nivel;
-      html = '<div class="res"><span class="valida">' + VISTO + 'Entrada válida</span><span class="nivel n' + r.nivel + '">' + esc(r.nomeNivel) + '</span>' +
+    if (r.estado === 'ok' && imp(r)) {
+      fundo = 'o-n1'; // convidado importante: sempre dourado, em todos os pacotes
+      html = '<div class="res"><span class="valida">' + VISTO + 'Entrada válida</span><span class="nivel n1">' + esc(r.nomeNivel) + '</span>' +
         (r.foto ? '<img class="foto" src="' + r.foto + '" alt="">' : '<div class="foto">' + esc(iniciais(r.nome)) + '</div>') +
         '<p class="nome">' + esc(r.nome) + '</p>' +
         (r.cargo || r.empresa ? '<div class="cargo">' + esc([r.cargo, r.empresa].filter(Boolean).join(', ')) + '</div>' : '') +
         (r.tratamento ? '<div class="tratar">Tratar por <b>' + esc(r.tratamento) + '</b></div>' : '') +
         caixas(r) + instrucao(r, true) + avisados(r) + guardado + '<button class="entendido" data-fechar>Entendido</button></div>';
-      som(r.nivel === 1 ? 'vip' : 'ok'); vibrar([80, 60, 80]); registar(r, r.nivel === 1 ? 'var(--ouro)' : '#7aa8ff', true);
+      som('vip'); vibrar([80, 60, 80]); registar(r, 'var(--ouro)', true);
     } else if (r.estado === 'ok') {
       fundo = 'o-ok'; duracao = 3000;
       html = '<div class="res centro">' + ICONES.ok + '<p class="titulo-grande">Bem-vindo</p><p class="nome" style="font-size:25px">' + esc(r.nome) + '</p>' +
         (r.categoria || r.empresa ? '<div class="cargo">' + esc(r.categoria || r.empresa) + '</div>' : '') + caixas(r) + instrucao(r, false) + guardado + '<div class="toque">Toque para continuar</div></div>';
       som('ok'); vibrar([80]); registar(r, 'var(--ok)');
     } else if (r.estado === 'repetido') {
-      fundo = 'o-repetido'; duracao = r.nivel <= 2 ? 0 : 4500;
+      fundo = 'o-repetido'; duracao = imp(r) ? 0 : 4500;
       var onde = [r.zona, r.mesa ? 'mesa ' + r.mesa : ''].filter(Boolean).join(', ');
       html = '<div class="res centro">' + ICONES.repetido + '<p class="titulo-grande">Já entrou</p><p class="nome" style="font-size:25px">' + esc(r.nome) + '</p>' +
         '<p class="extra">Validado às ' + esc(r.hora) + (r.validadoPor ? ' por ' + esc(r.validadoPor) : '') + '</p>' +
         (onde ? '<p class="extra">Deve estar em: <b>' + esc(onde) + '</b></p>' : '') +
-        (r.nivel <= 2 ? '<p class="extra">' + esc(r.nomeNivel) + '. Confirmar com a coordenação antes de deixar passar.</p><button class="entendido" data-fechar>Entendido</button>' : '<div class="toque">Toque para continuar</div>') + '</div>';
+        (imp(r) ? '<p class="extra">' + esc(r.nomeNivel) + '. Confirmar com a coordenação antes de deixar passar.</p><button class="entendido" data-fechar>Entendido</button>' : '<div class="toque">Toque para continuar</div>') + '</div>';
       som('aviso'); vibrar([120, 80, 120]); registar(r, 'var(--aviso)');
     } else {
       fundo = 'o-invalido'; duracao = 3500;

@@ -1,6 +1,6 @@
 /* Guarda a app no telemóvel para abrir e funcionar sem rede.
    Mudar a VERSAO sempre que se publicar uma versão nova. */
-const VERSAO = 'rastag-v37';
+const VERSAO = 'rastag-v38';
 const APP = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'lib/html5-qrcode.min.js', 'lib/jsQR.js', 'lib/comum.js'];
 
 self.addEventListener('install', e => {

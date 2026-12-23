@@ -246,6 +246,11 @@
     .ted-l .ted-c { grid-column: 1; }
     .ted-c small { display: block; }
   }
+  .premium-conv { display: grid; gap: 8px; padding: 16px; border-radius: 18px; border: 1px solid rgba(243,196,107,.35); background: rgba(243,196,107,.08); margin-bottom: 6px; }
+  .premium-conv span { font-size: 13.5px; line-height: 1.45; color: var(--suave); }
+  .botao-premium { justify-self: start; padding: 10px 16px; border-radius: 12px; background: var(--ouro); color: #2a1a00; font-weight: 800; font-size: 13.5px; text-decoration: none; }
+  .mapa-previa iframe { width: 100%; height: 190px; border: 0; border-radius: 14px; margin-top: 10px; display: block; background: rgba(255,255,255,.04); }
+  .mapa-previa a { color: inherit; font-weight: 700; }
   .logo-ed { height: 110px; border-radius: 14px; border: 1px solid var(--linha); background: #fff; display: grid; place-items: center; padding: 12px; }
   .logo-ed.escuro { background: #0d0826; }
   .logo-ed img { max-height: 86px; max-width: 100%; object-fit: contain; }
@@ -617,7 +622,7 @@
     $('pin').classList.remove('abanar'); $('erroPin').textContent = '';
     if (!aVerificar && $('pin').value.trim().length === 6) $('btnEntrar').click(); // o PIN tem sempre 6 caracteres: entra sozinho
   });
-  var equipa = [], pushNoServidor = false, sessao = null, admin = false, limite = 0, simples = false;
+  var equipa = [], pushNoServidor = false, sessao = null, admin = false, limite = 0, simples = false, premium = false;
   function entrar(p) {
     if (!api) { $('semLigacao').classList.remove('escondido'); return; }
     if (!p) { $('erroPin').textContent = 'Escreva o PIN.'; return; }
@@ -636,6 +641,7 @@
       admin = !!r.admin; limite = r.limite || 0;
       // Teste e Essencial usam o painel simples; Profissional e Premium o completo
       simples = /^(simples|teste|essencial)$/i.test(r.pacote || ''); document.body.classList.toggle('simples', simples);
+      premium = /^premium$/i.test(r.pacote || '');
       faixaTeste(/^teste$/i.test(r.pacote || '') && admin, r);
       desenharSessao();
       $('ecraPin').classList.add('escondido');
@@ -657,7 +663,9 @@
     var corpo = 'Olá, equipa RASTAG.\n\nQuero activar um pacote neste evento, que estou a testar:\n\n' +
       'Evento: ' + (r.evento || '') + '\nCódigo do evento: ' + EV + '\n\nPacote (Essencial, Profissional ou Premium): \nNúmero de convidados: \n\nObrigado.';
     f.innerHTML = '<div><b>Teste grátis.</b> Este evento tem ' + (limite || 5) + ' convites. Quando quiser avançar, peça um pacote e activamos este mesmo evento, sem perder nada.</div>' +
-      '<a href="mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: activar pacote no evento ' + EV) + '&body=' + encodeURIComponent(corpo) + '">Pedir um pacote</a>';
+      '<a id="btnPedirPacote" href="mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: activar pacote no evento ' + EV) + '&body=' + encodeURIComponent(corpo) + '">Pedir um pacote</a>';
+    // A equipa RASTAG recebe logo um aviso no telemóvel (o email segue na mesma)
+    $('btnPedirPacote').addEventListener('click', function () { servidor('pedidoPacote', pin, {}).catch(function () {}); });
   }
 
   /* ---------- dados ---------- */
@@ -692,8 +700,8 @@
     if (!p) { $('alerta').innerHTML = ''; return; }
     var onde = [p.zona, p.mesa ? 'Mesa ' + p.mesa : '', p.lugar ? 'Lugar ' + p.lugar : ''].filter(Boolean).join(' · ');
     $('alerta').innerHTML =
-      '<div class="alerta canelado n' + p.nivel + '"><div class="orbe"></div><div class="estrias"></div>' +
-      '<div class="ic">' + (p.nivel === 1 ? 'VIP' : 'N2') + '</div>' +
+      '<div class="alerta canelado ' + classeNivel(p.nivel) + '"><div class="orbe"></div><div class="estrias"></div>' +
+      '<div class="ic">' + rotNivel(p.nivel) + '</div>' +
       '<div class="tx"><div class="et">Acabou de entrar · ' + esc(niveis[p.nivel - 1]) + '</div>' +
       '<div class="nm">' + esc(p.nome) + '</div>' +
       '<div class="dt">' + esc([p.hora, onde, p.por ? 'Validado por ' + p.por : ''].filter(Boolean).join(' · ')) + '</div>' +
@@ -719,14 +727,14 @@
     $('listaVip').innerHTML = r.vip.length ? r.vip.map(function (p) {
       var onde = [p.zona, p.mesa ? 'Mesa ' + p.mesa : ''].filter(Boolean).join(' · ');
       var sub = [p.cargo || p.empresa, onde].filter(Boolean).join(' · ');
-      return '<li data-codigo="' + esc(p.codigo) + '"><div class="quem"><b>' + esc(p.nome) + ' <span class="tag n' + p.nivel + '">' + (p.nivel === 1 ? 'VIP' : 'N2') + '</span></b><span>' + esc(sub) + '</span></div>' +
+      return '<li data-codigo="' + esc(p.codigo) + '"><div class="quem"><b>' + esc(p.nome) + ' <span class="tag ' + classeNivel(p.nivel) + '">' + rotNivel(p.nivel) + '</span></b><span>' + esc(sub) + '</span></div>' +
         pilula(linhaDe(p.codigo)) + '</li>';
     }).join('') : '<li class="vazio">Ninguém marcado com nível 1 ou 2 na folha.</li>';
 
     $('listaEntradas').innerHTML = r.entradas.length ? r.entradas.map(function (p) {
       var sub = [p.categoria || p.empresa, p.zona, p.mesa ? 'Mesa ' + p.mesa : ''].filter(Boolean).join(' · ');
       return '<li data-codigo="' + esc(p.codigo) + '"><span class="hora">' + esc(p.hora) + '</span><div class="quem"><b>' + esc(p.nome) +
-        (p.nivel <= 2 ? ' <span class="tag n' + p.nivel + '">' + (p.nivel === 1 ? 'VIP' : 'N2') + '</span>' : '') + '</b><span>' + esc(sub) + '</span></div>' +
+        tag(p.nivel) + '</b><span>' + esc(sub) + '</span></div>' +
         '<span class="porta">' + esc(p.por) + '</span></li>';
     }).join('') : '<li class="vazio">Ainda ninguém entrou.</li>';
 
@@ -762,7 +770,10 @@
     if (e === 'desactivado') return '<span class="estado off">Desactivado</span>';
     return '<span class="estado nao">Por chegar</span>';
   }
-  function tag(n) { return n <= 2 ? ' <span class="tag n' + n + '">' + (n === 1 ? 'VIP' : 'N2') + '</span>' : ''; }
+  function importante(n) { return n < niveis.length; }
+  function rotNivel(n) { return n === 1 ? 'VIP' : 'N' + n; }
+  function classeNivel(n) { return n === 1 ? 'n1' : 'n2'; }
+  function tag(n) { return importante(n) ? ' <span class="tag ' + classeNivel(n) + '">' + rotNivel(n) + '</span>' : ''; }
 
   Array.prototype.forEach.call(document.querySelectorAll('#chips button'), function (b) {
     b.onclick = function () {
@@ -1241,7 +1252,7 @@
   $('btnNovoConvite').onclick = function () { formConvite(); };
   function formConvite(msg) {
     if (simples) { formConviteSimples(msg); return; }
-    var nv = (niveis || []).map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i === 2 ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(n) + '</option>'; }).join('');
+    var nv = (niveis || []).map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i === niveis.length - 1 ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(n) + '</option>'; }).join('');
     abrirModal('<div class="cab"><h3>Novo convite</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="sub2">' + (dados ? dados.usados + (limite ? ' de ' + limite : '') + ' convites usados' : '') + '</div>' +
       '<div class="form">' +
@@ -1316,13 +1327,13 @@
   var PASSOS = ['Evento', 'Marca e convite', 'Salas e mesas', 'Protocolo', 'Convidados', 'Equipa e acessos'];
   var TABELAS = {
     tZonas: [{ t: 'Sala ou zona', ph: 'Ex.: Salão principal' }, { t: 'Como chegar', ph: 'Ex.: Ao fundo do corredor, à esquerda' }, { t: 'Responsável', ph: 'Ex.: Protocolo' }],
-    tLugares: [{ t: 'Quem', ph: 'Ex.: Nível 1', lista: 'quemOpcoes' }, { t: 'Sala ou zona', ph: 'Ex.: Salão principal' }, { t: 'Mesas', ph: 'Ex.: 1, 2 ou 3-10' }, { t: 'Lugares por mesa', ph: 'Ex.: 8', num: true }, { t: 'Notas', ph: 'Opcional' }],
+    tLugares: [{ t: 'Quem', ph: 'Ex.: Nível 1', lista: 'quemOpcoes' }, { t: 'Sala ou zona', ph: 'Ex.: Salão principal' }, { t: 'Mesas', ph: 'Ex.: 1, 2 ou 3-10' }, { t: 'Lugares', ph: 'Por mesa, ou total', num: true }, { t: 'Notas', ph: 'Opcional' }],
     tEquipa: [{ t: 'Nome', ph: 'Ex.: Ana Lopes' }, { t: 'Função', ph: 'Ex.: Protocolo' }, { t: 'Email', ph: 'Opcional' }, { t: 'Telefone', ph: 'Opcional' }],
   };
 
   $('btnConfigurar').onclick = function () { abrirConfig(0); };
   function abrirConfig(n) {
-    passoCfg = n || 0; logoNovo = {};
+    passoCfg = n || 0; logoNovo = {}; nivEdN = 0;
     abrirModal('<div class="cab"><h3>Configurar o evento</h3><button class="fechar" id="btnFechar">×</button></div><p class="sub2">A carregar...</p>');
     $('caixaFicha').classList.add('larga');
     servidor('configLer', pin).then(function (r) {
@@ -1352,7 +1363,7 @@
     };
     return '<div class="ted" id="' + id + '" style="--n:' + cols.length + '"><div class="ted-cab">' + cols.map(function (c) { return '<span>' + esc(c.t) + '</span>'; }).join('') + '<span></span></div>' +
       (linhas && linhas.length ? linhas : [[]]).map(linha).join('') + '</div>' +
-      '<button class="seg mais" data-mais="' + id + '">+ Acrescentar linha</button>';
+      '<button class="seg mais" data-mais="' + id + '">' + ({ tZonas: '+ Acrescentar sala', tLugares: '+ Acrescentar regra', tEquipa: '+ Acrescentar pessoa' }[id] || '+ Acrescentar linha') + '</button>';
   }
   function lerTabelaEd(id) {
     return Array.prototype.map.call($(id).querySelectorAll('.ted-l'), function (l) {
@@ -1382,13 +1393,15 @@
         campo('cEvento', 'Nome do evento *', c.evento, { ph: 'Ex.: Jantar de Natal' }) +
         '<div class="duas2">' + campo('cData', 'Data', RASTAG_UI.dataIso(c.data), { tipo: 'date', nota: c.data && !RASTAG_UI.dataIso(c.data) ? 'Agora: ' + esc(c.data) : '' }) + campo('cHora', 'Hora', RASTAG_UI.horaIso(c.hora), { tipo: 'time' }) + '</div>' +
         campo('cLocal', 'Local', c.local, { ph: 'Ex.: Restaurante Baía' }) +
+        campoMapa(c) +
         '<div class="so-completo">' + campo('cAnfitriao', 'Quem convida', c.anfitriao) + campo('cMorada', 'Morada', c.morada) + campo('cTraje', 'Traje', c.traje) + campo('cContacto', 'Contacto', c.contacto) + '</div>';
     } else if (passoCfg === 0) {
       corpo = '<p class="sub2">Os dados que aparecem no convite, na porta e no painel.</p>' +
         campo('cEvento', 'Nome do evento *', c.evento, { ph: 'Ex.: Jantar de Gala 2027' }) +
         campo('cAnfitriao', 'Quem convida', c.anfitriao, { ph: 'Ex.: A Administração da empresa' }) +
         '<div class="duas2">' + campo('cData', 'Data', RASTAG_UI.dataIso(c.data), { tipo: 'date', nota: c.data && !RASTAG_UI.dataIso(c.data) ? 'Agora: ' + esc(c.data) : '' }) + campo('cHora', 'Hora', RASTAG_UI.horaIso(c.hora), { tipo: 'time' }) + '</div>' +
-        '<div class="duas2">' + campo('cLocal', 'Local', c.local, { ph: 'Ex.: Salão de festas' }) + campo('cMorada', 'Morada', c.morada, { ph: 'Opcional. Cria o botão "Como chegar"' }) + '</div>' +
+        '<div class="duas2">' + campo('cLocal', 'Local', c.local, { ph: 'Ex.: Salão de festas' }) + campo('cMorada', 'Morada', c.morada, { ph: 'Opcional. Ex.: Rua da Missão, 12' }) + '</div>' +
+        campoMapa(c) +
         '<div class="duas2">' + campo('cTraje', 'Traje', c.traje, { ph: 'Opcional. Ex.: Black tie' }) + campo('cContacto', 'Contacto para dúvidas', c.contacto, { ph: 'Opcional' }) + '</div>';
     } else if (passoCfg === 1) {
       var img = function (k, rot, nota, fundo) {
@@ -1396,7 +1409,7 @@
         return '<label>' + rot + '</label><div class="logo-ed' + (fundo ? ' escuro' : '') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '<span>Sem imagem</span>') + '</div>' +
           '<div class="duas2"><button class="seg" data-logo="' + k + '">' + (src ? 'Trocar imagem' : 'Escolher imagem') + '</button>' + (src ? '<button class="seg" data-semlogo="' + k + '">Tirar</button>' : '<span></span>') + '</div><p class="nota2">' + nota + '</p>';
       };
-      corpo = '<p class="sub2">Como o convite aparece aos convidados.</p>' +
+      corpo = '<p class="sub2">Como o convite aparece aos convidados.</p>' + (premium ? caixaConvitePremium() : '') +
         img('logotipo', 'Logótipo', 'PNG com fundo transparente, de preferência. Aparece no convite.', false) +
         img('logotipoBranco', 'Logótipo para fundo escuro', 'Opcional. Aparece na porta, no painel e no estilo Moderno.', true) +
         '<div class="duas2"><label>Cor principal<div class="cor-ed"><input type="color" id="cCorSel" value="' + esc(/^#[0-9a-f]{6}$/i.test(c.cor) ? c.cor : '#1f2937') + '"><input id="cCor" value="' + esc(c.cor || '#1f2937') + '"></div></label>' +
@@ -1408,18 +1421,23 @@
     } else if (passoCfg === 2) {
       corpo = '<p class="sub2">As salas do local e como se chega a cada uma. A porta mostra o caminho a quem recebe o convidado.</p>' +
         tabelaEd('tZonas', CFG.zonas) +
-        '<h4>Mesas e lugares</h4><p class="sub2">Regras para dar mesa a quem ainda não tem. Correm de cima para baixo: a primeira que serve a uma pessoa decide. Em "Quem" pode escrever Nível 1, Nível 2, Empresa: nome, Categoria: nome ou Todos.</p>' +
+        '<h4>Mesas e lugares</h4><p class="sub2">Regras para dar lugar a quem ainda não tem. Correm de cima para baixo: a primeira que serve a uma pessoa decide. Em "Quem" pode escrever Nível 1, Nível 2, Empresa: nome, Categoria: nome ou Todos. ' +
+        'Numa sala <b>só com lugares</b> (sem mesas), deixe "Mesas" vazio e escreva em "Lugares" o total da sala: o convite e a porta mostram só o lugar.</p>' +
         tabelaEd('tLugares', CFG.lugares) +
-        '<datalist id="quemOpcoes"><option value="Nível 1"><option value="Nível 2"><option value="Nível 3"><option value="Empresa: "><option value="Categoria: "><option value="Todos"></datalist>';
+        '<datalist id="quemOpcoes">' + niveis.map(function (x, i) { return '<option value="Nível ' + (i + 1) + '">'; }).join('') + '<option value="Empresa: "><option value="Categoria: "><option value="Todos"></datalist>';
     } else if (passoCfg === 3) {
-      corpo = '<p class="sub2">Três níveis de importância. Para cada um, o que a porta deve fazer quando a pessoa chega e quem é avisado.</p>' +
-        [1, 2, 3].map(function (n) {
-          return '<div class="nivel-ed"><div class="nivel-n">Nível ' + n + '</div>' +
-            campo('cNivel' + n, 'Nome do nível', c['nivel' + n], { ph: ['Ex.: Alta autoridade', 'Ex.: Convidado especial', 'Ex.: Convidado'][n - 1] }) +
+      var nN = nivEdN || +c.numNiveis || 3;
+      corpo = '<p class="sub2">Os níveis de importância do evento, de 1 a 7. Para cada um: o nome, o que a porta deve fazer quando a pessoa chega e quem é avisado. ' +
+        'O <b>último nível</b> é o convidado normal; os outros aparecem em dourado na porta, com foto e instrução.</p>' +
+        Array.apply(null, Array(nN)).map(function (x, i) {
+          var n = i + 1, ultimo = n === nN;
+          return '<div class="nivel-ed"><div class="nivel-n">Nível ' + n + (ultimo ? ' · convidado normal' : ' · importante') + '</div>' +
+            campo('cNivel' + n, 'Nome do nível', c['nivel' + n], { ph: ultimo ? 'Ex.: Convidado' : ['Ex.: Presidência', 'Ex.: Ministros', 'Ex.: Embaixadores', 'Ex.: Imprensa', 'Ex.: Parceiros', 'Ex.: Patrocinadores'][i] || 'Ex.: Convidado especial' }) +
             campo('cInstr' + n, 'Instrução para a porta', c['instrucao' + n], { area: true, ph: 'Uma linha por passo.\nEx.: Acompanhar pessoalmente até à mesa {mesa}.' }) +
-            campo('cAvisar' + n, 'Avisar quando chegar', c['avisar' + n], { ph: n === 3 ? 'Normalmente vazio' : 'Nomes ou funções da equipa, separados por vírgula' }) + '</div>';
+            campo('cAvisar' + n, 'Avisar quando chegar', c['avisar' + n], { ph: ultimo ? 'Normalmente vazio' : 'Nomes ou funções da equipa, separados por vírgula' }) + '</div>';
         }).join('') +
-        '<p class="nota2">Na instrução pode usar {zona}, {mesa}, {lugar}, {como chegar} e {responsavel}: a porta troca pelos dados de cada convidado. Cada convite pode ter uma instrução própria, que vale em vez desta.</p>';
+        '<div class="duas2">' + (nN < 7 ? '<button class="seg" id="btnMaisNivel">+ Acrescentar nível</button>' : '<span></span>') + (nN > 1 ? '<button class="seg" id="btnMenosNivel">Tirar o nível ' + nN + '</button>' : '<span></span>') + '</div>' +
+        '<p class="nota2">Defina os níveis antes de importar os convidados: no Excel, a coluna Nível pode ter o número (1, 2...) ou o nome do nível. Na instrução pode usar {zona}, {mesa}, {lugar}, {como chegar} e {responsavel}: a porta troca pelos dados de cada convidado. Cada convite pode ter uma instrução própria, que vale em vez desta.</p>';
     } else if (passoCfg === 4 && simples) {
       corpo = '<p class="sub2">' + CFG.convidados + (CFG.limite ? ' de ' + CFG.limite : '') + ' convites usados.' + (CFG.limite ? ' Pode juntar mais ' + Math.max(0, CFG.limite - CFG.convidados) + '.' : '') + '</p>' +
         '<div class="importar"><p><b>Importar a lista do Excel</b></p><p class="sub2">Uma linha por convidado, com três colunas: <b>Nome</b>, <b>Empresa</b> e <b>Nível</b> (VIP ou Convidado). Quem não tem nível fica Convidado.</p>' +
@@ -1458,10 +1476,69 @@
     $('btnGuardarCfg').onclick = guardarPasso;
     ligarTabelas();
     if (passoCfg === 1) ligarLogos();
+    if (passoCfg === 0) ligarMapa();
+    if (passoCfg === 3) ligarNiveis();
     if (passoCfg === 4) ligarImportar();
     if (passoCfg === 4 && simples) ligarJuntarUm();
     if ($('btnIrAcessos')) $('btnIrAcessos').onclick = function () { $('caixaFicha').classList.remove('larga'); listaAcessos(); };
     $('caixaFicha').scrollTop = 0;
+  }
+
+  /* Localização: o cliente cola o link do Google Maps ou escreve a morada; o mapa aparece logo por baixo,
+     como o convidado o vai ver ao tocar em "Como chegar" no ingresso. */
+  /* Premium: além de fazer o convite aqui, o cliente pode pedir um convite desenhado à medida pela equipa RASTAG */
+  function caixaConvitePremium() {
+    var ev = (CFG && CFG.campos && CFG.campos.evento) || $('evento').textContent || '';
+    var corpo = 'Olá, equipa RASTAG.\n\nQueremos um convite personalizado para o evento ' + ev + ' (código ' + EV + ').\n\n' +
+      'Ideia ou referências: \nCores e marca: \nTexto do convite: \nPrazo: \n\nObrigado.';
+    return '<div class="premium-conv"><b>Convite personalizado</b><span>No Premium, a equipa RASTAG desenha um convite à medida do seu evento, com o QR de cada convidado. Ou faça-o aqui, com o logótipo e as cores.</span>' +
+      '<a class="botao-premium" href="mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: convite personalizado (' + EV + ')') + '&body=' + encodeURIComponent(corpo) + '">Pedir convite personalizado</a></div>';
+  }
+  /* Níveis à medida: o que se escreve fica em CFG.campos enquanto se acrescentam ou tiram níveis */
+  var nivEdN = 0;
+  function lerNiveisEd() {
+    for (var k = 1; k <= 7; k++) if ($('cNivel' + k)) {
+      CFG.campos['nivel' + k] = $('cNivel' + k).value.trim(); CFG.campos['instrucao' + k] = $('cInstr' + k).value.replace(/\s+$/, ''); CFG.campos['avisar' + k] = $('cAvisar' + k).value.trim();
+    }
+  }
+  function ligarNiveis() {
+    var n = function () { return nivEdN || +CFG.campos.numNiveis || 3; };
+    if ($('btnMaisNivel')) $('btnMaisNivel').onclick = function () { lerNiveisEd(); nivEdN = Math.min(7, n() + 1); desenharConfig(); };
+    if ($('btnMenosNivel')) $('btnMenosNivel').onclick = function () { lerNiveisEd(); nivEdN = Math.max(1, n() - 1); desenharConfig(); };
+  }
+  function campoMapa(c) {
+    return '<label>Localização (botão "Como chegar" do ingresso)<input id="cMapa" autocomplete="off" value="' + esc(c.mapa || '') + '" placeholder="Cole o link do Google Maps ou escreva a morada"></label>' +
+      '<p class="nota2">No Google Maps: procure o local, toque em <b>Partilhar</b> e em <b>Copiar link</b>. Depois cole aqui.</p>' +
+      '<div class="duas2"><button type="button" class="seg" id="btnProcurarMapa">Procurar no Google Maps</button><span></span></div>' +
+      '<div class="mapa-previa" id="mapaPrevia"></div>';
+  }
+  function consultaMapa(txt) {
+    txt = String(txt || '').trim();
+    if (!txt) return '';
+    if (!/^https?:\/\//i.test(txt)) return txt;
+    var m = txt.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || txt.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+    if (m) return m[1] + ',' + m[2];
+    m = txt.match(/[?&](?:q|query)=([^&]+)/) || txt.match(/\/place\/([^\/@?]+)/);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : null; // null: link curto, não dá para mostrar o mapa aqui
+  }
+  function ligarMapa() {
+    if (!$('cMapa')) return;
+    var pausa = null;
+    var mostrar = function () {
+      var txt = $('cMapa').value.trim(), q = consultaMapa(txt) || '';
+      if (!txt) q = [$('cLocal') ? $('cLocal').value.trim() : '', $('cMorada') ? $('cMorada').value.trim() : ''].filter(Boolean).join(', ');
+      var alvo = $('mapaPrevia');
+      if (consultaMapa(txt) === null) { alvo.innerHTML = '<p class="nota2">Link guardado. O botão "Como chegar" abre este sítio no Google Maps. <a href="' + esc(txt) + '" target="_blank" rel="noopener">Testar o link</a></p>'; return; }
+      alvo.innerHTML = q ? '<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed" title="Mapa"></iframe>' +
+        (txt ? '' : '<p class="nota2">Sem link, o botão procura o local e a morada. Confirme que o mapa mostra o sítio certo.</p>') : '';
+    };
+    var depois = function () { clearTimeout(pausa); pausa = setTimeout(mostrar, 700); };
+    ['cMapa', 'cLocal', 'cMorada'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', depois); });
+    $('btnProcurarMapa').onclick = function () {
+      var q = [$('cLocal') ? $('cLocal').value.trim() : '', $('cMorada') ? $('cMorada').value.trim() : ''].filter(Boolean).join(', ') || 'Luanda';
+      window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank', 'noopener');
+    };
+    mostrar();
   }
 
   /* Pacote simples: juntar convidados à mão no assistente, um a seguir ao outro */
@@ -1499,7 +1576,7 @@
     var pedidos = [];
     if (passoCfg === 0) {
       if (!v('cEvento')) { mensagemConfig('Escreva o nome do evento.', true); return; }
-      pedidos.push(['campos', { evento: v('cEvento'), anfitriao: v('cAnfitriao'), data: v('cData') ? RASTAG_UI.dataTexto(v('cData')) : (RASTAG_UI.dataIso(CFG.campos.data) ? '' : (CFG.campos.data || '')), hora: RASTAG_UI.horaTexto(v('cHora')), local: v('cLocal'), morada: v('cMorada'), traje: v('cTraje'), contacto: v('cContacto') }]);
+      pedidos.push(['campos', { evento: v('cEvento'), anfitriao: v('cAnfitriao'), data: v('cData') ? RASTAG_UI.dataTexto(v('cData')) : (RASTAG_UI.dataIso(CFG.campos.data) ? '' : (CFG.campos.data || '')), hora: RASTAG_UI.horaTexto(v('cHora')), local: v('cLocal'), morada: v('cMorada'), mapa: v('cMapa'), traje: v('cTraje'), contacto: v('cContacto') }]);
     } else if (passoCfg === 1) {
       pedidos.push(['campos', { cor: v('cCor'), estilo: v('cEstilo'), frase: v('cFrase'), descricao: v('cDescricao'), nota: v('cNota') }]);
       var l = {}; ['logotipo', 'logotipoBranco'].forEach(function (k) { if (logoNovo[k] !== undefined) l[k] = logoNovo[k]; });
@@ -1507,7 +1584,9 @@
     } else if (passoCfg === 2) {
       pedidos.push(['zonas', { linhas: lerTabelaEd('tZonas') }], ['lugares', { linhas: lerTabelaEd('tLugares') }]);
     } else if (passoCfg === 3) {
-      var d = {}; [1, 2, 3].forEach(function (n) { d['nivel' + n] = v('cNivel' + n); d['instrucao' + n] = $('cInstr' + n).value.replace(/\s+$/, ''); d['avisar' + n] = v('cAvisar' + n); });
+      lerNiveisEd();
+      var nN = nivEdN || +CFG.campos.numNiveis || 3, d = { numNiveis: String(nN) };
+      for (var k = 1; k <= nN; k++) { d['nivel' + k] = CFG.campos['nivel' + k] || ''; d['instrucao' + k] = CFG.campos['instrucao' + k] || ''; d['avisar' + k] = CFG.campos['avisar' + k] || ''; }
       pedidos.push(['campos', d]);
     } else if (passoCfg === 5) {
       pedidos.push(['equipa', { linhas: lerTabelaEd('tEquipa') }]);
@@ -1519,7 +1598,7 @@
       .then(function () {
         logoNovo = {};
         if (passoCfg === 0 && CFG.campos.evento) $('evento').textContent = CFG.campos.evento;
-        if (passoCfg === 3) niveis = [CFG.campos.nivel1 || 'Nível 1', CFG.campos.nivel2 || 'Nível 2', CFG.campos.nivel3 || 'Nível 3'];
+        if (passoCfg === 3) { niveis = []; for (var k2 = 1; k2 <= (+CFG.campos.numNiveis || 3); k2++) niveis.push(CFG.campos['nivel' + k2] || 'Nível ' + k2); nivEdN = 0; }
         var eraUltimo = passoSeguinte() === passoCfg;
         passoCfg = passoSeguinte();
         desenharConfig(eraUltimo && pedidos[0][0] === 'equipa' ? 'Configuração concluída. ' + msgs.join(' ') : msgs.join(' '));
@@ -1575,11 +1654,32 @@
   function ligarImportar() {
     listaLida = null;
     $('btnFicheiro').onclick = function () { $('fLista').click(); };
+    // Modelo em Excel (.xlsx) com os níveis deste evento; se o Excel não carregar, sai em CSV
     $('btnModelo').onclick = function () {
-      var csv = simples ? '\ufeffNome;Empresa;Nível\nAna Lopes;Empresa Exemplo;VIP\nCarlos Neto;Empresa Exemplo;Convidado\n'
-        : '\ufeffNome;Nível;Cargo;Tratamento;Empresa;Categoria;Zona;Mesa;Acompanhantes;Telefone;Email;Instrução;Avisar\n' +
-        'Ana Lopes;1;Directora;Senhora Directora;Empresa Exemplo;Parceiros;;;0;;;;\n';
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'RASTAG - Modelo da lista de convidados.csv'; a.click();
+      var bt = $('btnModelo'); bt.disabled = true; bt.textContent = 'A preparar...';
+      var nomeF = 'RASTAG - Modelo da lista de convidados';
+      var ultimo = niveis[niveis.length - 1] || 'Convidado';
+      var cab = simples ? ['Nome', 'Empresa', 'Nível'] : ['Nome', 'Nível', 'Cargo', 'Tratamento', 'Empresa', 'Categoria', 'Zona', 'Mesa', 'Acompanhantes', 'Telefone', 'Email', 'Instrução', 'Avisar'];
+      var ex = simples ? [['Ana Lopes', 'Empresa Exemplo', 'VIP'], ['Carlos Neto', 'Empresa Exemplo', 'Convidado']]
+        : [['Ana Lopes', niveis[0] || '1', 'Directora', 'Senhora Directora', 'Empresa Exemplo', 'Parceiros', '', '', 0, '', '', '', ''],
+           ['Carlos Neto', ultimo, '', '', 'Empresa Exemplo', '', '', '', 0, '', '', '', '']];
+      var fim = function () { bt.disabled = false; bt.textContent = 'Descarregar modelo'; };
+      carregarScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(function () {
+        var wb = XLSX.utils.book_new();
+        var ws = XLSX.utils.aoa_to_sheet([cab].concat(ex));
+        ws['!cols'] = cab.map(function (h) { return { wch: h === 'Nome' || h === 'Empresa' || h === 'Instrução' ? 26 : 14 }; });
+        XLSX.utils.book_append_sheet(wb, ws, 'Convidados');
+        var ajuda = [['Como preencher'], [''], ['Uma linha por convidado. Apague as linhas de exemplo.'], ['Na coluna Nível pode escrever o número ou o nome do nível:'], ['']]
+          .concat(simples ? [['VIP', 'Convidado importante (aviso ao coordenador)'], ['Convidado', 'Convidado normal']]
+            : niveis.map(function (n, i) { return [String(i + 1), n + (i === niveis.length - 1 ? ' (convidado normal)' : '')]; }))
+          .concat([[''], ['Quem fica sem nível entra como ' + (simples ? 'Convidado' : ultimo) + '.']]);
+        var wa = XLSX.utils.aoa_to_sheet(ajuda); wa['!cols'] = [{ wch: 14 }, { wch: 60 }];
+        XLSX.utils.book_append_sheet(wb, wa, 'Como preencher');
+        XLSX.writeFile(wb, nomeF + '.xlsx'); fim();
+      }).catch(function () {
+        var csv = '\ufeff' + [cab].concat(ex).map(function (l) { return l.join(';'); }).join('\n') + '\n';
+        var a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a2.download = nomeF + '.csv'; a2.click(); fim();
+      });
     };
     $('fLista').onchange = function () {
       var f = $('fLista').files[0]; if (!f) return;
@@ -1684,15 +1784,23 @@
         if (!r || !r.ok) { b.disabled = false; mensagemFicha((r && r.erro) || 'Não foi possível.', true); return; }
         abrirModal('<div class="cab"><h3>' + esc(r.nome) + '<span class="papel">' + esc(r.papel) + '</span></h3><button class="fechar" id="btnFechar">×</button></div>' +
           '<div class="sub2">' + esc(PAPEL_TXT[r.papel]) + '</div><div class="pinbig"><small>PIN</small><b>' + esc(r.pin) + '</b></div>' +
-          '<div class="botoes"><button id="btnPartAcesso">Partilhar acesso</button><button class="seg" id="btnVoltarAcessos">Ver todos os acessos</button></div><div class="msg" id="msgFicha"></div>');
+          '<div class="botoes"><button id="btnPartAcesso">Enviar convite</button><button class="seg" id="btnVoltarAcessos">Ver todos os acessos</button></div><div class="msg" id="msgFicha"></div>');
         $('btnPartAcesso').onclick = function () { partilharAcesso(r); };
         $('btnVoltarAcessos').onclick = function () { listaAcessos(); };
       }).catch(function () { b.disabled = false; mensagemFicha('Sem ligação.', true); });
     };
   }
+  /* Convite da equipa: o link abre a app com o evento e o papel, e a pessoa entra com um toque.
+     O PIN vai no fim do link (depois do #, não chega a nenhum servidor) e escrito na mensagem, para outro telemóvel. */
+  function linkConviteEquipa(a) {
+    var cod = encodeURIComponent(a.pin).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); });
+    return linkApp() + '#convite=' + cod;
+  }
   function partilharAcesso(a) {
-    var texto = 'Acesso RASTAG' + ($('evento').textContent ? ' para ' + $('evento').textContent : '') + ' (' + a.papel + ').\n' +
-      '1. Abra ' + linkApp() + '\n2. Instale a app no telemóvel\n3. Toque em ' + (a.papel === 'Porta' ? 'Scanner' : 'Painel') + ' e entre com o PIN ' + a.pin;
+    var ev = $('evento').textContent;
+    var papel = a.papel === 'Porta' ? 'na ' + a.nome : a.papel === 'Coordenação' ? 'na coordenação' : 'na administração';
+    var texto = 'Olá. Foi convidado para trabalhar ' + papel + (ev ? ' do evento ' + ev : '') + ', com o RASTAG.\n\n' +
+      'Toque para aceitar e entrar:\n' + linkConviteEquipa(a) + '\n\nSe a app pedir o PIN: ' + a.pin;
     if (navigator.share) navigator.share({ text: texto }).catch(function () {});
     else (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () { mensagemFicha('Mensagem copiada.'); }, function () { prompt('Copie:', texto); });
   }

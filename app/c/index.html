@@ -161,6 +161,13 @@
 
   function montar(d) {
   
+    // "Como chegar": o link do Google Maps que o cliente pôs; sem link, procura o local e a morada no mapa
+    function linkComoChegar(d) {
+      var m = String(d.mapa || '').trim();
+      if (/^https?:\/\//i.test(m)) return m;
+      var q = [d.local, d.morada || m].filter(Boolean).join(', ');
+      return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : '';
+    }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   
     /* Cores derivadas da cor principal */
@@ -205,9 +212,8 @@
     if (noite && d.encontrado) {
       cartao.classList.remove('classico'); cartao.classList.add('noite');
       var lg = d.logotipoBranco || '';
-      var lugarN = [d.categoria, d.mesa ? 'Mesa ' + d.mesa : ''].filter(Boolean).map(esc).join(' · ');
-      var mapaN = d.morada || d.local;
-      var linkN = mapaN ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([d.local, d.morada].filter(Boolean).join(', ')) : '';
+      var lugarN = [d.categoria, d.mesa ? 'Mesa ' + d.mesa : '', d.lugar ? 'Lugar ' + d.lugar : ''].filter(Boolean).map(esc).join(' · ');
+      var linkN = esc(linkComoChegar(d));
       var bloco = function (ic, rot, val, sub, largo) { return val ? '<div' + (largo ? ' class="largo"' : '') + '><small>' + ICONE[ic] + rot + '</small><b>' + esc(val) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' : ''; };
       var det = bloco('data', 'Data', d.data, '', true) + bloco('hora', 'Hora', d.hora, '', !d.traje) + bloco('traje', 'Traje', d.traje) + bloco('local', 'Local', d.local, d.morada, true);
       cartao.innerHTML = '<div class="n-luz"></div><div class="n-estrias"></div><div class="n-dentro">' +
@@ -233,9 +239,8 @@
         item('traje', 'Traje', d.traje) +
         item('local', 'Local', d.local, d.morada, true);
       if (moderno && !d.traje && d.hora) detalhes = detalhes.replace('<li>' + ICONE.hora, '<li class="largo">' + ICONE.hora);
-      var lugar = [d.categoria, d.mesa ? 'Mesa ' + d.mesa : ''].filter(Boolean).map(esc).join(' · ');
-      var mapa = d.morada || d.local;
-      var linkMapa = mapa ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([d.local, d.morada].filter(Boolean).join(', ')) : '';
+      var lugar = [d.categoria, d.mesa ? 'Mesa ' + d.mesa : '', d.lugar ? 'Lugar ' + d.lugar : ''].filter(Boolean).map(esc).join(' · ');
+      var linkMapa = esc(linkComoChegar(d));
   
       var html =
         '<header class="topo">' +
