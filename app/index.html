@@ -109,6 +109,14 @@
   .duas-ne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .duas-ne > div { min-width: 0; }
   #ecraNovoEvento input[type=date], #ecraNovoEvento input[type=time] { color-scheme: dark; -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 54px; text-align: left; }
+  #ecraConta.so-codigo #formEmail, #ecraConta.so-codigo #btnEmail, #ecraConta.so-codigo #erroEmail, #ecraConta.so-codigo .pin-antigo, #ecraConta.so-codigo .ou, #ecraConta.so-codigo .heroi, #ecraConta.so-codigo .so-entrar { display: none !important; }
+  .pac { position: relative; border-radius: 22px; padding: 18px; margin-bottom: 12px; background: var(--vidro); border: 1px solid var(--linha); }
+  .pac.destaque { background: linear-gradient(160deg, rgba(124,92,255,.35), rgba(124,92,255,.08)); border-color: rgba(196,181,255,.4); }
+  .pac h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+  .pac .para { color: var(--lilas); font-size: 14px; margin: 2px 0 10px; font-weight: 600; }
+  .pac ul { margin: 0 0 14px; padding-left: 18px; color: #ddd6ff; font-size: 14px; line-height: 1.6; }
+  .pac a.btn-pac { display: block; text-align: center; padding: 14px; border-radius: 999px; background: var(--texto); color: #120a3a; font-weight: 800; text-decoration: none; }
+  .pac.destaque a.btn-pac { background: #7c5cff; color: #fff; }
   .vazio-ev { text-align: center; padding: 26px 10px 10px; }
   .vazio-ev .mais { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 14px; display: grid; place-items: center; background: rgba(124,92,255,.25); font-size: 32px; }
   .ou { display: flex; align-items: center; gap: 12px; margin: 26px 0 4px; color: var(--suave); font-size: 13px; }
@@ -248,6 +256,7 @@
 
 <!-- Conta do cliente ou código de um evento (quando a app ainda não tem evento) -->
 <section id="ecraConta" class="ecra escondido">
+  <button class="voltar escondido" id="btnVoltarConta">‹ Os meus eventos</button>
   <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
     <div><div class="rotulo">RASTAG</div><h1>Entrar</h1></div>
   </div>
@@ -260,7 +269,7 @@
   <div style="height:14px"></div>
   <button id="btnEmail">Entrar</button>
   <div id="erroEmail" class="erro-texto"></div>
-  <p class="texto" style="text-align:center;font-size:14px;margin:4px 0 0">Ainda não tem conta? <a href="registo/" style="color:var(--lilas);font-weight:600">Experimente grátis</a></p>
+  <p class="texto so-entrar" style="text-align:center;font-size:14px;margin:4px 0 0">Ainda não tem conta? <a href="registo/" style="color:var(--lilas);font-weight:600">Experimente grátis</a></p>
   <details class="pin-antigo"><summary>Tenho o PIN de uma conta antiga</summary>
   <form id="formConta" class="form-pin" autocomplete="on">
   <input class="utilizador" type="text" name="username" autocomplete="username" value="Conta RASTAG" tabindex="-1" aria-hidden="true">
@@ -284,6 +293,14 @@
   <div id="listaEventos"><p class="texto">A carregar...</p></div>
   <button id="btnCriarEvento" class="escondido" style="margin-top:6px">+ Criar evento</button>
   <button class="secundario" id="btnOutroEvento" style="margin-top:14px">Entrar noutro evento com um código</button>
+</section>
+
+<!-- Pedir um pacote (quando a conta já usou os eventos que tem) -->
+<section id="ecraPacotes" class="ecra escondido">
+  <button class="voltar" id="btnVoltarPacotes">‹ Os meus eventos</button>
+  <div class="cab-eventos"><div><h1>Novo evento</h1><div class="texto" id="txtPacotes">Para criar um novo evento, escolha um pacote.</div></div></div>
+  <div id="listaPacotes"></div>
+  <p class="texto" style="text-align:center;font-size:13.5px;margin-top:14px">"Solicitar" abre o seu email com a mensagem pronta para geral@rastag.ao. Respondemos com a proposta e activamos o pacote depois do pagamento.</p>
 </section>
 
 <!-- Criar evento (pacote simples: nome, data, hora e local) -->
@@ -429,7 +446,7 @@
 
   /* ================= ecrãs ================= */
   function mostrarEcra(id) {
-    ['ecraInicio', 'ecraLigar', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos', 'ecraNovoEvento'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
+    ['ecraInicio', 'ecraLigar', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos', 'ecraNovoEvento', 'ecraPacotes'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
   }
   function aviso(txt, ms) {
     var a = $('avisoTopo'); a.textContent = txt; a.classList.remove('escondido');
@@ -496,7 +513,7 @@
   };
   // A seta só faz sentido no início
   var mostrarEcraOriginal = mostrarEcra;
-  mostrarEcra = function (id) { mostrarEcraOriginal(id); if (id !== 'ecraInicio') $('setaPartilhar').classList.add('escondido'); };
+  mostrarEcra = function (id) { $('ecraConta').classList.remove('so-codigo'); $('btnVoltarConta').classList.add('escondido'); mostrarEcraOriginal(id); if (id !== 'ecraInicio') $('setaPartilhar').classList.add('escondido'); };
   $('btnModoScanner').onclick = function () { guardar('qr_modo', 'scanner'); modoScanner(); };
   $('btnModoPainel').onclick = function () { guardar('qr_modo', 'painel'); location.href = 'painel/'; };
   $('btnVoltarPin').onclick = function () { mostrarEcra('ecraInicio'); };
@@ -522,7 +539,8 @@
   function mostrarEventos(r) {
     $('nomeConta').textContent = 'Olá, ' + String(r.conta.nome || '').split(' ')[0];
     $('subConta').textContent = (r.eventos || []).length ? 'Os seus eventos' : (r.conta.email || r.conta.nome);
-    $('btnCriarEvento').classList.toggle('escondido', !r.podeCriar || !(r.eventos || []).length);
+    contaActual = r.conta || {}; podeCriarActual = !!r.podeCriar;
+    $('btnCriarEvento').classList.toggle('escondido', !(r.eventos || []).length || !lerG('rastag_conta_token'));
     var ev = r.eventos || [];
     var cartao = function (e) {
       var dm = diaMes(e.data);
@@ -532,11 +550,11 @@
     var actuais = ev.filter(function (e) { return e.estado !== 'Terminado'; }), antigos = ev.filter(function (e) { return e.estado === 'Terminado'; });
     $('listaEventos').innerHTML = !ev.length ? (r.podeCriar
         ? '<div class="vazio-ev"><div class="mais">+</div><h1 style="font-size:24px;margin:0 0 6px">Crie o seu primeiro evento</h1><p class="texto">Só precisa do nome, da data, da hora e do local. Depois importa a lista de convidados do Excel.</p><button id="btnCriarPrimeiro">Criar evento</button></div>'
-        : '<p class="texto">Ainda não tem eventos. Para criar, peça um pacote: geral@rastag.ao</p>') :
+        : '<div class="vazio-ev"><p class="texto">Ainda não tem eventos. Para criar um evento, escolha um pacote.</p><button id="btnCriarPrimeiro">Ver os pacotes</button></div>') :
       (actuais.length ? '<div class="seccao-ev">Em curso</div>' + actuais.map(cartao).join('') : '') +
       (antigos.length ? '<div class="seccao-ev">Anteriores</div>' + antigos.map(cartao).join('') : '');
     Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'), function (b) { b.onclick = function () { abrirEventoConta(b.getAttribute('data-ev'), b); }; });
-    if ($('btnCriarPrimeiro')) $('btnCriarPrimeiro').onclick = abrirNovoEvento;
+    if ($('btnCriarPrimeiro')) $('btnCriarPrimeiro').onclick = criarOuPacotes;
     mostrarEcra('ecraEventos');
     // Conta acabada de criar: vai directo ao "Novo evento"
     var novo = ''; try { novo = sessionStorage.getItem('rastag_novo_evento') || ''; sessionStorage.removeItem('rastag_novo_evento'); } catch (e) {}
@@ -565,7 +583,28 @@
     mostrarEcra('ecraNovoEvento');
     $('neNome').focus();
   }
-  $('btnCriarEvento').onclick = abrirNovoEvento;
+  var contaActual = {}, podeCriarActual = false;
+  function criarOuPacotes() { if (podeCriarActual) abrirNovoEvento(); else abrirPacotes(); }
+  $('btnCriarEvento').onclick = criarOuPacotes;
+  var PACOTES = [
+    ['Essencial', 'Até 150 convidados', ['Convites em PDF com QR', 'App da porta, com e sem rede', 'Lista de entradas em directo'], false],
+    ['Protocolo', 'Até 400 convidados', ['Tudo do Essencial', 'Níveis, instruções e tratamento', 'Avisos de VIP e painel da coordenação', 'Zonas, mesas e lugares', 'Relatório depois do evento'], true],
+    ['Gala', 'Até 1 000 convidados', ['Tudo do Protocolo', 'Ensaio antes do evento', 'Equipa RASTAG na porta', 'Rede 4G de reserva'], false]
+  ];
+  function abrirPacotes() {
+    var c = contaActual || {};
+    $('txtPacotes').textContent = 'A sua conta já usou o evento que tinha. Para criar um novo evento, escolha um pacote.';
+    $('listaPacotes').innerHTML = PACOTES.map(function (p) {
+      var corpo = 'Olá, equipa RASTAG.\n\nQuero o pacote ' + p[0] + ' (' + p[1].toLowerCase() + ') para um novo evento.\n\n' +
+        'Nome: ' + (c.nome || '') + '\nEmail da conta: ' + (c.email || '') + '\nConta RASTAG: ' + (c.conta || '') + '\n\nNome do evento: \nData: \nNúmero de convidados: \n\nObrigado.';
+      var link = 'mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: pedido do pacote ' + p[0]) + '&body=' + encodeURIComponent(corpo);
+      return '<div class="pac' + (p[3] ? ' destaque' : '') + '"><h2>' + esc(p[0]) + '</h2><div class="para">' + esc(p[1]) + '</div><ul>' + p[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<a class="btn-pac" href="' + link + '">Solicitar</a></div>';
+    }).join('');
+    mostrarEcra('ecraPacotes');
+    window.scrollTo(0, 0);
+  }
+  $('btnVoltarPacotes').onclick = function () { mostrarEcra('ecraEventos'); };
   $('btnVoltarNovo').onclick = function () { mostrarEcra('ecraEventos'); };
   $('btnNeCriar').onclick = function () {
     var v = function (id) { return $(id).value.trim(); }, U = window.RASTAG_UI;
@@ -635,8 +674,14 @@
     location.href = './?e=' + c;
   };
   $('codigoEvento').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnCodigoEvento').click(); });
-  $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); guardarG('rastag_conta_token', ''); guardarG('rastag_tem_conta', ''); $('pinConta').value = ''; mostrarEcra('ecraConta'); };
-  $('btnOutroEvento').onclick = function () { mostrarEcra('ecraConta'); $('codigoEvento').focus(); };
+  $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); guardarG('rastag_conta_token', ''); guardarG('rastag_tem_conta', ''); $('pinConta').value = ''; $('ecraConta').classList.remove('so-codigo'); $('btnVoltarConta').classList.add('escondido'); mostrarEcra('ecraConta'); };
+  $('btnOutroEvento').onclick = function () {
+    var comConta = !!(lerG('rastag_conta_token') || lerG('rastag_conta_pin'));
+    mostrarEcra('ecraConta');
+    $('ecraConta').classList.toggle('so-codigo', comConta); $('btnVoltarConta').classList.toggle('escondido', !comConta);
+    $('codigoEvento').focus();
+  };
+  $('btnVoltarConta').onclick = function () { $('ecraConta').classList.remove('so-codigo'); $('btnVoltarConta').classList.add('escondido'); mostrarEcra('ecraEventos'); };
   $('btnMudarEvento').onclick = function () {
     try { localStorage.removeItem('rastag_ev'); } catch (e) {}
     entrarGuardado();
