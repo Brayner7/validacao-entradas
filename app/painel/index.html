@@ -182,6 +182,9 @@
   .acesso-li .quem span { display: block; font-size: 12.5px; color: var(--suave); }
   .acesso-li button { padding: 8px 12px; font-size: 13px; background: var(--vidro); color: var(--texto); border: 1px solid var(--linha); }
   .acesso-li.off { opacity: .55; }
+  /* Telemóvel: os botões passam para a linha de baixo, para o nome e o papel não ficarem apertados */
+  @media (max-width: 480px) { .acesso-li { flex-wrap: wrap; } .acesso-li .quem { flex-basis: 100%; } }
+  .acesso-li .quem span.papel { display: inline-block; margin-left: 8px; vertical-align: 2px; }
 
   /* Ficha do convidado */
   .ficha { position: fixed; inset: 0; z-index: 30; background: rgba(4,2,16,.72); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
@@ -1752,7 +1755,7 @@
       $('listaAcessos').innerHTML = l.length ? l.map(function (a) {
         return '<div class="acesso-li' + (a.activo ? '' : ' off') + '"><div class="quem"><b>' + esc(a.nome) + '</b><span class="papel">' + esc(a.papel) + '</span>' +
           '<span>' + (a.activo ? 'PIN <b data-pin="' + esc(a.pin) + '">••••••</b>' : 'Desactivado') + (a.funcao ? ' · ' + esc(a.funcao) : '') + '</span></div>' +
-          (a.activo ? '<button data-ver="' + esc(a.pin) + '">Ver</button><button data-part="' + esc(a.pin) + '">Partilhar</button><button data-off="' + esc(a.pin) + '">Desactivar</button>'
+          (a.activo ? '<button data-ver="' + esc(a.pin) + '">Ver</button><button data-part="' + esc(a.pin) + '">Enviar convite</button><button data-off="' + esc(a.pin) + '">Desactivar</button>'
             : '<button data-on="' + esc(a.pin) + '">Reactivar</button>') + '</div>';
       }).join('') : '<p class="sub2">' + (simples ? 'Ainda não há acessos. Crie um para o coordenador e um para cada porta.' : 'Ainda não há acessos. Crie um para cada porta e para cada pessoa da coordenação.') + '</p>';
       var porPin = {}; l.forEach(function (a) { porPin[a.pin] = a; });
