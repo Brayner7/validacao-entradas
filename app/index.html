@@ -126,6 +126,22 @@
   .pac ul { margin: 0 0 14px; padding-left: 18px; color: #ddd6ff; font-size: 14px; line-height: 1.6; }
   .pac a.btn-pac { display: block; text-align: center; padding: 14px; border-radius: 999px; background: var(--texto); color: #120a3a; font-weight: 800; text-decoration: none; }
   .pac.destaque a.btn-pac { background: #7c5cff; color: #fff; }
+  .link-pac { display: block; width: 100%; background: none; color: var(--suave); font-size: 13px; font-weight: 500; padding: 12px 0 4px; text-align: center; text-decoration: underline; text-underline-offset: 3px; }
+  .pac-ok { margin: -4px 0 10px; font-size: 13.5px; color: #c4f5d4; text-align: center; }
+  /* Criar evento: os passos acendem enquanto o servidor trabalha */
+  .passos-ne { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  .passos-ne li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--suave); transition: color .3s; }
+  .passos-ne li i { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); display: grid; place-items: center; font-style: normal; font-size: 12px; transition: all .3s; }
+  .passos-ne li.on { color: var(--texto); }
+  .passos-ne li.on i { border-color: var(--lilas); border-right-color: transparent; animation: giraNe .7s linear infinite; }
+  .passos-ne li.feito { color: var(--texto); }
+  .passos-ne li.feito i { border-color: #4ade80; background: #4ade80; color: #07051a; animation: none; }
+  .passos-ne li.feito i::before { content: '✓'; font-weight: 800; }
+  @keyframes giraNe { to { transform: rotate(360deg); } }
+  .barra-ne { height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 14px; }
+  .barra-ne i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7c5cff, #c4b5ff); transition: width .6s ease; }
+  .acesso-guardar { margin-top: 14px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid var(--linha); font-size: 13.5px; color: var(--suave); line-height: 1.5; }
+  .acesso-guardar b { color: var(--texto); font-family: ui-monospace, Menlo, monospace; letter-spacing: .06em; }
   .vazio-ev { text-align: center; padding: 26px 10px 10px; }
   .vazio-ev .mais { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 14px; display: grid; place-items: center; background: rgba(124,92,255,.25); font-size: 32px; }
   .ou { display: flex; align-items: center; gap: 12px; margin: 26px 0 4px; color: var(--suave); font-size: 13px; }
@@ -290,8 +306,13 @@
   <div id="erroConta" class="erro-texto"></div>
   </details>
   <div class="ou"><span>ou</span></div>
-  <label for="codigoEvento">Equipa de um evento: o código do evento</label>
+  <label for="codigoEvento">Equipa de um evento</label>
+  <p class="texto" style="font-size:13.5px;margin:0 0 8px">O código do evento e o PIN estão na mensagem do convite.</p>
   <input id="codigoEvento" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código do evento">
+  <form id="formEquipa" class="form-pin" autocomplete="on" style="margin-top:10px">
+  <input class="utilizador" type="text" name="username" autocomplete="username" id="utilEquipa" value="RASTAG equipa" tabindex="-1" aria-hidden="true">
+  <input id="pinEquipa" class="pin" type="password" name="password" maxlength="6" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="PIN">
+  </form>
   <div style="height:10px"></div>
   <button class="secundario" id="btnCodigoEvento">Entrar no evento</button>
   <div id="erroCodigo" class="erro-texto"></div>
@@ -302,16 +323,17 @@
   <div class="cab-eventos"><div><h1 id="nomeConta">Os meus eventos</h1><div class="texto" id="subConta"></div></div><button class="secundario mini" id="btnSairConta">Sair</button></div>
   <div id="listaEventos"><p class="texto">A carregar...</p></div>
   <button id="btnCriarEvento" class="escondido" style="margin-top:6px">+ Criar evento</button>
+  <button class="link-pac escondido" id="btnActualizarPac">Actualizar pacotes</button>
   <!-- O cliente vê todos os seus eventos aqui: entrar com o código de um evento fica só no ecrã de entrada (equipa) -->
   <button class="secundario escondido" id="btnOutroEvento" style="margin-top:14px">Entrar noutro evento com um código</button>
 </section>
 
-<!-- Pedir um pacote (quando a conta já usou os eventos que tem) -->
+<!-- Pacotes: é só aqui que se pede orçamento (o botão "Ver pacotes" de todo o lado vem dar aqui) -->
 <section id="ecraPacotes" class="ecra escondido">
-  <button class="voltar" id="btnVoltarPacotes">‹ Os meus eventos</button>
-  <div class="cab-eventos"><div><h1>Novo evento</h1><div class="texto" id="txtPacotes">Para criar um novo evento, escolha um pacote.</div></div></div>
+  <button class="voltar" id="btnVoltarPacotes">‹ Voltar</button>
+  <div class="cab-eventos"><div><h1>Pacotes</h1><div class="texto" id="txtPacotes">Escolha o pacote para o seu evento.</div></div></div>
   <div id="listaPacotes"></div>
-  <p class="texto" style="text-align:center;font-size:13.5px;margin-top:14px">"Solicitar" abre o seu email com a mensagem pronta para geral@rastag.ao. Respondemos com a proposta e activamos o pacote depois do pagamento.</p>
+  <p class="texto" style="text-align:center;font-size:13.5px;margin-top:14px">"Pedir orçamento" avisa a equipa RASTAG e abre o seu email com a mensagem pronta para geral@rastag.ao. Respondemos com a proposta e activamos o pacote depois do pagamento.</p>
 </section>
 
 <!-- Criar evento (pacote simples: nome, data, hora e local) -->
@@ -325,6 +347,8 @@
   <input id="neLocal" autocomplete="off" placeholder="Ex.: Restaurante Baía">
   <div style="height:18px"></div>
   <button id="btnNeCriar">Criar evento</button>
+  <div id="progressoNe" class="escondido"><div class="barra-ne"><i id="barraNe"></i></div>
+    <ul class="passos-ne" id="passosNe"><li><i></i>A reservar o código do evento</li><li><i></i>A preparar a lista de convidados</li><li><i></i>A guardar o nome, a data e o local</li><li><i></i>A abrir o painel do evento</li></ul></div>
   <div id="erroNe" class="erro-texto"></div>
 </section>
 
@@ -577,8 +601,11 @@
   function mostrarEventos(r) {
     $('nomeConta').textContent = 'Olá, ' + String(r.conta.nome || '').split(' ')[0];
     $('subConta').textContent = (r.eventos || []).length ? 'Os seus eventos' : (r.conta.email || r.conta.nome);
-    contaActual = r.conta || {}; podeCriarActual = !!r.podeCriar;
+    contaActual = r.conta || {}; podeCriarActual = !!r.podeCriar; eventosActuais = r.eventos || [];
     $('btnCriarEvento').classList.toggle('escondido', !(r.eventos || []).length || !lerG('rastag_conta_token'));
+    // Conta experimental (sem pacote activado): atalho discreto para os pacotes, por baixo do "Criar evento"
+    $('btnActualizarPac').classList.toggle('escondido', !lerG('rastag_conta_token') || !!contaActual.pacote);
+    if (r.podeCriar) preparar();
     var ev = r.eventos || [];
     var cartao = function (e) {
       var dm = diaMes(e.data);
@@ -588,7 +615,7 @@
     var actuais = ev.filter(function (e) { return e.estado !== 'Terminado'; }), antigos = ev.filter(function (e) { return e.estado === 'Terminado'; });
     $('listaEventos').innerHTML = !ev.length ? (r.podeCriar
         ? '<div class="vazio-ev"><div class="mais">+</div><h1 style="font-size:24px;margin:0 0 6px">Crie o seu primeiro evento</h1><p class="texto">Só precisa do nome, da data, da hora e do local. Depois importa a lista de convidados do Excel.</p><button id="btnCriarPrimeiro">Criar evento</button></div>'
-        : '<div class="vazio-ev"><p class="texto">Ainda não tem eventos. Para criar um evento, escolha um pacote.</p><button id="btnCriarPrimeiro">Ver os pacotes</button></div>') :
+        : '<div class="vazio-ev"><p class="texto">Ainda não tem eventos. Para criar um evento, escolha um pacote.</p><button id="btnCriarPrimeiro">Ver pacotes</button></div>') :
       (actuais.length ? '<div class="seccao-ev">Em curso</div>' + actuais.map(cartao).join('') : '') +
       (antigos.length ? '<div class="seccao-ev">Anteriores</div>' + antigos.map(cartao).join('') : '');
     Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'), function (b) { b.onclick = function () { abrirEventoConta(b.getAttribute('data-ev'), b); }; });
@@ -615,51 +642,99 @@
   function irParaPainel(cod, pinAdmin, novo) {
     try { localStorage.setItem('rastag_ev', cod); sessionStorage.setItem(cod + ':painel_pin', pinAdmin); localStorage.setItem(cod + ':qr_modo', 'painel'); if (novo) sessionStorage.setItem('rastag_configurar', cod); } catch (e) {}
   }
+  /* A folha do evento começa a ser preparada logo que o cliente pode criar: o "Criar evento" fica rápido */
+  var preparado = false;
+  function preparar() {
+    if (preparado || !lerG('rastag_conta_token')) return;
+    preparado = true;
+    pedirConta({ accao: 'contaPreparar' }).catch(function () { preparado = false; });
+  }
   function abrirNovoEvento() {
+    preparar();
     ['neNome', 'neLocal'].forEach(function (id) { $(id).value = ''; });
-    $('erroNe').textContent = '';
+    $('erroNe').textContent = ''; $('progressoNe').classList.add('escondido');
     mostrarEcra('ecraNovoEvento');
     $('neNome').focus();
   }
-  var contaActual = {}, podeCriarActual = false;
-  function criarOuPacotes() { if (podeCriarActual) abrirNovoEvento(); else abrirPacotes(); }
+  var contaActual = {}, podeCriarActual = false, eventosActuais = [];
+  function criarOuPacotes() { if (podeCriarActual) abrirNovoEvento(); else abrirPacotes('usado'); }
   $('btnCriarEvento').onclick = criarOuPacotes;
+  $('btnActualizarPac').onclick = function () { abrirPacotes(''); };
   var PACOTES = [
     ['Essencial', 'Até 150 convidados', ['Evento com nome, data, hora e local', 'Convidados do Excel ou um a um: Nome, Empresa, VIP ou Convidado', 'Convite RASTAG com QR', '1 coordenador e as portas que precisar', 'Aviso ao coordenador quando chega um VIP', 'App da porta, com e sem rede', 'Relatório em PDF'], false],
     ['Profissional', 'Até 400 convidados', ['Tudo do Essencial', 'Convite com o logótipo e as cores do evento', 'Até 7 níveis à medida, com cargo, tratamento e instruções', 'Fotos dos convidados', 'Zonas, mesas e lugares', 'Avisos por pessoa: coordenação, protocolo, anfitrião', 'Equipa de coordenação sem limite'], true],
     ['Premium', 'Até 1 000 convidados', ['Tudo do Profissional', 'Ensaio antes do evento', 'Equipa RASTAG na porta', 'Rede 4G de reserva'], false]
   ];
-  function abrirPacotes() {
+  /* Página dos pacotes. motivo: 'usado' (a conta já usou o evento que tinha), 'limite' (chegou aos convites
+     do teste) ou '' (o cliente quis ver). evCod: o evento de onde veio (o pedido vai com ele). */
+  var pacotesDe = '';
+  function abrirPacotes(motivo, evCod) {
     var c = contaActual || {};
-    $('txtPacotes').textContent = 'A sua conta já usou o evento que tinha. Para criar um novo evento, escolha um pacote.';
+    pacotesDe = evCod || '';
+    var ev = evCod ? (eventosActuais.filter(function (e) { return e.codigo === evCod; })[0] || {}) : (eventosActuais.filter(function (e) { return /^teste$/i.test(e.pacote || ''); })[0] || {});
+    var cod = evCod || ev.codigo || '';
+    $('txtPacotes').textContent = motivo === 'usado' ? 'A sua conta já usou o evento que tinha. Para criar um novo evento, escolha um pacote.' :
+      motivo === 'limite' ? 'Chegou ao limite de convites do teste. Escolha um pacote e activamos este mesmo evento, sem perder nada.' :
+      'Escolha o pacote para o seu evento. Activamos no evento que está a testar, sem perder nada.';
     $('listaPacotes').innerHTML = PACOTES.map(function (p) {
-      var corpo = 'Olá, equipa RASTAG.\n\nQuero o pacote ' + p[0] + ' (' + p[1].toLowerCase() + ') para um novo evento (ou para o evento que estou a testar).\n\n' +
-        'Nome: ' + (c.nome || '') + '\nTelefone: ' + (c.telefone || '') + '\nEmail da conta: ' + (c.email || '') + '\nConta RASTAG: ' + (c.conta || '') + '\n\nNome do evento: \nData: \nNúmero de convidados: \n\nObrigado.';
-      var link = 'mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: pedido do pacote ' + p[0]) + '&body=' + encodeURIComponent(corpo);
+      var corpo = 'Olá, equipa RASTAG.\n\nQuero um orçamento do pacote ' + p[0] + ' (' + p[1].toLowerCase() + ')' + (cod ? ' para o evento ' + (ev.evento ? '"' + ev.evento + '" ' : '') + '(código ' + cod + ')' : ' para um novo evento') + '.\n\n' +
+        'Nome: ' + (c.nome || '') + '\nTelefone: ' + (c.telefone || '') + '\nEmail da conta: ' + (c.email || '') + '\nConta RASTAG: ' + (c.conta || '') + '\n\n' + (cod ? '' : 'Nome do evento: \nData: \n') + 'Número de convidados: \n\nObrigado.';
+      var link = 'mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: orçamento do pacote ' + p[0] + (cod ? ' (' + cod + ')' : '')) + '&body=' + encodeURIComponent(corpo);
       return '<div class="pac' + (p[3] ? ' destaque' : '') + '"><h2>' + esc(p[0]) + '</h2><div class="para">' + esc(p[1]) + '</div><ul>' + p[2].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-        '<a class="btn-pac" data-pedido="' + esc(p[0]) + '" href="' + link + '">Solicitar</a></div>';
+        '<div class="pac-ok escondido" data-ok="' + esc(p[0]) + '">Pedido registado. Respondemos com a proposta.</div>' +
+        '<a class="btn-pac" data-pedido="' + esc(p[0]) + '" href="' + link + '">Pedir orçamento</a></div>';
     }).join('');
-    // O email sai do telemóvel do cliente; a equipa RASTAG recebe logo um aviso com o contacto
+    // Só aqui se pede: a equipa RASTAG recebe logo o aviso com o contacto e o email sai do telemóvel do cliente
     Array.prototype.forEach.call($('listaPacotes').querySelectorAll('[data-pedido]'), function (a) {
-      a.addEventListener('click', function () { pedirConta({ accao: 'contaPedido', pacote: a.getAttribute('data-pedido') }).catch(function () {}); });
+      a.addEventListener('click', function () {
+        var pac = a.getAttribute('data-pedido'), ok = $('listaPacotes').querySelector('[data-ok="' + pac + '"]');
+        var feito = function (r) { if (r && r.ok !== false && ok) ok.classList.remove('escondido'); };
+        if (lerG('rastag_conta_token')) pedirConta({ accao: 'contaPedido', pacote: pac, ev: cod, evento: ev.evento || '' }).then(feito).catch(function () {});
+        else if (cod) {
+          var pinP = ''; try { pinP = sessionStorage.getItem(cod + ':painel_pin') || (lerAcesso(cod) || {}).pin || ''; } catch (e) {}
+          if (pinP) fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'pedidoPacote', ev: cod, pin: pinP, pacote: pac }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(feito).catch(function () {});
+        }
+      });
     });
     mostrarEcra('ecraPacotes');
     window.scrollTo(0, 0);
   }
-  $('btnVoltarPacotes').onclick = function () { mostrarEcra('ecraEventos'); };
+  $('btnVoltarPacotes').onclick = function () {
+    if (pacotesDe) { location.href = 'painel/?e=' + encodeURIComponent(pacotesDe); return; }
+    if ($('listaEventos').querySelector('[data-ev]') || contaActual.conta) mostrarEcra('ecraEventos'); else entrarGuardado();
+  };
   $('btnVoltarNovo').onclick = function () { mostrarEcra('ecraEventos'); };
   $('btnNeCriar').onclick = function () {
     var v = function (id) { return $(id).value.trim(); }, U = window.RASTAG_UI;
     var falta = v('neNome').length < 2 ? ['neNome', 'Escreva o nome do evento.'] : !v('neData') ? ['neData', 'Escolha a data.'] : !v('neHora') ? ['neHora', 'Escolha a hora.'] : v('neLocal').length < 2 ? ['neLocal', 'Escreva o local.'] : null;
     if (falta) { $('erroNe').textContent = falta[1]; $(falta[0]).focus(); return; }
     var b = $('btnNeCriar'); b.disabled = true; b.classList.add('a-carregar'); b.textContent = 'A criar o evento...'; $('erroNe').textContent = '';
+    var passos = progressoNe();
     pedirConta({ accao: 'contaNovoEvento', evento: v('neNome'), data: U ? U.dataTexto(v('neData')) : v('neData'), hora: U ? U.horaTexto(v('neHora')) : v('neHora'), local: v('neLocal') }).then(function (r) {
-      if (!r || !r.ok) { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar evento'; $('erroNe').textContent = (r && r.erro === 'sessao') ? 'A sessão terminou. Entre outra vez.' : ((r && r.erro) || 'Não foi possível criar o evento.'); if (r && r.campo && $( { evento: 'neNome', data: 'neData', hora: 'neHora', local: 'neLocal' }[r.campo])) $({ evento: 'neNome', data: 'neData', hora: 'neHora', local: 'neLocal' }[r.campo]).focus(); return; }
+      if (!r || !r.ok) { passos.parar(); b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar evento'; $('erroNe').textContent = (r && r.erro === 'sessao') ? 'A sessão terminou. Entre outra vez.' : ((r && r.erro) || 'Não foi possível criar o evento.'); if (r && r.campo && $( { evento: 'neNome', data: 'neData', hora: 'neHora', local: 'neLocal' }[r.campo])) $({ evento: 'neNome', data: 'neData', hora: 'neHora', local: 'neLocal' }[r.campo]).focus(); return; }
       b.textContent = 'Evento criado';
       irParaPainel(r.codigo, r.pinAdmin, true);
-      location.href = 'painel/?e=' + encodeURIComponent(r.codigo);
-    }).catch(function () { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar evento'; $('erroNe').textContent = 'Sem ligação. Tente de novo.'; });
+      passos.fim(function () { location.href = 'painel/?e=' + encodeURIComponent(r.codigo); });
+    }).catch(function () { passos.parar(); b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar evento'; $('erroNe').textContent = 'Sem ligação. Tente de novo.'; });
   };
+  /* Os passos acendem um a um enquanto o servidor trabalha; o último fica à espera da resposta */
+  function progressoNe() {
+    var lis = $('passosNe').querySelectorAll('li'), i = 0, t = null;
+    $('progressoNe').classList.remove('escondido');
+    Array.prototype.forEach.call(lis, function (li) { li.className = ''; });
+    var marcar = function () {
+      Array.prototype.forEach.call(lis, function (li, k) { li.className = k < i ? 'feito' : k === i ? 'on' : ''; });
+      $('barraNe').style.width = Math.min(92, Math.round((i + 0.6) / lis.length * 100)) + '%';
+    };
+    marcar();
+    var tempos = [900, 1600, 2200];
+    var seguinte = function () { if (i < lis.length - 2) { i++; marcar(); t = setTimeout(seguinte, tempos[i] || 2500); } };
+    t = setTimeout(seguinte, tempos[0]);
+    return {
+      fim: function (depois) { clearTimeout(t); i = lis.length - 1; marcar(); $('barraNe').style.width = '100%'; setTimeout(function () { i = lis.length; marcar(); depois(); }, 450); },
+      parar: function () { clearTimeout(t); $('progressoNe').classList.add('escondido'); }
+    };
+  }
   function entrarEmail() {
     var email = $('emailConta').value.trim().toLowerCase(), senha = $('senhaConta').value;
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('erroEmail').textContent = 'Escreva o seu email.'; $('emailConta').focus(); return; }
@@ -709,13 +784,43 @@
   }
   $('btnConta').onclick = function () { var p = $('pinConta').value.trim(); if (p.length !== 6) { $('erroConta').textContent = 'O PIN tem 6 caracteres.'; return; } entrarConta(p); };
   $('pinConta').addEventListener('input', function () { $('erroConta').textContent = ''; if ($('pinConta').value.trim().length === 6 && !$('btnConta').disabled) $('btnConta').click(); });
+  /* Equipa: não tem conta. Entra com o código do evento e o PIN do convite e vai directa ao seu ecrã
+     (porta: scanner; coordenação e administração: painel). O acesso fica guardado neste telemóvel. */
   $('btnCodigoEvento').onclick = function () {
-    var c = $('codigoEvento').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (c.length < 4) { $('erroCodigo').textContent = 'Escreva o código do evento (está no link que recebeu).'; return; }
-    try { localStorage.setItem('rastag_ev', c); } catch (e) {}
-    location.href = './?e=' + c;
+    var c = $('codigoEvento').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''), p = $('pinEquipa').value.trim();
+    if (c.length < 4) { $('erroCodigo').textContent = 'Escreva o código do evento (está na mensagem do convite).'; $('codigoEvento').focus(); return; }
+    if (p.length !== 6) { $('erroCodigo').textContent = 'Escreva o PIN (6 caracteres, está na mensagem do convite).'; $('pinEquipa').focus(); return; }
+    var b = $('btnCodigoEvento'); b.disabled = true; b.classList.add('a-carregar'); b.textContent = 'A verificar...'; $('erroCodigo').textContent = '';
+    var volta = function (msg) { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Entrar no evento'; $('erroCodigo').textContent = msg; };
+    fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'conviteEquipa', ev: c, pin: p }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.ok) { volta(r && r.erro === 'evento' ? 'Não há nenhum evento com este código.' : r && r.erro === 'terminado' ? 'Este evento já terminou.' : (window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'O código do evento ou o PIN não estão certos.'); var i = $('pinEquipa'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar'); return; }
+      guardarAcesso(c, { pin: p, papel: r.papel, porta: r.papel === 'Porta' ? (r.nome || 'Porta') : '', evento: r.evento || '' });
+      irComAcesso(c);
+    }).catch(function () { volta('Sem ligação. Tente de novo.'); });
   };
-  $('codigoEvento').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('btnCodigoEvento').click(); });
+  $('codigoEvento').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pinEquipa').focus(); } });
+  $('pinEquipa').addEventListener('input', function () { $('erroCodigo').textContent = ''; $('pinEquipa').classList.remove('abanar'); if ($('pinEquipa').value.trim().length === 6 && !$('btnCodigoEvento').disabled) $('btnCodigoEvento').click(); });
+  $('formEquipa').addEventListener('submit', function (e) { e.preventDefault(); $('btnCodigoEvento').click(); });
+  $('codigoEvento').addEventListener('input', function () { $('utilEquipa').value = 'RASTAG ' + $('codigoEvento').value.trim().toUpperCase(); });
+
+  /* Acesso da equipa guardado neste telemóvel (por evento), até a pessoa sair do evento */
+  function lerAcesso(cod) { try { return JSON.parse(localStorage.getItem('rastag_acesso:' + cod) || 'null'); } catch (e) { return null; } }
+  function guardarAcesso(cod, a) { try { if (a) localStorage.setItem('rastag_acesso:' + cod, JSON.stringify(a)); else localStorage.removeItem('rastag_acesso:' + cod); } catch (e) {} }
+  function algumAcesso() {
+    try { var ks = Object.keys(localStorage).filter(function (k) { return k.indexOf('rastag_acesso:') === 0; }); return ks.length ? ks[ks.length - 1].slice(14) : ''; } catch (e) { return ''; }
+  }
+  function irComAcesso(cod) {
+    var a = lerAcesso(cod); if (!a) return false;
+    try { localStorage.setItem('rastag_ev', cod); } catch (e) {}
+    if (a.papel === 'Porta') {
+      try { sessionStorage.setItem(cod + ':qr_pin', a.pin); localStorage.setItem(cod + ':qr_porta', a.porta || 'Porta'); localStorage.setItem(cod + ':qr_modo', 'scanner'); } catch (e) {}
+      location.href = './?e=' + cod + '&scanner';
+    } else {
+      try { sessionStorage.setItem(cod + ':painel_pin', a.pin); localStorage.setItem(cod + ':qr_modo', 'painel'); } catch (e) {}
+      location.href = 'painel/?e=' + cod;
+    }
+    return true;
+  }
   $('btnSairConta').onclick = function () { guardarG('rastag_conta_pin', ''); guardarG('rastag_conta_token', ''); guardarG('rastag_tem_conta', ''); $('pinConta').value = ''; $('ecraConta').classList.remove('so-codigo'); $('btnVoltarConta').classList.add('escondido'); mostrarEcra('ecraConta'); };
   $('btnOutroEvento').onclick = function () {
     var comConta = !!(lerG('rastag_conta_token') || lerG('rastag_conta_pin'));
@@ -767,14 +872,17 @@
         '<div class="conv-papel"><small>O seu acesso</small><b>' + esc(r.generico ? PAPEL_NOME[r.papel] : r.nome) + '</b><span>' + esc(PAPEL_NOME[r.papel] || r.papel) + '</span></div>' +
         '<div class="conv-faz"><small>O que pode fazer</small><ul>' + (PAPEL_FAZ[r.papel] || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
         (porta ? '<label for="convNome">O seu nome (opcional)</label><input id="convNome" placeholder="Ex.: Carla" autocomplete="off"><p class="nota-conv">Aparece no registo de entradas: "' + esc(r.nome || 'Porta') + ', Carla".</p>' : '') +
-        '<button id="btnAceitar">Aceitar e entrar</button>';
+        '<button id="btnAceitar">Aceitar e entrar</button>' +
+        (EV ? '<div class="acesso-guardar">Para entrar noutro telemóvel ou na app RASTAG do ecrã principal, use "Equipa de um evento":<br>Código do evento <b>' + esc(EV) + '</b> · PIN <b>' + esc(pinC) + '</b></div>' : '');
       $('btnAceitar').onclick = function () {
         if (porta) {
           var n = $('convNome').value.trim();
           var p = (r.nome || 'Porta') + (n ? ', ' + n : '');
+          if (EV) guardarAcesso(EV, { pin: pinC, papel: 'Porta', porta: p, evento: r.evento || '' });
           mostrarEcra('ecraPin'); $('porta').value = p; $('pin').value = pinC;
           entrar(pinC, p);
         } else {
+          if (EV) guardarAcesso(EV, { pin: pinC, papel: r.papel, porta: '', evento: r.evento || '' });
           guardar('painel_pin', pinC); guardar('qr_modo', 'painel');
           location.href = 'painel/' + (EV ? '?e=' + EV : '');
         }
@@ -818,8 +926,17 @@
     if (pinC) { abrirConvite(pinC); return; }
     var nova = (location.search.match(/[?&]nova=([^&]+)/) || [])[1];
     if (nova) { abrirNovaSenha(decodeURIComponent(nova)); return; }
-    // Sistema com vários clientes e sem evento escolhido: a conta do cliente ou o código de um evento
+    // "Ver pacotes" (do painel ou do aviso do limite): ?pacotes=EVENTO&m=limite
+    var pq = location.search.match(/[?&]pacotes(?:=([A-Za-z0-9]{4,12}))?/);
+    if (pq) {
+      var codP = pq[1] ? pq[1].toUpperCase() : '', motivo = (location.search.match(/[?&]m=(\w+)/) || [])[1] || '';
+      abrirPacotes(motivo, codP);
+      if (lerG('rastag_conta_token')) pedirConta({ accao: 'contaEntrar' }).then(function (r) { if (r && r.ok) { contaActual = r.conta || {}; eventosActuais = r.eventos || []; abrirPacotes(motivo, codP); } }).catch(function () {});
+      return;
+    }
+    // Sistema com vários clientes e sem evento escolhido: a conta do cliente, o acesso guardado da equipa ou o código de um evento
     if (!EV && window.RASTAG && estado.servidor === RASTAG.api) {
+      if (!temSessao() && algumAcesso() && irComAcesso(algumAcesso())) return;
       entrarGuardado();
       return;
     }
@@ -828,20 +945,30 @@
       entrarGuardado();
       return;
     }
+    // Equipa com o acesso guardado neste telemóvel: vai directa ao seu ecrã, sem código nem PIN
+    if (lerAcesso(EV) && !/[?&#](scanner|inicio)/.test(location.search + location.hash) && ler('qr_modo') !== 'scanner' && ler('qr_modo') !== 'painel') { if (irComAcesso(EV)) return; }
     if (estado.evento) $('eventoInicio').textContent = estado.evento;
     // Quem estava a validar na porta volta directo ao scanner (ex.: a app fechou a meio do evento)
-    if (/[?&#]scanner/.test(location.search + location.hash) || (ler('qr_modo') === 'scanner' && estado.lista.length)) { modoScanner(); return; }
+    if (/[?&#]scanner/.test(location.search + location.hash) || (ler('qr_modo') === 'scanner' && (estado.lista.length || lerAcesso(EV)))) { modoScanner(); return; }
     // Quem usa o painel volta ao painel (que pede o PIN se a app foi fechada)
-    if (ler('qr_modo') === 'painel') { location.replace('painel/'); return; }
+    if (ler('qr_modo') === 'painel') { if (lerAcesso(EV) && !ler('painel_pin')) guardar('painel_pin', lerAcesso(EV).pin); location.replace('painel/'); return; }
     mostrarEcra('ecraInicio');
   }
 
   function modoScanner() {
     if (estado.logo) { $('logoPin').src = estado.logo; $('logoPin').classList.remove('escondido'); }
+    // Sem PIN nesta sessão: o acesso guardado da equipa (ou o PIN que o painel passou) entra sozinho
+    var ac = lerAcesso(EV);
+    if (!estado.pin && ac) { estado.pin = ac.pin; if (ac.porta && !estado.porta) estado.porta = ac.porta; }
     $('porta').value = estado.porta;
-    if (estado.pin && estado.lista.length) { abrirScanner(); actualizarLista(); }
+    marcarVoltaPainel();
+    if (estado.pin && estado.lista.length && ler('qr_pin_ultimo') === estado.pin) { abrirScanner(); actualizarLista(); }
+    else if (estado.pin) { mostrarEcra('ecraPin'); $('pin').value = estado.pin; entrar(estado.pin, estado.porta); }
     else mostrarEcra('ecraPin');
   }
+  /* Quem veio do painel (administração ou coordenação) volta ao painel em vez de sair */
+  function doPainel() { try { return sessionStorage.getItem(chave('painel_pin')) || (lerAcesso(EV) && lerAcesso(EV).papel !== 'Porta' ? 'acesso' : ''); } catch (e) { return ''; } }
+  function marcarVoltaPainel() { $('btnSair').textContent = doPainel() ? '‹ Voltar ao painel' : 'Sair'; }
 
   /* ================= entrar ================= */
   $('btnEntrar').onclick = function () { entrar($('pin').value.trim(), $('porta').value.trim()); };
@@ -925,7 +1052,9 @@
   }
 
   $('btnSair').onclick = function () {
+    if (doPainel()) { desligarCamara(); guardar('qr_modo', 'painel'); location.href = 'painel/' + (EV ? '?e=' + EV : ''); return; }
     if (estado.fila.length && !confirm('Há ' + estado.fila.length + ' entrada(s) por enviar. Se sair, ficam guardadas neste telemóvel e são enviadas quando voltar a entrar. Sair?')) return;
+    if (EV) guardarAcesso(EV, null); // a porta saiu do evento: o acesso deixa de ficar guardado
     sair();
   };
   function sair() {

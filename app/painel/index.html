@@ -278,6 +278,7 @@
   .caixa-marca { display: flex !important; align-items: center; gap: 8px !important; font-size: 13.5px !important; color: var(--texto) !important; }
   .caixa-marca input { width: auto !important; }
   .sub2.erro2 { color: #fca5a5; }
+  .nota2.erro2 { color: #fca5a5; }
   .cfg-botoes { grid-template-columns: 1fr 1fr; margin-top: 16px; }
   .cfg-botoes button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); }
   .ficha .qrbox { text-align: center; margin: 4px 0 14px; }
@@ -636,7 +637,7 @@
     if (aVerificar) return;
     estadoEntrar(true); $('erroPin').textContent = '';
     servidor('entrarPainel', p).then(function (r) {
-      if (!r || !r.ok) { pinErrado((window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'PIN errado.'); guardar('painel_pin', ''); return; }
+      if (!r || !r.ok) { pinErrado((window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'PIN errado.'); guardar('painel_pin', ''); if ((acessoGuardado() || {}).pin === p) esquecerAcesso(); return; }
       estadoEntrar(false);
       pin = p; guardar('painel_pin', p); guardar('qr_modo', 'painel');
       niveis = r.niveis || niveis;
@@ -667,12 +668,21 @@
   /* Teste grátis: 5 convites. Pedir um pacote activa este mesmo evento (o email vai com o código) */
   function faixaTeste(on, r) {
     var f = $('faixaTeste'); f.classList.toggle('escondido', !on); if (!on) return;
-    var corpo = 'Olá, equipa RASTAG.\n\nQuero activar um pacote neste evento, que estou a testar:\n\n' +
-      'Evento: ' + (r.evento || '') + '\nCódigo do evento: ' + EV + '\n\nPacote (Essencial, Profissional ou Premium): \nNúmero de convidados: \n\nObrigado.';
-    f.innerHTML = '<div><b>Teste grátis.</b> Este evento tem ' + (limite || 5) + ' convites. Quando quiser avançar, peça um pacote e activamos este mesmo evento, sem perder nada.</div>' +
-      '<a id="btnPedirPacote" href="mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: activar pacote no evento ' + EV) + '&body=' + encodeURIComponent(corpo) + '">Pedir um pacote</a>';
-    // A equipa RASTAG recebe logo um aviso no telemóvel (o email segue na mesma)
-    $('btnPedirPacote').addEventListener('click', function () { servidor('pedidoPacote', pin, {}).catch(function () {}); });
+    f.innerHTML = '<div><b>Teste grátis.</b> Este evento tem ' + (limite || 5) + ' convites. Quando quiser avançar, escolha um pacote e activamos este mesmo evento, sem perder nada.</div>' +
+      '<a id="btnPedirPacote" href="' + linkPacotes('') + '">Ver pacotes</a>';
+  }
+  function linkPacotes(motivo) { return '../?pacotes=' + encodeURIComponent(EV) + (motivo ? '&m=' + motivo : ''); }
+  /* Limite de convites: avisa logo, antes de preencher o formulário, com o caminho para os pacotes */
+  function usadosAgora() { return dados ? dados.usados : (CFG ? CFG.convidados : 0); }
+  function cheio() { return !!limite && usadosAgora() >= limite; }
+  function avisoLimite() {
+    var teste = !$('faixaTeste').classList.contains('escondido');
+    abrirModal('<div class="cab"><h3>Chegou ao limite</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<p class="sub2" style="font-size:15px;line-height:1.5">' + (teste ? 'O teste grátis tem ' + limite + ' convites e já os usou todos.' : 'Este evento tem ' + limite + ' convites e já os usou todos.') +
+      ' Para juntar mais convidados, escolha um pacote. Activamos este mesmo evento, sem perder nada.</p>' +
+      '<div class="botoes"><button id="btnVerPacotes">Ver pacotes</button><button class="seg" id="btnAgoraNao">Agora não</button></div>');
+    $('btnVerPacotes').onclick = function () { location.href = linkPacotes('limite'); };
+    $('btnAgoraNao').onclick = fecharFicha;
   }
 
   /* ---------- dados ---------- */
@@ -1103,16 +1113,29 @@
       itens.push(['⚿', 'Acessos da equipa', simples ? '1 coordenador e as portas' : 'PINs das portas e da coordenação', function () { $('btnAcessos').click(); }]);
     }
     if (!sessao.generico) itens.push(['✱', 'Mudar o meu PIN', '', function () { $('btnMeuPin').click(); }]);
-    itens.push(['⌗', 'Abrir o scanner', 'Validar convites neste telemóvel', function () { guardar('qr_modo', 'scanner'); location.href = '../' + (EV ? '?e=' + EV : ''); }]);
+    itens.push(['⌗', 'Abrir o scanner', 'Validar convites neste telemóvel', abrirScanner]);
     // "Os meus eventos" fica sempre em primeiro lugar
     if ((function () { try { return sessionStorage.getItem('rastag_conta_pin') || localStorage.getItem('rastag_conta_token') || ''; } catch (e) { return ''; } })()) itens.unshift(['▤', 'Os meus eventos', 'Voltar à lista dos eventos', function () { guardar('qr_modo', ''); location.href = '../'; }]);
     $('secMais').innerHTML = '<h2 style="font-size:22px;margin:4px 0 12px">Mais</h2><div class="cartao">' + $('quemSou2').innerHTML + '</div>' +
       '<div class="menu">' + itens.map(function (x, i) { return '<button data-mi="' + i + '"><span class="ic">' + x[0] + '</span><span class="t">' + esc(x[1]) + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span><span class="seta">›</span></button>'; }).join('') + '</div>' +
       '<button class="sair" id="btnSairPainel">Sair deste evento</button>';
     Array.prototype.forEach.call($('secMais').querySelectorAll('[data-mi]'), function (b) { b.onclick = itens[+b.getAttribute('data-mi')][3]; });
-    $('btnSairPainel').onclick = function () { guardar('painel_pin', ''); guardar('qr_modo', ''); location.href = '../'; };
+    $('btnSairPainel').onclick = function () { guardar('painel_pin', ''); guardar('qr_modo', ''); esquecerAcesso(); location.href = '../'; };
   }
   function lerGeral(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  /* O scanner abre já dentro do evento, com o PIN desta sessão: sem escolher opções nem escrever código */
+  function abrirScanner() {
+    try {
+      sessionStorage.setItem(EV + ':qr_pin', pin);
+      localStorage.setItem(EV + ':qr_modo', 'scanner');
+      localStorage.setItem(EV + ':qr_porta', (sessao && sessao.nome) || 'Coordenação');
+      localStorage.setItem('rastag_ev', EV);
+    } catch (e) {}
+    location.href = '../?e=' + encodeURIComponent(EV) + '&scanner';
+  }
+  function temConta() { try { return !!(sessionStorage.getItem('rastag_conta_pin') || localStorage.getItem('rastag_conta_token')); } catch (e) { return false; } }
+  function acessoGuardado() { try { return JSON.parse(localStorage.getItem('rastag_acesso:' + EV) || 'null'); } catch (e) { return null; } }
+  function esquecerAcesso() { try { localStorage.removeItem('rastag_acesso:' + EV); } catch (e) {} }
 
   /* ---------- relatório ---------- */
   var relatorio = null;
@@ -1258,6 +1281,7 @@
 
   $('btnNovoConvite').onclick = function () { formConvite(); };
   function formConvite(msg) {
+    if (cheio()) { avisoLimite(); return; }
     if (simples) { formConviteSimples(msg); return; }
     var nv = (niveis || []).map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i === niveis.length - 1 ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(n) + '</option>'; }).join('');
     abrirModal('<div class="cab"><h3>Novo convite</h3><button class="fechar" id="btnFechar">×</button></div>' +
@@ -1295,6 +1319,7 @@
       servidor('convidadoNovo', pin, { dados: { nome: v('nNome'), cargo: v('nCargo'), empresa: v('nEmpresa'), tratamento: v('nTrat'), categoria: v('nCat'),
         nivel: v('nNivel'), acompanhantes: v('nAcomp'), telefone: v('nTel'), email: v('nEmail'), zona: v('nZona'), mesa: v('nMesa'),
         instrucao: v('nInstr'), avisar: v('nAvisar') } }).then(function (r) {
+        if (r && r.limiteAtingido) { avisoLimite(); return; }
         if (!r || !r.ok) { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha((r && r.erro) || 'Não foi possível criar.', true); return; }
         // Abre a ficha do convidado novo, já com o QR e o botão de partilhar o convite
         var comFoto = fotoNova ? enviarFoto(r.codigo, fotoNova).catch(function () {}) : Promise.resolve();
@@ -1320,7 +1345,9 @@
       var v = function (id) { return $(id).value.trim(); };
       if (!v('nNome')) { mensagemFicha('Escreva o nome do convidado.', true); return; }
       var b = $('btnCriar'); b.disabled = true; b.textContent = 'A criar...';
+      if (cheio()) { avisoLimite(); return; }
       servidor('convidadoNovo', pin, { dados: { nome: v('nNome'), empresa: v('nEmpresa'), nivel: v('nNivel') } }).then(function (r) {
+        if (r && r.limiteAtingido) { avisoLimite(); return; }
         if (!r || !r.ok) { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha((r && r.erro) || 'Não foi possível criar.', true); return; }
         return actualizar(true).then(function () { abrirFicha(r.codigo); verQR = true; desenharFicha('Convite criado. Partilhe-o com o convidado.'); });
       }).catch(function () { b.disabled = false; b.textContent = 'Criar convite'; mensagemFicha('Sem ligação. Tente de novo.', true); });
@@ -1513,10 +1540,10 @@
     if ($('btnMaisNivel')) $('btnMaisNivel').onclick = function () { lerNiveisEd(); nivEdN = Math.min(7, n() + 1); desenharConfig(); };
     if ($('btnMenosNivel')) $('btnMenosNivel').onclick = function () { lerNiveisEd(); nivEdN = Math.max(1, n() - 1); desenharConfig(); };
   }
+  /* Localização: só o link (Google Maps ou outro). Sem mapa dentro da app: no iPhone abria por cima e prendia o ecrã. */
   function campoMapa(c) {
-    return '<label>Localização (botão "Como chegar" do ingresso)<input id="cMapa" autocomplete="off" value="' + esc(c.mapa || '') + '" placeholder="Cole o link do Google Maps ou escreva a morada"></label>' +
+    return '<label>Link da localização (botão "Como chegar" do convite)<input id="cMapa" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(c.mapa || '') + '" placeholder="https://maps.app.goo.gl/..."></label>' +
       '<p class="nota2">No Google Maps: procure o local, toque em <b>Partilhar</b> e em <b>Copiar link</b>. Depois cole aqui.</p>' +
-      '<div class="duas2"><button type="button" class="seg" id="btnProcurarMapa">Procurar no Google Maps</button><span></span></div>' +
       '<div class="mapa-previa" id="mapaPrevia"></div>';
   }
   function consultaMapa(txt) {
@@ -1530,21 +1557,13 @@
   }
   function ligarMapa() {
     if (!$('cMapa')) return;
-    var pausa = null;
     var mostrar = function () {
-      var txt = $('cMapa').value.trim(), q = consultaMapa(txt) || '';
-      if (!txt) q = [$('cLocal') ? $('cLocal').value.trim() : '', $('cMorada') ? $('cMorada').value.trim() : ''].filter(Boolean).join(', ');
-      var alvo = $('mapaPrevia');
-      if (consultaMapa(txt) === null) { alvo.innerHTML = '<p class="nota2">Link guardado. O botão "Como chegar" abre este sítio no Google Maps. <a href="' + esc(txt) + '" target="_blank" rel="noopener">Testar o link</a></p>'; return; }
-      alvo.innerHTML = q ? '<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&z=15&output=embed" title="Mapa"></iframe>' +
-        (txt ? '' : '<p class="nota2">Sem link, o botão procura o local e a morada. Confirme que o mapa mostra o sítio certo.</p>') : '';
+      var txt = $('cMapa').value.trim(), alvo = $('mapaPrevia');
+      if (!txt) { alvo.innerHTML = '<p class="nota2">Sem link, o convite não mostra o botão "Como chegar".</p>'; return; }
+      if (!/^https?:\/\/\S+\.\S+/i.test(txt)) { alvo.innerHTML = '<p class="nota2 erro2">Isto não parece um link. Cole o link copiado do Google Maps (começa por https://).</p>'; return; }
+      alvo.innerHTML = '<p class="nota2">O convidado toca em "Como chegar" e abre este link. <a href="' + esc(txt) + '" target="_blank" rel="noopener">Abrir o link</a></p>';
     };
-    var depois = function () { clearTimeout(pausa); pausa = setTimeout(mostrar, 700); };
-    ['cMapa', 'cLocal', 'cMorada'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', depois); });
-    $('btnProcurarMapa').onclick = function () {
-      var q = [$('cLocal') ? $('cLocal').value.trim() : '', $('cMorada') ? $('cMorada').value.trim() : ''].filter(Boolean).join(', ') || 'Luanda';
-      window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank', 'noopener');
-    };
+    $('cMapa').addEventListener('input', mostrar);
     mostrar();
   }
 
@@ -1556,9 +1575,11 @@
     var juntar = function () {
       var nome = $('mNome').value.trim(), m = $('msgUm');
       if (!nome) { m.textContent = 'Escreva o nome.'; m.classList.add('erro2'); $('mNome').focus(); return; }
+      if (cheio()) { avisoLimite(); return; }
       var b = $('btnJuntarUm'); b.disabled = true; b.textContent = 'A juntar...'; m.textContent = ''; m.classList.remove('erro2');
       servidor('convidadoNovo', pin, { dados: { nome: nome, empresa: $('mEmpresa').value.trim(), nivel: $('mNivel').value } }).then(function (r) {
         b.disabled = false; b.textContent = 'Juntar convidado';
+        if (r && r.limiteAtingido) { avisoLimite(); return; }
         if (!r || !r.ok) { m.textContent = (r && r.erro) || 'Não foi possível juntar.'; m.classList.add('erro2'); return; }
         CFG.convidados = r.usados; juntadosAgora.unshift({ nome: nome, empresa: $('mEmpresa').value.trim(), vip: $('mNivel').value === '1' });
         m.textContent = nome + ' juntado. ' + r.usados + (r.limite ? ' de ' + r.limite : '') + ' convites usados.';
@@ -1660,7 +1681,7 @@
   function normal(s) { return String(s == null ? '' : s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); }
   function ligarImportar() {
     listaLida = null;
-    $('btnFicheiro').onclick = function () { $('fLista').click(); };
+    $('btnFicheiro').onclick = function () { if (cheio()) { avisoLimite(); return; } $('fLista').click(); };
     // Modelo em Excel (.xlsx) com os níveis deste evento; se o Excel não carregar, sai em CSV
     $('btnModelo').onclick = function () {
       var bt = $('btnModelo'); bt.disabled = true; bt.textContent = 'A preparar...';
@@ -1737,7 +1758,7 @@
         CFG.convidados = r.usados;
         var partes = [r.importados + ' convidado(s) importado(s).'];
         if (r.repetidos) partes.push(r.repetidos + ' já estavam na lista.');
-        if (r.foraDoLimite) partes.push(r.foraDoLimite + ' ficaram de fora por causa do limite do pacote.');
+        if (r.foraDoLimite) partes.push(r.foraDoLimite + ' ficaram de fora por causa do limite de convites. Para os juntar, escolha um pacote em "Ver pacotes".');
         if (r.avisoLugares) partes.push('Lugares: ' + r.avisoLugares);
         actualizar(true);
         desenharConfig(partes.join(' '));
@@ -1779,12 +1800,19 @@
   }
   function formAcesso() {
     abrirModal('<div class="cab"><h3>Novo acesso</h3><button class="fechar" id="btnFechar">×</button></div>' +
-      '<div class="form"><label>Nome da pessoa ou da porta *<input id="aNome" autocomplete="off" placeholder="Ex.: Porta principal, ou Elisabeth"></label>' +
-      '<label>Papel<select id="aPapel"><option value="Porta">Porta: só o scanner</option><option value="Coordenação">' + (simples ? 'Coordenador: scanner, painel e avisos dos VIP' : 'Coordenação: scanner, painel e avisos') + '</option>' + (simples ? '' : '<option value="Administração">Administração: tudo, incluindo convites e acessos</option>') + '</select></label>' +
+      '<div class="form"><label>Papel<select id="aPapel"><option value="Porta">Porta: só o scanner</option><option value="Coordenação">' + (simples ? 'Coordenador: scanner, painel e avisos dos VIP' : 'Coordenação: scanner, painel e avisos') + '</option>' + (simples ? '' : '<option value="Administração">Administração: tudo, incluindo convites e acessos</option>') + '</select></label>' +
+      '<label><span id="aNomeRot">Nome da porta ou da entrada *</span><input id="aNome" autocomplete="off" placeholder="Ex.: Porta 1"></label>' +
+      '<p class="nota2" id="aNomeNota">Quem receber o convite escreve o seu nome quando o aceitar.</p>' +
       '<div class="so-completo"><label>Função (opcional)<input id="aFuncao" autocomplete="off" placeholder="Ex.: Protocolo"></label>' +
       '<p class="nota2">A função serve para os avisos: "Avisar nível 2: Protocolo" avisa todas as pessoas com essa função.</p></div>' +
       '<div class="botoes"><button id="btnCriarAcesso">Criar acesso</button><button class="seg" id="btnVoltarAcessos">Voltar</button></div><div class="msg" id="msgFicha"></div></div>');
     $('btnVoltarAcessos').onclick = function () { listaAcessos(); };
+    $('aPapel').onchange = function () {
+      var porta = this.value === 'Porta';
+      $('aNomeRot').textContent = porta ? 'Nome da porta ou da entrada *' : 'Nome da pessoa *';
+      $('aNome').placeholder = porta ? 'Ex.: Porta 1' : 'Ex.: Ana Lopes';
+      $('aNomeNota').textContent = porta ? 'Quem receber o convite escreve o seu nome quando o aceitar.' : (simples ? 'É o nome que recebe os avisos dos VIP.' : 'É o nome que aparece no painel e nos avisos.');
+    };
     $('btnCriarAcesso').onclick = function () {
       var b = this; b.disabled = true;
       servidor('acessoNovo', pin, { nome: $('aNome').value.trim(), papel: $('aPapel').value, funcao: $('aFuncao').value.trim() }).then(function (r) {
@@ -1807,7 +1835,7 @@
     var ev = $('evento').textContent;
     var papel = a.papel === 'Porta' ? 'na ' + a.nome : a.papel === 'Coordenação' ? 'na coordenação' : 'na administração';
     var texto = 'Olá. Foi convidado para trabalhar ' + papel + (ev ? ' do evento ' + ev : '') + ', com o RASTAG.\n\n' +
-      'Toque para aceitar e entrar:\n' + linkConviteEquipa(a) + '\n\nSe a app pedir o PIN: ' + a.pin;
+      'Toque para aceitar e entrar:\n' + linkConviteEquipa(a) + '\n\nNa app RASTAG (ou noutro telemóvel), em "Equipa de um evento":\nCódigo do evento: ' + EV + '\nPIN: ' + a.pin;
     if (navigator.share) navigator.share({ text: texto }).catch(function () {});
     else (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () { mensagemFicha('Mensagem copiada.'); }, function () { prompt('Copie:', texto); });
   }
@@ -1947,13 +1975,15 @@
     return (m ? m[0] : 'Navegador') + (instalada ? ' (app)' : '');
   }
 
+  // Início: o cliente volta aos seus eventos; a equipa (sem conta) vai às opções deste evento
   Array.prototype.forEach.call(document.querySelectorAll('[data-inicio]'), function (b) {
-    b.onclick = function () { guardar('qr_modo', ''); location.href = '../'; };
+    b.onclick = function () { guardar('qr_modo', ''); location.href = temConta() || !EV ? '../' : '../?e=' + encodeURIComponent(EV) + '&inicio'; };
   });
 
   $('formPin').addEventListener('submit', function (e) { e.preventDefault(); });
   $('utilPin').value = 'RASTAG Painel ' + (EV || '');
-  var guardado = ler('painel_pin');
+  // A equipa que aceitou o convite neste telemóvel entra sozinha (o acesso fica guardado até sair do evento)
+  var guardado = ler('painel_pin') || ((acessoGuardado() || {}).papel !== 'Porta' && (acessoGuardado() || {}).pin) || '';
   if (guardado) entrar(guardado);
 })();
 </script>

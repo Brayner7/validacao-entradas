@@ -79,6 +79,22 @@
   .ev-li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linha); cursor: pointer; }
   .ev-li:last-child { border-bottom: 0; }
   .dar { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: end; }
+  /* Separadores: Clientes e pedidos | Relatório */
+  .abas-r { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--vidro); border: 1px solid var(--linha); margin-bottom: 18px; }
+  .abas-r button { background: none; color: var(--suave); padding: 9px 16px; font-size: 14px; }
+  .abas-r button.on { background: var(--texto); color: #120a3a; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { padding: 16px; border-radius: 18px; background: var(--vidro); border: 1px solid var(--linha); }
+  .kpi small { display: block; font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+  .kpi b { display: block; font-size: 32px; letter-spacing: -.02em; margin-top: 6px; }
+  .kpi span { font-size: 12.5px; color: var(--suave); }
+  .pacs { display: grid; gap: 12px; }
+  .pac-l { display: grid; grid-template-columns: 120px 1fr 44px; gap: 12px; align-items: center; font-size: 14px; }
+  .pac-l .tr { height: 10px; border-radius: 10px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .pac-l .tr i { display: block; height: 100%; border-radius: 10px; }
+  .pac-l b { text-align: right; }
+  .rel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .rel-grid .caixa { margin: 0; }
   /* Telemóvel: tabelas em cartões, botões mais pequenos */
   @media (max-width: 760px) {
     main { padding: 18px 14px 50px; }
@@ -147,6 +163,9 @@
       <div class="acoes"><button id="btnCriarCliente">Criar cliente</button><button class="seg" id="btnCancelarCliente">Cancelar</button></div>
       <div class="erro" id="erroCliente"></div>
     </div>
+    <div class="abas-r"><button class="on" data-ab="lista">Clientes e pedidos</button><button data-ab="rel">Relatório</button></div>
+    <div id="secRel" class="esc"><p class="nota">A carregar...</p></div>
+    <div id="secLista">
     <div class="caixa" id="caixaPedidos">
       <div class="cab-ped"><h2>Pedidos de pacote</h2><button class="seg" id="btnAvisos">Receber avisos neste telemóvel</button></div>
       <div class="nota" id="notaAvisos"></div>
@@ -156,6 +175,7 @@
     <div class="cartoes" id="listaClientes"></div>
     <h2>Eventos</h2>
     <div class="caixa"><table id="tabelaEventos"><thead><tr><th>Código</th><th>Cliente</th><th>Evento</th><th>Data</th><th>Limite</th><th>Estado</th></tr></thead><tbody id="tabela"></tbody></table></div>
+    </div>
   </section>
 
   <section id="ecraCliente" class="esc">
@@ -231,13 +251,50 @@
       clientes = r.clientes; eventos = r.eventos; lista(); desenharClientes();
     });
   }
+  /* ---------- Relatório: contas criadas, pedidos e contas a usar um pacote, por pacote ---------- */
+  var CORES_PAC = { Experimental: '#a49dc8', Essencial: '#c4b5ff', Profissional: '#7c5cff', Premium: '#f3c46b' };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ab]'), function (b) {
+    b.onclick = function () {
+      var rel = b.getAttribute('data-ab') === 'rel';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ab]'), function (x) { x.classList.toggle('on', x === b); });
+      $('secRel').classList.toggle('esc', !rel); $('secLista').classList.toggle('esc', rel);
+      if (rel) carregarRelatorio();
+    };
+  });
+  function barras(titulo, porPacote, total, extra) {
+    var max = Math.max(1, Math.max.apply(null, Object.keys(porPacote).map(function (k) { return porPacote[k]; })));
+    return '<div class="caixa"><h2>' + esc(titulo) + '</h2><div class="pacs">' + Object.keys(porPacote).map(function (k) {
+      return '<div class="pac-l"><span>' + esc(k) + '</span><div class="tr"><i style="width:' + Math.round(porPacote[k] / max * 100) + '%;background:' + (CORES_PAC[k] || '#c4b5ff') + '"></i></div><b>' + porPacote[k] + '</b></div>';
+    }).join('') + (extra || '') + '</div><p class="nota" style="margin:12px 0 0">Total: ' + total + '</p></div>';
+  }
+  function carregarRelatorio() {
+    $('secRel').innerHTML = '<p class="nota">A carregar...</p>';
+    pedir({ accao: 'rastagResumo' }).then(function (r) {
+      if (!r || !r.ok) { $('secRel').innerHTML = '<p class="erro">' + esc((r && r.erro) || 'Não foi possível carregar.') + '</p>'; return; }
+      var c = r.contas, p = r.pedidos;
+      var pedPac = { Essencial: p.porPacote.Essencial, Profissional: p.porPacote.Profissional, Premium: p.porPacote.Premium };
+      $('secRel').innerHTML =
+        '<div class="kpis">' +
+          '<div class="kpi"><small>Contas criadas</small><b>' + c.total + '</b><span>' + c.ultimos7 + ' nos últimos 7 dias · ' + c.ultimos30 + ' em 30</span></div>' +
+          '<div class="kpi"><small>Pediram pacote</small><b>' + p.contas + '</b><span>' + p.total + ' pedido(s), ' + p.novos + ' por tratar</span></div>' +
+          '<div class="kpi"><small>A usar um pacote</small><b>' + r.aUsar + '</b><span>Essencial, Profissional ou Premium</span></div>' +
+          '<div class="kpi"><small>Só experimental</small><b>' + c.porPacote.Experimental + '</b><span>Teste grátis de 5 convites</span></div>' +
+        '</div>' +
+        '<div class="rel-grid">' +
+          barras('Contas por pacote', c.porPacote, c.total) +
+          barras('Pedidos de pacote', pedPac, p.total, p.semPacote ? '<p class="nota" style="margin:0">Sem pacote indicado (pedidos antigos): ' + p.semPacote + '</p>' : '') +
+          barras('Eventos por pacote', r.eventos.porPacote, r.eventos.total) +
+        '</div>' +
+        '<p class="nota" style="margin-top:12px">Cada conta conta uma vez, pelo pacote mais alto que tem. Sem pacote activado é Experimental.</p>';
+    }).catch(function () { $('secRel').innerHTML = '<p class="erro">Sem ligação.</p>'; });
+  }
   function usadosDe(conta) { return eventos.filter(function (e) { return e.conta === conta; }).length; }
   function desenharClientes() {
     $('listaClientes').innerHTML = clientes.length ? clientes.slice().reverse().map(function (c) {
       var u = usadosDe(c.conta);
       return '<button class="cartao" data-cli="' + esc(c.conta) + '"><b>' + esc(c.nome) + '</b>' +
         '<div class="linha2"><span>' + u + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + ' evento(s)</span>' +
-        (c.pacote ? '<span class="pill ouro">próximo: ' + esc(c.pacote) + '</span>' : (c.email && u <= 1 ? '<span class="pill">Teste</span>' : '')) + '</div>' +
+        (c.pacote ? '<span class="pill ouro">próximo: ' + esc(c.pacote) + '</span>' : (c.email && u <= 1 ? '<span class="pill">Experimental</span>' : '')) + '</div>' +
         '<div class="linha2">' + esc(c.telefone || c.contacto || '') + '</div></button>';
     }).join('') : '<p class="nota">Ainda não há clientes.</p>';
     $('nConta').innerHTML = '<option value="">Escolha o cliente</option>' + clientes.map(function (c) { return '<option value="' + esc(c.conta) + '">' + esc(c.nome) + '</option>'; }).join('');
