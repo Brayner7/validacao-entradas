@@ -795,7 +795,7 @@
     fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'conviteEquipa', ev: c, pin: p }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) { volta(r && r.erro === 'evento' ? 'Não há nenhum evento com este código.' : r && r.erro === 'terminado' ? 'Este evento já terminou.' : (window.RASTAG_UI && RASTAG_UI.bloqueio(r)) || 'O código do evento ou o PIN não estão certos.'); var i = $('pinEquipa'); i.value = ''; i.classList.remove('abanar'); void i.offsetWidth; i.classList.add('abanar'); return; }
       guardarAcesso(c, { pin: p, papel: r.papel, porta: r.papel === 'Porta' ? (r.nome || 'Porta') : '', evento: r.evento || '' });
-      irComAcesso(c);
+      irComAcesso(c, true);
     }).catch(function () { volta('Sem ligação. Tente de novo.'); });
   };
   $('codigoEvento').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pinEquipa').focus(); } });
@@ -809,8 +809,10 @@
   function algumAcesso() {
     try { var ks = Object.keys(localStorage).filter(function (k) { return k.indexOf('rastag_acesso:') === 0; }); return ks.length ? ks[ks.length - 1].slice(14) : ''; } catch (e) { return ''; }
   }
-  function irComAcesso(cod) {
+  function irComAcesso(cod, pedirAvisos) {
     var a = lerAcesso(cod); if (!a) return false;
+    // Coordenação e administração que acabaram de entrar: o painel abre com o ecrã para activar os avisos
+    if (pedirAvisos && a.papel !== 'Porta') { try { sessionStorage.setItem('rastag_pedir_avisos', cod); } catch (e) {} }
     try { localStorage.setItem('rastag_ev', cod); } catch (e) {}
     if (a.papel === 'Porta') {
       try { sessionStorage.setItem(cod + ':qr_pin', a.pin); localStorage.setItem(cod + ':qr_porta', a.porta || 'Porta'); localStorage.setItem(cod + ':qr_modo', 'scanner'); } catch (e) {}
@@ -883,6 +885,7 @@
           entrar(pinC, p);
         } else {
           if (EV) guardarAcesso(EV, { pin: pinC, papel: r.papel, porta: '', evento: r.evento || '' });
+          try { sessionStorage.setItem('rastag_pedir_avisos', EV); } catch (e) {}
           guardar('painel_pin', pinC); guardar('qr_modo', 'painel');
           location.href = 'painel/' + (EV ? '?e=' + EV : '');
         }

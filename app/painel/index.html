@@ -656,6 +656,7 @@
       $('ecraPainel').classList.remove('escondido');
       mostrarAvisos();
       confirmarToken();
+      ecraAvisos();
       // Este telemóvel está no painel: volta a receber os avisos
       if (ler('painel_avisos_token')) servidor('modo', p, { token: ler('painel_avisos_token'), modo: 'painel' }).catch(function () {});
       actualizar();
@@ -1925,6 +1926,35 @@
       '<div class="acoes"><select id="quemSou"><option value="">Quem é?</option>' + opcoes + '</select><button id="btnActivar">Activar avisos</button></div>');
     if (nome) $('quemSou').value = nome;
     $('btnActivar').onclick = activarAvisos;
+  }
+
+  /* Quem acabou de aceitar o convite (coordenação ou administração) vê logo um ecrã para activar os avisos.
+     O iPhone só deixa activar com um toque da pessoa; depois fica activo até ao fim do evento. */
+  function ecraAvisos() {
+    var pedido = ''; try { pedido = sessionStorage.getItem('rastag_pedir_avisos') || ''; sessionStorage.removeItem('rastag_pedir_avisos'); } catch (e) {}
+    if (pedido !== EV || !pushNoServidor) return;
+    if (suporta && Notification.permission === 'granted' && ler('painel_avisos_nome')) return; // já activos
+    if (suporta && Notification.permission === 'denied') return; // o cartão explica como desbloquear
+    var tit = '<div class="cab"><h3>Receber os avisos</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div style="display:grid;place-items:center;margin:6px 0 14px"><div style="width:64px;height:64px;border-radius:20px;background:rgba(124,92,255,.22);display:grid;place-items:center">' + SINO.replace('<svg ', '<svg width="30" height="30" ') + '</div></div>';
+    if (ios && !instalada) {
+      abrirModal(tit + '<p class="sub2" style="font-size:15px;line-height:1.5">Quando chega um convidado importante, o telemóvel avisa, mesmo bloqueado. No iPhone, os avisos só funcionam com a app no ecrã principal.</p>' +
+        '<ol class="sub2" style="font-size:14.5px;line-height:1.6;padding-left:20px;margin:0 0 12px"><li>Toque em <b>Partilhar</b> e em <b>Adicionar ao ecrã principal</b>.</li><li>Abra o RASTAG pelo ícone.</li><li>Em "Equipa de um evento", escreva o código <b>' + esc(EV) + '</b> e o seu PIN.</li><li>Toque em <b>Activar avisos</b>.</li></ol>' +
+        '<div class="botoes"><button id="btnPercebi">Percebi</button></div>');
+      $('btnPercebi').onclick = fecharFicha;
+      return;
+    }
+    if (!suporta) return;
+    abrirModal(tit + '<p class="sub2" style="font-size:15px;line-height:1.5">Quando chega um convidado importante, este telemóvel avisa, mesmo bloqueado. ' +
+      'Toque em <b>Activar avisos</b> e depois em <b>Permitir</b>.</p>' +
+      '<div class="botoes"><button id="btnActivarJa">Activar avisos</button><button class="seg" id="btnAgoraNaoAv">Agora não</button></div>');
+    $('btnAgoraNaoAv').onclick = fecharFicha;
+    $('btnActivarJa').onclick = function () {
+      fecharFicha();
+      if (!$('quemSou') || !$('quemSou').value) { mostrarAvisos('Escolha o seu nome e toque em "Activar avisos".'); $('avisos').scrollIntoView({ block: 'center' }); return; }
+      activarAvisos(); // pedido de autorização dentro do toque, como o iPhone exige
+      $('avisos').scrollIntoView({ block: 'center' });
+    };
   }
 
   function activarAvisos() {
