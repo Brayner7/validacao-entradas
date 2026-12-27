@@ -194,11 +194,13 @@
   .ficha .cab { display: flex; align-items: flex-start; gap: 12px; }
   .ficha .cab h3 { flex: 1; margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
   .ficha .cab .av-ficha { margin-bottom: 14px; }
-  .av-ficha { position: relative; width: 64px; height: 64px; flex: none; border-radius: 50%; background: rgba(255,255,255,.08); border: 2px solid var(--linha); display: grid; place-items: center; overflow: visible; }
+  .av-ficha { position: relative; width: 64px; height: 64px; flex: none; border-radius: 50%; background: rgba(139,116,255,.16); display: grid; place-items: center; overflow: visible; }
   .av-ficha img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-  .av-ficha span { font-weight: 800; font-size: 20px; color: var(--suave); }
-  .av-ficha .av-mudar { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 2px 8px; font-size: 10.5px; min-height: 0; white-space: nowrap; }
-  .ficha .cab .tirar-foto { display: block; margin-top: 6px; padding: 3px 10px; font-size: 11.5px; min-height: 0; }
+  .av-ficha svg.pessoa { width: 46%; height: 46%; fill: #a99bff; }
+  .av-ficha span { font-weight: 800; font-size: 20px; color: #a99bff; }
+  .av-ficha .av-mudar { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; background: #2a2358; border: 2px solid #120b33; display: grid; place-items: center; cursor: pointer; }
+  .av-ficha .av-mudar svg { width: 12px; height: 12px; stroke: #e9e5ff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ficha .cab .tirar-foto { display: block; margin-top: 4px; padding: 0; min-height: 0; background: none; border: 0; color: var(--suave); font-size: 12.5px; font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .foto-novo { display: flex; gap: 14px; align-items: center; margin-bottom: 6px; }
   .foto-novo .av-ficha { width: 56px; height: 56px; }
   input[type=date], input[type=time] { color-scheme: dark; min-height: 46px; }
@@ -568,6 +570,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script>
+  var PESSOA = '<svg class="pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 20.4c.8-4 4.2-6.4 8.2-6.4s7.4 2.4 8.2 6.4c.1.5-.3.9-.8.9H4.6c-.5 0-.9-.4-.8-.9z"/></svg>';
+  var CAMARA = '<svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var pin = '', niveis = ['Nível 1', 'Nível 2', 'Nível 3'];
@@ -860,10 +864,10 @@
         (l[16] ? '<div class="vazio" style="margin-top:6px">Avisar: ' + esc(l[16]) + '</div>' : '') + '</div>';
     }
     var foto = fotos[l[7]];
-    var av = '<div class="av-ficha">' + (foto ? '<img src="' + foto + '" alt="">' : '<span>' + esc(iniciaisDe(l[0])) + '</span>') +
-      (admin && !simples ? '<button class="av-mudar" data-op="foto" title="' + (l[18] ? 'Mudar a foto' : 'Pôr foto') + '">' + (l[18] ? 'Mudar' : '+ Foto') + '</button>' : '') + '</div>';
+    var av = '<div class="av-ficha">' + (foto ? '<img src="' + foto + '" alt="">' : PESSOA) +
+      (admin && !simples ? '<button class="av-mudar" data-op="foto" title="' + (l[18] ? 'Mudar a foto' : 'Pôr foto') + '" aria-label="' + (l[18] ? 'Mudar a foto' : 'Pôr foto') + '">' + CAMARA + '</button>' : '') + '</div>';
     $('caixaFicha').innerHTML =
-      '<div class="cab">' + av + '<h3>' + esc(l[0]) + tag(l[5]) + (admin && l[18] && !simples ? '<button class="seg tirar-foto" data-op="semFoto">Tirar a foto</button>' : '') + '</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div class="cab">' + av + '<h3>' + esc(l[0]) + tag(l[5]) + (admin && l[18] && !simples ? '<button class="tirar-foto" data-op="semFoto">Remover foto</button>' : '') + '</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="sub2">' + esc([l[6], l[10]].filter(Boolean).join(', ')) + '</div>' +
       (dadosF.length ? '<div class="dados">' + dadosF.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' : '<div style="height:14px"></div>') +
       situacao + (simples ? '' : instr) + qr + '<div class="botoes">' + botoes + '</div><div class="msg' + (erro ? ' erro2' : '') + '" id="msgFicha">' + esc(msg || '') + '</div>';
@@ -935,7 +939,7 @@
     if (op === 'qr') { verQR = !verQR; desenharFicha(); return; }
     if (op === 'foto') { escolherFoto(l[7]); return; }
     if (op === 'semFoto') {
-      if (!confirm('Tirar a foto de ' + l[0] + '?')) return;
+      if (!confirm('Remover a foto de ' + l[0] + '?')) return;
       botao.disabled = true;
       enviarFoto(l[7], '').then(function () { desenharFicha('Foto tirada.'); }).catch(function (e) { desenharFicha(e.message || 'Sem ligação.', true); });
       return;
@@ -1259,7 +1263,7 @@
     abrirModal('<div class="cab"><h3>Novo convite</h3><button class="fechar" id="btnFechar">×</button></div>' +
       '<div class="sub2">' + (dados ? dados.usados + (limite ? ' de ' + limite : '') + ' convites usados' : '') + '</div>' +
       '<div class="form">' +
-      '<div class="foto-novo"><div class="av-ficha" id="nFotoVer"><span>+</span></div><div><button class="seg" id="btnNFoto" type="button">Pôr foto (opcional)</button><p class="nota2">A equipa da porta vê o rosto quando lê o convite.</p></div></div>' +
+      '<div class="foto-novo"><div class="av-ficha" id="nFotoVer">' + PESSOA + '</div><div><button class="seg" id="btnNFoto" type="button">Pôr foto (opcional)</button><p class="nota2">A equipa da porta vê o rosto quando lê o convite.</p></div></div>' +
       '<label>Nome *<input id="nNome" autocomplete="off" placeholder="Ex.: Dra. Ana Lopes"></label>' +
       '<div class="duas2"><label>Cargo<input id="nCargo" autocomplete="off"></label><label>Empresa<input id="nEmpresa" autocomplete="off"></label></div>' +
       '<div class="duas2"><label>Tratamento<input id="nTrat" autocomplete="off" placeholder="Ex.: Senhora Directora"></label><label>Categoria<input id="nCat" autocomplete="off" placeholder="Ex.: Parceiros"></label></div>' +
