@@ -446,22 +446,24 @@
     $('cliTitulo').textContent = c.nome;
     $('cliSub').textContent = c.conta + (c.criadoEm ? ' · desde ' + c.criadoEm : '');
     var tel = c.telefone || '', w = whats(tel);
+    var pedK = pedidoCartoes(conta);
     $('cliCorpo').innerHTML =
       '<div class="contactos">' + (tel ? '<a href="tel:' + esc(soDigitos(tel)) + '">Ligar</a>' : '') + (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
         (c.email ? '<a href="mailto:' + esc(c.email) + '">Email</a>' : '') + '</div>' +
       '<div class="grelha"><div><div class="nota">Telefone</div><b>' + esc(tel || '·') + '</b></div><div><div class="nota">Email</div><b>' + esc(c.email || '·') + '</b></div>' +
         (c.email ? '' : '<div><div class="nota">PIN da conta</div><b class="cod">' + esc(c.pin) + '</b></div>') +
-        '<div><div class="nota">Eventos</div><b>' + meus.length + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + '</b>' + (c.pacote ? '<div class="nota">próximo: ' + esc(c.pacote) + ' · ' + esc(c.limite || LIMITES[c.pacote] || '') + ' convites</div>' : '') + '</div></div>' +
+        '<div><div class="nota">Eventos</div><b>' + meus.length + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + '</b>' + (c.pacote ? '<div class="nota">próximo: ' + esc(c.pacote) + ' · ' + esc(c.limite || LIMITES[c.pacote] || '') + ' convites</div>' : '') + '</div>' +
+        '<div><div class="nota">Cartões</div><b>' + (c.cartoes ? (c.cartoesUsados || 0) + ' de ' + c.cartoes : 'Sem pacote') + '</b>' + (c.cartoesAte ? '<div class="nota">até ' + esc(c.cartoesAte) + '</div>' : '') + '</div></div>' +
       '<div class="ficha-sec"><h3>Eventos</h3>' + (meus.length ? meus.map(function (e) {
         return '<div class="ev-li" data-ev2="' + esc(e.codigo) + '"><div><b>' + esc(e.evento) + '</b><div class="nota">' + esc([e.codigo, e.data, e.pacote, e.limite ? e.limite + ' convites' : ''].filter(Boolean).join(' · ')) + '</div></div><span class="estado ' + esc(e.estado) + '">' + esc(e.estado) + '</span></div>';
       }).join('') : '<p class="nota">Ainda sem eventos.</p>') + '</div>' +
-      '<div class="ficha-sec"><h3>Pacote de eventos</h3><p class="nota">Para o evento que está a testar: abra-o acima, escolha o pacote e guarde. Para um evento novo: dê mais um evento.</p>' +
-        '<div class="dar"><label>Pacote<select id="fPac">' + opcoesPacote(c.pacote || 'Essencial') + '</select></label><label>Convites<input id="fLim" type="number" min="1" max="20000" value="' + (LIMITES[c.pacote || 'Essencial'] || 150) + '"></label><button id="fDar">Dar mais um evento</button></div></div>' +
-      '<div class="ficha-sec"><h3>Cartões de visita</h3>' + (c.cartoes
+      '<div class="ficha-sec"><h3>Cartões de visita</h3>' + (pedK ? '<p class="nota" style="color:var(--ouro,#f3c46b)">Pediu: <b>' + esc(pedK.pacote) + '</b> (' + esc(pedK.data) + ')</p>' : '') + (c.cartoes
           ? '<p class="nota">' + (c.cartoesUsados || 0) + ' de ' + c.cartoes + ' cartões em uso · válidos até <b>' + esc(c.cartoesAte || '·') + '</b></p>'
           : '<p class="nota">Sem pacote de cartões. Depois do pagamento, escolha quantos cartões e active: ficam válidos 1 ano a contar de hoje.</p>') +
-        '<div class="dar" style="grid-template-columns:100px 1fr' + (c.cartoes ? ' 1fr' : '') + '"><label>Cartões<select id="fKN">' + [1, 5, 10, 50].map(function (n) { return '<option' + ((c.cartoes || 10) === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+        '<div class="dar" style="grid-template-columns:100px 1fr' + (c.cartoes ? ' 1fr' : '') + '"><label>Cartões<select id="fKN">' + [1, 5, 10, 50].map(function (n) { return '<option' + ((pedK ? pedK.n : (c.cartoes || 10)) === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
         '<button id="fKAct">' + (c.cartoes ? 'Mudar a quantidade' : 'Activar pacote') + '</button>' + (c.cartoes ? '<button class="seg" id="fKRen">Renovar 1 ano</button>' : '') + '</div></div>' +
+      '<div class="ficha-sec"><h3>Pacote de eventos</h3><p class="nota">Para o evento que está a testar: abra-o acima, escolha o pacote e guarde. Para um evento novo: dê mais um evento.</p>' +
+        '<div class="dar"><label>Pacote<select id="fPac">' + opcoesPacote(c.pacote || 'Essencial') + '</select></label><label>Convites<input id="fLim" type="number" min="1" max="20000" value="' + (LIMITES[c.pacote || 'Essencial'] || 150) + '"></label><button id="fDar">Dar mais um evento</button></div></div>' +
       '<div class="ficha-sec"><h3>Apoio</h3><div class="acoes" style="margin-top:0">' +
         '<button class="seg" id="fComo">Entrar como este cliente</button>' +
         (c.email ? '<button class="seg" id="fSenha">Enviar link para nova palavra-passe</button>' : '<button class="seg" id="fMsg">Mensagem com o PIN</button><button class="seg" id="fNovoPin">Novo PIN</button>') +
@@ -484,7 +486,9 @@
       if (!confirm(q)) return;
       pedir({ accao: 'rastagCartoesConta', conta: conta, cartoes: n, renovar: !!renovar }).then(function (r) {
         if (!r.ok) { $('fMsgTxt').textContent = r.erro || 'Não foi possível.'; return; }
-        c.cartoes = r.cartoes; c.cartoesAte = r.ate; c.cartoesUsados = r.usados; abrirCliente(conta);
+        c.cartoes = r.cartoes; c.cartoesAte = r.ate; c.cartoesUsados = r.usados;
+        if (pedK && pedK.linha) pedir({ accao: 'rastagPedidoTratado', linha: pedK.linha }).then(carregarPedidos).catch(function () {});
+        abrirCliente(conta);
         $('fMsgTxt').innerHTML = '<span class="ok">Feito. ' + esc(r.cartoes) + ' cartões, válidos até ' + esc(r.ate) + '. O cliente já os pode criar na app, no separador Cartões.</span>';
       }).catch(function () { $('fMsgTxt').textContent = 'Sem ligação.'; });
     };
@@ -524,6 +528,12 @@
 
   /* Notificações (sino): pedidos de pacote e cartões a expirar. Fechar esconde-as em todos os aparelhos. */
   var notifs = [];
+  /* Pedido de cartões ainda por tratar desta conta: "Cartões Só o seu (1 cartão)", "Renovar Cartões Equipa (10 cartões)" */
+  function qtdCartoes(pac) { var m = String(pac || '').match(/\((?:até\s+)?(\d+)\s+cart/i); return m ? +m[1] : 0; }
+  function pedidoCartoes(conta) {
+    var x = notifs.filter(function (y) { return y.tipo === 'pedido' && y.novo && y.conta === conta && /cart(ão|ões)/i.test(y.pacote || ''); })[0];
+    return x ? { pacote: x.pacote, data: x.data, linha: x.linha, n: qtdCartoes(x.pacote) || 10, renovar: /^renovar/i.test(x.pacote) } : null;
+  }
   function carregarPedidos() {
     return pedir({ accao: 'rastagNotificacoes' }).then(function (r) {
       if (!r.ok) return;
@@ -556,10 +566,27 @@
           '<div class="nota">' + esc([x.data, tel, x.email].filter(Boolean).join(' · ')) + '</div>' +
           '<div class="acoes contactos" style="margin:4px 0 0">' + (tel ? '<a href="tel:' + esc(soDigitos(tel)) + '">Ligar</a>' : '') +
             (w2 ? '<a href="' + esc(w2) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+            (x.novo && x.conta && /cart(ão|ões)/i.test(x.pacote || '') ? '<button data-kact="' + esc(x.conta) + '" data-kn="' + (qtdCartoes(x.pacote) || 10) + '" data-kren="' + (/^renovar/i.test(x.pacote) ? 1 : '') + '" data-klinha="' + x.linha + '">' + (/^renovar/i.test(x.pacote) ? 'Renovar 1 ano' : 'Activar ' + (qtdCartoes(x.pacote) || 10) + ' cart' + (qtdCartoes(x.pacote) === 1 ? 'ão' : 'ões')) + '</button>' : '') +
             (x.conta ? '<button class="seg" data-pcli="' + esc(x.conta) + '">Abrir cliente</button>' : '') +
             (x.novo ? '<button class="seg" data-ptrat="' + x.linha + '">Marcar como tratado</button>' : '') + '</div></div>';
       }).join('') : '<p class="nota" style="padding:18px 0">Sem notificações.</p>';
       Array.prototype.forEach.call(document.querySelectorAll('[data-pcli]'), function (b) { b.onclick = function () { $('painelNotif').classList.add('esc'); abrirCliente(b.getAttribute('data-pcli')); }; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-kact]'), function (b) {
+        b.onclick = function () {
+          var conta = b.getAttribute('data-kact'), n = +b.getAttribute('data-kn'), ren = !!b.getAttribute('data-kren');
+          var cli = clientes.find(function (y) { return y.conta === conta; }) || {};
+          if (!confirm((ren ? 'Renovar por mais 1 ano os cartões de ' : 'Activar ' + n + ' cart' + (n === 1 ? 'ão' : 'ões') + ' para ') + (cli.nome || conta) + '? Faça-o depois de receber o pagamento.')) return;
+          b.disabled = true; b.textContent = 'A activar...';
+          pedir({ accao: 'rastagCartoesConta', conta: conta, cartoes: ren ? (cli.cartoes || n) : n, renovar: ren }).then(function (r) {
+            if (!r.ok) { b.disabled = false; b.textContent = 'Tentar de novo'; alert(r.erro || 'Não foi possível.'); return; }
+            cli.cartoes = r.cartoes; cli.cartoesAte = r.ate; cli.cartoesUsados = r.usados;
+            return pedir({ accao: 'rastagPedidoTratado', linha: b.getAttribute('data-klinha') }).then(function () {
+              carregarPedidos(); if (typeof desenharClientes === 'function' && clientes.length) desenharClientes();
+              alert('Feito. ' + r.cartoes + ' cart' + (r.cartoes === 1 ? 'ão' : 'ões') + ', válido' + (r.cartoes === 1 ? '' : 's') + ' até ' + r.ate + '. O cliente já pode criar no separador Cartões da app.');
+            });
+          }).catch(function () { b.disabled = false; b.textContent = 'Sem ligação'; });
+        };
+      });
       Array.prototype.forEach.call(document.querySelectorAll('[data-ptrat]'), function (b) {
         b.onclick = function () { b.disabled = true; pedir({ accao: 'rastagPedidoTratado', linha: b.getAttribute('data-ptrat') }).then(carregarPedidos); };
       });
@@ -586,6 +613,15 @@
     if (!p.classList.contains('esc') && !p.contains(e.target) && !$('sino').contains(e.target) && document.body.contains(e.target)) p.classList.add('esc');
   });
   setInterval(function () { if (pin && !document.hidden && $('ecraPin').classList.contains('esc')) carregarPedidos(); }, 120000);
+  /* Versão da área: a app instalada no telemóvel pode ficar aberta dias sem recarregar. Ao voltar ao ecrã,
+     compara com a versão publicada e recarrega (o PIN fica na sessão). Mudar VERSAO_AREA a cada publicação. */
+  var VERSAO_AREA = 'area-2026-12-28b';
+  function verVersao() {
+    fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); })
+      .then(function (t) { var m = t.match(/VERSAO_AREA = '([^']+)'/); if (m && m[1] !== VERSAO_AREA) location.reload(); }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) verVersao(); });
+  setTimeout(verVersao, 3000);
 
   /* Avisos no telemóvel (Firebase, como os avisos do painel). No iPhone, só com a área no ecrã principal. */
   var FIREBASE = {"apiKey": "AIzaSyCLn1fzQyssoKGalnFj6f9yq0Khk4fgZvs", "authDomain": "rastag-b1d87.firebaseapp.com", "projectId": "rastag-b1d87", "storageBucket": "rastag-b1d87.firebasestorage.app", "messagingSenderId": "75248415892", "appId": "1:75248415892:web:dde3d78607abc851cff081"};
