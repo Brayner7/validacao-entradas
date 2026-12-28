@@ -409,7 +409,7 @@
   <div class="seg-conta escondido" id="segPacotes"><button data-pac="eventos" class="on">Eventos</button><button data-pac="cartoes">Cartões de visita</button></div>
   <div class="texto" id="txtPacotes" style="margin:-4px 0 16px">Escolha o pacote para o seu evento.</div>
   <div id="listaPacotes"></div>
-  <p class="texto" style="text-align:center;font-size:13.5px;margin-top:14px">"Pedir orçamento" avisa a equipa RASTAG e abre o seu email com a mensagem pronta para geral@rastag.ao. Respondemos com a proposta e activamos o pacote depois do pagamento.</p>
+  <p class="texto" id="notaPacotes" style="text-align:center;font-size:13.5px;margin-top:14px">"Pedir orçamento" avisa a equipa RASTAG e abre o seu email com a mensagem pronta para geral@rastag.ao. Respondemos com a proposta e activamos o pacote depois do pagamento.</p>
 </section>
 
 <!-- Criar evento (pacote simples: nome, data, hora e local) -->
@@ -689,7 +689,7 @@
   function mostrarEventos(r) {
     $('nomeConta').textContent = 'Olá, ' + String(r.conta.nome || '').split(' ')[0];
     $('subConta').textContent = (r.eventos || []).length ? 'Os seus eventos' : (r.conta.email || r.conta.nome);
-    contaActual = r.conta || {}; podeCriarActual = !!r.podeCriar; eventosActuais = r.eventos || [];
+    contaActual = r.conta || {}; podeCriarActual = !!r.podeCriar; eventosActuais = r.eventos || []; if (r.pacotesAbertos != null) pacotesAbertos = !!r.pacotesAbertos;
     $('btnCriarEvento').classList.toggle('escondido', !(r.eventos || []).length || !lerG('rastag_conta_token'));
     // Conta experimental (sem pacote activado): atalho discreto para os pacotes, por baixo do "Criar evento"
     $('btnActualizarPac').classList.toggle('escondido', !lerG('rastag_conta_token') || !!contaActual.pacote);
@@ -750,6 +750,43 @@
     $('neNome').focus();
   }
   var contaActual = {}, podeCriarActual = false, eventosActuais = [];
+  /* Fase de teste: com os pacotes abertos, "Activar" dá logo o pacote (o servidor decide; a área RASTAG fecha) */
+  var pacotesAbertos = null, NOTA_PAC = '';
+  function verPacotesAbertos(depois) {
+    fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'pacotesAbertos' }), redirect: 'follow' }).then(function (r) { return r.json(); })
+      .then(function (r) { pacotesAbertos = !!(r && r.abertos); depois(); }).catch(function () { pacotesAbertos = false; });
+  }
+  /* Liga os botões dos pacotes. pedido(pac) devolve a promessa do servidor. */
+  function ligarPacotes(pedido) {
+    if (!NOTA_PAC) NOTA_PAC = $('notaPacotes').textContent;
+    $('notaPacotes').innerHTML = pacotesAbertos ? '<b>Fase de teste:</b> os pacotes estão abertos. Toque em "Activar" e fica logo com o pacote, sem pagamento.' : esc(NOTA_PAC);
+    Array.prototype.forEach.call($('listaPacotes').querySelectorAll('[data-pedido]'), function (a) {
+      var pac = a.getAttribute('data-pedido'), ok = $('listaPacotes').querySelector('[data-ok="' + pac + '"]');
+      if (!pacotesAbertos) {
+        a.addEventListener('click', function () { pedido(pac).then(function (r) { if (r && r.ok !== false && ok) ok.classList.remove('escondido'); }).catch(function () {}); });
+        return;
+      }
+      a.removeAttribute('href'); a.setAttribute('role', 'button'); a.textContent = 'Activar este pacote'; a.style.cursor = 'pointer';
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (a.getAttribute('data-ocupado')) return;
+        a.setAttribute('data-ocupado', '1'); a.textContent = 'A activar...';
+        pedido(pac).then(function (r) {
+          a.removeAttribute('data-ocupado');
+          if (!r || !r.ok) { a.textContent = 'Activar este pacote'; if (ok) { ok.textContent = (r && r.erro) || 'Não foi possível activar.'; ok.style.color = '#fca5a5'; ok.classList.remove('escondido'); } return; }
+          a.textContent = 'Activado';
+          if (ok) { ok.textContent = r.mensagem || 'Pacote activado.'; ok.style.color = ''; ok.classList.remove('escondido'); }
+          setTimeout(function () { depoisDeActivar(r); }, 1600);
+        }).catch(function () { a.removeAttribute('data-ocupado'); a.textContent = 'Activar este pacote'; if (ok) { ok.textContent = 'Sem ligação. Tente de novo.'; ok.classList.remove('escondido'); } });
+      });
+    });
+  }
+  function depoisDeActivar(r) {
+    if (!r || !r.activado) return;
+    if (r.tipo === 'cartoes') { cartoesDados = null; mostrarAba('cartoes'); mostrarEcra('ecraEventos'); return; }
+    if (r.tipo === 'evento' && pacotesDe) { location.href = 'painel/?e=' + encodeURIComponent(r.ev); return; }
+    abaConta = 'eventos'; entrarGuardado();
+  }
   function criarOuPacotes() { if (podeCriarActual) abrirNovoEvento(); else abrirPacotes('usado'); }
   $('btnCriarEvento').onclick = criarOuPacotes;
   $('btnActualizarPac').onclick = function () { abrirPacotes(''); };
@@ -762,6 +799,7 @@
      do teste) ou '' (o cliente quis ver). evCod: o evento de onde veio (o pedido vai com ele). */
   var pacotesDe = '';
   function abrirPacotes(motivo, evCod, aba) {
+    if (pacotesAbertos === null) verPacotesAbertos(function () { if (!$('ecraPacotes').classList.contains('escondido')) abrirPacotes(motivo, evCod, aba); });
     var c = contaActual || {};
     pacotesDe = evCod || '';
     var comConta = !!lerG('rastag_conta_token');
@@ -783,16 +821,11 @@
         '<a class="btn-pac" data-pedido="' + esc(p[0]) + '" href="' + link + '">Pedir orçamento</a></div>';
     }).join('');
     // Só aqui se pede: a equipa RASTAG recebe logo o aviso com o contacto e o email sai do telemóvel do cliente
-    Array.prototype.forEach.call($('listaPacotes').querySelectorAll('[data-pedido]'), function (a) {
-      a.addEventListener('click', function () {
-        var pac = a.getAttribute('data-pedido'), ok = $('listaPacotes').querySelector('[data-ok="' + pac + '"]');
-        var feito = function (r) { if (r && r.ok !== false && ok) ok.classList.remove('escondido'); };
-        if (lerG('rastag_conta_token')) pedirConta({ accao: 'contaPedido', pacote: pac, ev: cod, evento: ev.evento || '' }).then(feito).catch(function () {});
-        else if (cod) {
-          var pinP = ''; try { pinP = sessionStorage.getItem(cod + ':painel_pin') || (lerAcesso(cod) || {}).pin || ''; } catch (e) {}
-          if (pinP) fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'pedidoPacote', ev: cod, pin: pinP, pacote: pac }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(feito).catch(function () {});
-        }
-      });
+    ligarPacotes(function (pac) {
+      if (lerG('rastag_conta_token')) return pedirConta({ accao: 'contaPedido', pacote: pac, ev: cod, evento: ev.evento || '' });
+      var pinP = ''; try { pinP = sessionStorage.getItem(cod + ':painel_pin') || (lerAcesso(cod) || {}).pin || ''; } catch (e) {}
+      if (cod && pinP) return fetch(estado.servidor, { method: 'POST', body: JSON.stringify({ accao: 'pedidoPacote', ev: cod, pin: pinP, pacote: pac }), redirect: 'follow' }).then(function (r) { return r.json(); });
+      return Promise.resolve({ ok: true });
     });
     mostrarEcra('ecraPacotes');
     window.scrollTo(0, 0);
@@ -873,12 +906,7 @@
         '<div class="pac-ok escondido" data-ok="' + esc(nomeP) + '">Pedido registado. Respondemos com a proposta.</div>' +
         '<a class="btn-pac" data-pedido="' + esc(nomeP) + '" href="' + link + '">Pedir orçamento</a></div>';
     }).join('');
-    Array.prototype.forEach.call($('listaPacotes').querySelectorAll('[data-pedido]'), function (a) {
-      a.addEventListener('click', function () {
-        var pac = a.getAttribute('data-pedido'), ok = $('listaPacotes').querySelector('[data-ok="' + pac + '"]');
-        pedirConta({ accao: 'contaPedido', pacote: (motivo === 'renovar' ? 'Renovar ' : '') + pac }).then(function (r) { if (r && r.ok !== false && ok) ok.classList.remove('escondido'); }).catch(function () {});
-      });
-    });
+    ligarPacotes(function (pac) { return pedirConta({ accao: 'contaPedido', pacote: (motivo === 'renovar' ? 'Renovar ' : '') + pac }); });
   }
   /* Novo cartão */
   var kQuem = 'conta';

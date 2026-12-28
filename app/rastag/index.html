@@ -161,6 +161,7 @@
 
   <section id="ecraLista" class="esc">
     <div class="topo"><h1>Clientes e eventos</h1><div class="sub" id="contagem"></div><button class="seg" id="btnNovoCliente">+ Novo cliente</button><button id="btnNovo">+ Novo evento</button><button class="seg" id="btnMudarPin">Mudar o PIN</button><button class="seg" id="btnSair">Sair</button></div>
+    <div class="caixa" id="caixaTeste" style="display:none"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b id="testeTit">Fase de teste: pacotes abertos</b><div class="nota" id="testeTxt"></div></div><button class="seg" id="btnTeste" style="width:auto">Fechar os pacotes</button></div></div>
     <div class="caixa" id="caixaPin" style="display:none">
       <h2>Mudar o PIN da área RASTAG</h2>
       <p class="nota">6 caracteres: letras, números e símbolos, sem acentos nem espaços.</p>
@@ -274,9 +275,25 @@
     pedir({ accao: 'rastagEntrar' }).then(function (r) {
       if (!r.ok) { pinErrado(RASTAG_UI.bloqueio(r) || 'PIN errado.'); sessionStorage.removeItem('rastag_pin'); ver('ecraPin'); return; }
       estadoEntrar(false);
-      sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista'); carregarClientes(); carregarPedidos();
+      sessionStorage.setItem('rastag_pin', pin); eventos = r.eventos; app = r.app; lista(); ver('ecraLista'); carregarClientes(); carregarPedidos(); mostrarTeste(r.pacotesAbertos);
     }).catch(function () { estadoEntrar(false); $('erroPin').textContent = 'Sem ligação.'; });
   }
+  /* Fase de teste: com os pacotes abertos, quem toca num pacote (eventos ou cartões) fica logo com ele, sem pagamento */
+  var abertos = false;
+  function mostrarTeste(v) {
+    if (v == null) return;
+    abertos = !!v;
+    $('caixaTeste').style.display = '';
+    $('testeTit').textContent = abertos ? 'Fase de teste: pacotes abertos' : 'Pacotes fechados';
+    $('testeTxt').textContent = abertos ? 'Quem toca num pacote, de eventos ou de cartões, fica logo com ele, sem pagamento. O pedido aparece no sino como "Activado (teste)".' : 'Os clientes pedem orçamento e a RASTAG activa depois do pagamento.';
+    $('btnTeste').textContent = abertos ? 'Fechar os pacotes' : 'Abrir os pacotes (teste)';
+  }
+  $('btnTeste').onclick = function () {
+    if (!confirm(abertos ? 'Fechar os pacotes? A partir de agora os clientes pedem orçamento e só a RASTAG activa.' : 'Abrir os pacotes? Quem tocar num pacote fica logo com ele, sem pagamento.')) return;
+    var b = this; b.disabled = true;
+    pedir({ accao: 'rastagPacotesAbertos', abrir: !abertos }).then(function (r) { b.disabled = false; if (r.ok) mostrarTeste(r.pacotesAbertos); else alert(r.erro || 'Não foi possível.'); })
+      .catch(function () { b.disabled = false; alert('Sem ligação.'); });
+  };
   function carregarClientes() {
     return pedir({ accao: 'rastagClientes' }).then(function (r) {
       if (!r.ok) return;
@@ -562,7 +579,7 @@
         }
         var tel = x.telefone, w2 = whats(tel);
         return '<div class="notif-i' + (x.novo ? '' : ' lida') + '">' + fx + '<div><b>' + esc(x.cliente || x.conta || 'Cliente') + '</b> pediu <b>' + esc(x.pacote || 'um pacote') + '</b>' + (x.evento ? ' para ' + esc(x.evento) : '') +
-          ' ' + (x.novo ? '<span class="pill novo">Novo</span>' : '<span class="pill">Tratado</span>') + '</div>' +
+          ' ' + (x.novo ? '<span class="pill novo">Novo</span>' : '<span class="pill' + (/^Activado/.test(x.estado || '') ? ' ouro' : '') + '">' + esc(x.estado || 'Tratado') + '</span>') + '</div>' +
           '<div class="nota">' + esc([x.data, tel, x.email].filter(Boolean).join(' · ')) + '</div>' +
           '<div class="acoes contactos" style="margin:4px 0 0">' + (tel ? '<a href="tel:' + esc(soDigitos(tel)) + '">Ligar</a>' : '') +
             (w2 ? '<a href="' + esc(w2) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
@@ -615,7 +632,7 @@
   setInterval(function () { if (pin && !document.hidden && $('ecraPin').classList.contains('esc')) carregarPedidos(); }, 120000);
   /* Versão da área: a app instalada no telemóvel pode ficar aberta dias sem recarregar. Ao voltar ao ecrã,
      compara com a versão publicada e recarrega (o PIN fica na sessão). Mudar VERSAO_AREA a cada publicação. */
-  var VERSAO_AREA = 'area-2026-12-28b';
+  var VERSAO_AREA = 'area-2026-12-28c';
   function verVersao() {
     fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); })
       .then(function (t) { var m = t.match(/VERSAO_AREA = '([^']+)'/); if (m && m[1] !== VERSAO_AREA) location.reload(); }).catch(function () {});
