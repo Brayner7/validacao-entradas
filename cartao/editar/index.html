@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>O meu cartão · RASTAG</title>
+<link rel="icon" href="/app/icone-192.png">
+<meta name="theme-color" content="#ffffff">
+<script src="/app/config.js"></script>
+<script src="/app/lib/comum.js"></script>
+<script src="../lib/qrcode.min.js"></script>
+<script src="../lib/cartao.js"></script>
+<style>
+  :root { --noite:#120a3a; --violeta:#6d4aff; --suave:#6b6785; --linha:#e6e3f0; --fundo:#f4f3f9; --cor:#120a3a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--fundo); color: var(--noite); font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, Arial, sans-serif; }
+  .esc { display: none !important; }
+  header { display: flex; align-items: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) 22px 16px; background: #fff; border-bottom: 1px solid var(--linha); }
+  header img { height: 22px; }
+  header span { color: var(--suave); font-size: 13.5px; flex: 1; }
+  header button { padding: 8px 14px; font-size: 13px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 18px 120px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -.02em; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin: 0 0 12px; }
+  .sub { color: var(--suave); font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+  .caixa { background: #fff; border: 1px solid var(--linha); border-radius: 18px; padding: 20px; margin-bottom: 14px; }
+  .grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grelha .larga { grid-column: 1 / -1; }
+  label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3b3757; }
+  input, textarea { width: 100%; padding: 12px 13px; font-size: 15px; font-family: inherit; border: 1px solid var(--linha); border-radius: 11px; background: #fff; color: var(--noite); }
+  textarea { resize: vertical; min-height: 70px; }
+  input:focus, textarea:focus { outline: 2px solid var(--violeta); border-color: transparent; }
+  input.mal { border-color: #e11d48; }
+  button { padding: 13px 18px; font-size: 15px; font-weight: 700; font-family: inherit; border: 0; border-radius: 12px; background: var(--noite); color: #fff; cursor: pointer; }
+  button.seg { background: #fff; color: var(--noite); border: 1px solid var(--linha); }
+  button:disabled { opacity: .5; }
+  .colunas { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+  .lado { position: sticky; top: 16px; }
+  .erro { color: #be123c; font-size: 14px; min-height: 20px; margin-top: 10px; }
+  .ok { color: #15803d; }
+  /* Entrada */
+  .entrada { max-width: 380px; margin: 10vh auto 0; text-align: center; }
+  .entrada img { height: 30px; margin-bottom: 26px; }
+  .entrada input { text-align: center; font-size: 22px; letter-spacing: .3em; }
+  .entrada button { width: 100%; margin-top: 12px; }
+  /* Foto */
+  .foto-linha { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .foto { width: 88px; height: 88px; border-radius: 50%; background: #ecebf4 center/cover no-repeat; display: grid; place-items: center; font-weight: 700; font-size: 28px; color: var(--cor); flex: none; }
+  .foto-linha .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .foto-linha button { padding: 10px 14px; font-size: 14px; }
+  /* Cor */
+  .cores { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cores button { width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--linha); }
+  .cores button.on { box-shadow: 0 0 0 2px var(--noite); }
+  /* QR */
+  .qr { text-align: center; }
+  #qr { display: inline-block; padding: 10px; border: 1px solid var(--linha); border-radius: 14px; }
+  #qr canvas, #qr img { width: 200px !important; height: 200px !important; display: block; }
+  .link { font-size: 12.5px; color: var(--suave); word-break: break-all; margin: 10px 0 12px; }
+  .qr button, .qr a.btn { width: 100%; margin-top: 8px; }
+  a.btn { display: block; text-align: center; padding: 13px; border-radius: 12px; border: 1px solid var(--linha); color: var(--noite); text-decoration: none; font-weight: 700; font-size: 15px; }
+  .numeros { display: flex; gap: 10px; margin-bottom: 14px; }
+  .numeros div { flex: 1; background: var(--fundo); border-radius: 12px; padding: 12px; }
+  .numeros b { display: block; font-size: 22px; }
+  .numeros span { font-size: 12px; color: var(--suave); }
+  .barra-guardar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-top: 1px solid var(--linha); display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .barra-guardar button { min-width: 240px; white-space: nowrap; }
+  .barra-guardar .estado { font-size: 13.5px; color: var(--suave); }
+  .barra-guardar .estado.ok { color: #15803d; }
+  @media (max-width: 820px) {
+    .colunas { grid-template-columns: 1fr; }
+    .lado { position: static; order: -1; }
+    .grelha { grid-template-columns: 1fr; }
+    .barra-guardar button { flex: none; min-width: 0; padding: 13px 16px; }
+    .barra-guardar .estado { flex: 1; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<header class="esc" id="cab"><img src="../lib/rastag-logo-escuro.svg" alt="RASTAG"><span>O meu cartão</span><button class="seg" id="sair">Sair</button></header>
+
+<section id="ecraPin" class="entrada">
+  <img src="../lib/rastag-logo-escuro.svg" alt="RASTAG">
+  <h1>O seu cartão de contacto</h1>
+  <p class="sub">Escreva o PIN que recebeu da RASTAG para mudar os seus dados.</p>
+  <form id="formPin" autocomplete="on" onsubmit="return false" style="margin:0">
+    <input type="text" name="username" id="utilizador" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <input id="pin" class="pin" type="password" name="password" maxlength="6" placeholder="PIN" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </form>
+  <button id="entrar">Entrar</button>
+  <div class="erro" id="erroPin"></div>
+</section>
+
+<main id="ecraEditar" class="esc">
+  <h1 id="titulo">O seu cartão</h1>
+  <p class="sub">O que mudar aqui aparece logo a quem fizer scan. O QR impresso não muda.</p>
+  <div class="colunas">
+    <div>
+      <div class="caixa">
+        <h2>Foto</h2>
+        <div class="foto-linha">
+          <div class="foto" id="foto"></div>
+          <div class="acoes"><button class="seg" id="escolherFoto">Escolher foto</button><button class="seg esc" id="tirarFoto">Tirar a foto</button></div>
+          <input type="file" id="ficheiro" accept="image/*" class="esc">
+        </div>
+      </div>
+      <div class="caixa">
+        <h2>Quem é</h2>
+        <div class="grelha">
+          <label>Nome *<input data-k="nome" maxlength="40"></label>
+          <label>Apelido<input data-k="apelido" maxlength="40"></label>
+          <label>Cargo<input data-k="cargo" maxlength="60" placeholder="Ex.: Director Comercial"></label>
+          <label>Empresa<input data-k="empresa" maxlength="60"></label>
+          <label class="larga">Uma frase sobre si (opcional)<textarea data-k="sobre" maxlength="200" rows="2"></textarea></label>
+        </div>
+      </div>
+      <div class="caixa">
+        <h2>Contactos</h2>
+        <div class="grelha">
+          <label>Telemóvel<input data-k="telemovel" inputmode="tel" maxlength="25" placeholder="+244 9XX XXX XXX"></label>
+          <label>WhatsApp (se for outro número)<input data-k="whatsapp" inputmode="tel" maxlength="25"></label>
+          <label>Telefone do escritório<input data-k="telefone" inputmode="tel" maxlength="25"></label>
+          <label>Email<input data-k="email" inputmode="email" maxlength="80" autocapitalize="off"></label>
+          <label>Site<input data-k="site" inputmode="url" maxlength="120" autocapitalize="off" placeholder="www.empresa.ao"></label>
+          <label>Morada<input data-k="morada" maxlength="120"></label>
+        </div>
+      </div>
+      <div class="caixa">
+        <h2>Redes sociais</h2>
+        <div class="grelha">
+          <label>Instagram<input data-k="instagram" maxlength="60" autocapitalize="off" placeholder="@utilizador"></label>
+          <label>LinkedIn<input data-k="linkedin" maxlength="120" autocapitalize="off" placeholder="link do perfil"></label>
+          <label>Facebook<input data-k="facebook" maxlength="120" autocapitalize="off" placeholder="link da página"></label>
+          <label>TikTok<input data-k="tiktok" maxlength="60" autocapitalize="off" placeholder="@utilizador"></label>
+        </div>
+      </div>
+      <div class="caixa">
+        <h2>Cor do cartão</h2>
+        <div class="cores" id="cores"></div>
+      </div>
+      <div class="caixa">
+        <h2>Mudar o PIN</h2>
+        <div class="grelha">
+          <label>PIN novo<input id="pinNovo" type="password" maxlength="6" autocomplete="new-password" autocapitalize="off"></label>
+          <label>Repetir<input id="pinNovo2" type="password" maxlength="6" autocomplete="new-password" autocapitalize="off"></label>
+        </div>
+        <button class="seg" id="mudarPin" style="margin-top:12px">Mudar o PIN</button>
+        <div class="erro" id="erroPinNovo"></div>
+      </div>
+    </div>
+    <aside class="lado">
+      <div class="caixa qr">
+        <div class="numeros"><div><b id="nScans">0</b><span>vezes aberto</span></div><div><b id="nUltimo" style="font-size:14px;padding-top:6px">ainda não</b><span>última vez</span></div></div>
+        <div id="qr"></div>
+        <div class="link" id="link"></div>
+        <button id="baixarQR">Descarregar QR para imprimir</button>
+        <button class="seg" id="copiar">Copiar o link</button>
+        <a class="btn" id="ver" target="_blank" rel="noopener">Ver o meu cartão</a>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="barra-guardar esc" id="barra"><span class="estado" id="estado">Tudo guardado</span><button id="guardar">Guardar alterações</button></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var codigo = ((location.search.match(/[?&]c=([A-Za-z0-9]{6})/) || [])[1] || '').toUpperCase();
+  var pin = '', dados = {}, fotoNova = null, mudou = false, a = false;
+  var CHAVE = 'rastag_cartao_pin_' + codigo;
+  $('utilizador').value = 'Cartão RASTAG ' + codigo;
+  if (!codigo) { $('erroPin').textContent = 'Falta o código do cartão no link. Use o link que recebeu da RASTAG.'; $('entrar').disabled = true; }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pedir(o) { o.c = codigo; o.pin = pin; return RC.api(o); }
+
+  /* ---------- Entrar ---------- */
+  function erroEntrar(msg) {
+    a = false; $('entrar').disabled = false; $('entrar').textContent = 'Entrar';
+    $('erroPin').textContent = msg; $('pin').value = ''; $('pin').focus();
+  }
+  function entrar() {
+    if (a || !codigo) return;
+    pin = $('pin').value.trim() || pin;
+    if (pin.length !== 6) { $('erroPin').textContent = 'O PIN tem 6 caracteres.'; return; }
+    a = true; $('entrar').disabled = true; $('entrar').textContent = 'A verificar...'; $('erroPin').textContent = '';
+    pedir({ accao: 'cartaoEntrar' }).then(function (r) {
+      if (!r.ok) {
+        sessionStorage.removeItem(CHAVE);
+        if (r.erro === 'desactivado') return erroEntrar('Este cartão não está activo. Fale com a RASTAG: geral@rastag.ao');
+        if (r.erro === 'nao-existe') return erroEntrar('Este cartão não existe. Confirme o link.');
+        return erroEntrar(RASTAG_UI.bloqueio(r) || 'PIN errado.');
+      }
+      a = false; sessionStorage.setItem(CHAVE, pin);
+      abrir(r);
+    }).catch(function () { erroEntrar('Sem ligação. Tente de novo.'); });
+  }
+  $('entrar').onclick = entrar;
+  $('pin').addEventListener('input', function () { $('erroPin').textContent = ''; if ($('pin').value.trim().length === 6) entrar(); });
+  $('sair').onclick = function () { sessionStorage.removeItem(CHAVE); location.reload(); };
+  if (sessionStorage.getItem(CHAVE)) { pin = sessionStorage.getItem(CHAVE); entrar(); }
+
+  /* ---------- Editar ---------- */
+  function abrir(r) {
+    dados = r.cartao;
+    $('ecraPin').classList.add('esc'); ['cab', 'ecraEditar', 'barra'].forEach(function (x) { $(x).classList.remove('esc'); });
+    document.querySelectorAll('[data-k]').forEach(function (i) { i.value = dados[i.getAttribute('data-k')] || ''; });
+    $('nScans').textContent = r.scans;
+    $('nUltimo').textContent = r.ultimoScan || 'ainda não';
+    (r.cores || ['#120a3a']).forEach(function (c) {
+      var b = document.createElement('button'); b.style.background = c; b.setAttribute('data-cor', c); b.title = c;
+      b.onclick = function () { dados.cor = c; desenharCor(); marcar(); };
+      $('cores').appendChild(b);
+    });
+    if (!dados.cor) dados.cor = (r.cores || ['#120a3a'])[0];
+    desenharCor(); desenharFoto(dados.foto);
+    var link = RC.endereco(codigo);
+    $('link').textContent = link.replace(/^https?:\/\//, '');
+    $('ver').href = link + '&dono=1';
+    RC.desenharQR($('qr'), link, '#14112b');
+    titulo();
+  }
+  function titulo() { $('titulo').textContent = RC.nomeCompleto(dados) || 'O seu cartão'; }
+  function desenharCor() {
+    document.documentElement.style.setProperty('--cor', dados.cor);
+    document.querySelectorAll('[data-cor]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-cor') === dados.cor); });
+  }
+  function desenharFoto(uri) {
+    var f = $('foto');
+    var nome = RC.nomeCompleto(dados) || '?';
+    f.style.backgroundImage = uri ? "url('" + uri + "')" : '';
+    f.textContent = uri ? '' : nome.split(/\s+/).map(function (x) { return x.charAt(0); }).slice(0, 2).join('').toUpperCase();
+    $('tirarFoto').classList.toggle('esc', !uri);
+  }
+  function marcar() { mudou = true; $('estado').textContent = 'Alterações por guardar'; $('estado').className = 'estado'; }
+  document.querySelectorAll('[data-k]').forEach(function (i) {
+    i.addEventListener('input', function () { dados[i.getAttribute('data-k')] = i.value; i.classList.remove('mal'); marcar(); titulo(); if (!dados.foto && !fotoNova) desenharFoto(''); });
+  });
+  window.addEventListener('beforeunload', function (e) { if (mudou) { e.preventDefault(); e.returnValue = ''; } });
+
+  $('escolherFoto').onclick = function () { $('ficheiro').click(); };
+  $('ficheiro').onchange = function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    RC.prepararFoto(f).then(function (uri) { fotoNova = uri; desenharFoto(uri); marcar(); })
+      .catch(function () { $('estado').textContent = 'Não foi possível ler essa imagem. Experimente outra.'; });
+  };
+  $('tirarFoto').onclick = function () { fotoNova = 'apagar'; desenharFoto(''); marcar(); };
+
+  $('guardar').onclick = function () {
+    var b = this;
+    if (!String(dados.nome || '').trim()) { var n = document.querySelector('[data-k=nome]'); n.classList.add('mal'); n.focus(); $('estado').textContent = 'Escreva o nome.'; return; }
+    var envio = {}; document.querySelectorAll('[data-k]').forEach(function (i) { envio[i.getAttribute('data-k')] = i.value.trim(); });
+    envio.cor = dados.cor;
+    b.disabled = true; b.textContent = 'A guardar...'; $('estado').textContent = '';
+    pedir({ accao: 'cartaoGuardar', dados: envio, foto: fotoNova || '' }).then(function (r) {
+      b.disabled = false; b.textContent = 'Guardar alterações';
+      if (!r.ok) {
+        if (r.campo) { var i = document.querySelector('[data-k=' + r.campo + ']'); if (i) { i.classList.add('mal'); i.focus(); } }
+        $('estado').textContent = r.erro === 'pin' ? 'A sessão terminou. Entre de novo.' : (r.erro || 'Não foi possível guardar.');
+        return;
+      }
+      dados = r.cartao; fotoNova = null; mudou = false; desenharFoto(dados.foto);
+      $('estado').textContent = 'Guardado. Já aparece a quem fizer scan.'; $('estado').className = 'estado ok';
+    }).catch(function () { b.disabled = false; b.textContent = 'Guardar alterações'; $('estado').textContent = 'Sem ligação. Tente de novo.'; });
+  };
+
+  $('baixarQR').onclick = function () { RC.descarregar(RC.pngQR($('qr')), 'QR-' + RC.semAcentos(RC.nomeCompleto(dados)) + '.png'); };
+  $('copiar').onclick = function () {
+    var b = this, l = RC.endereco(codigo);
+    (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { b.textContent = 'Link copiado'; setTimeout(function () { b.textContent = 'Copiar o link'; }, 2000); })
+      .catch(function () { prompt('Copie o link:', l); });
+  };
+
+  $('mudarPin').onclick = function () {
+    var n = $('pinNovo').value.trim();
+    if (!RASTAG_UI.pinValido(n)) { $('erroPinNovo').textContent = 'O PIN precisa de 6 caracteres, sem acentos nem espaços.'; return; }
+    if (n !== $('pinNovo2').value.trim()) { $('erroPinNovo').textContent = 'Os dois PINs não são iguais.'; return; }
+    pedir({ accao: 'cartaoMudarPin', novo: n }).then(function (r) {
+      if (!r.ok) { $('erroPinNovo').textContent = r.erro || 'Não foi possível.'; return; }
+      pin = n; sessionStorage.setItem(CHAVE, n); $('pinNovo').value = $('pinNovo2').value = '';
+      $('erroPinNovo').innerHTML = '<span class="ok">PIN mudado. Da próxima vez entre com o novo.</span>';
+    }).catch(function () { $('erroPinNovo').textContent = 'Sem ligação.'; });
+  };
+})();
+</script>
+</body>
+</html>

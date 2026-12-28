@@ -163,8 +163,9 @@
       <div class="acoes"><button id="btnCriarCliente">Criar cliente</button><button class="seg" id="btnCancelarCliente">Cancelar</button></div>
       <div class="erro" id="erroCliente"></div>
     </div>
-    <div class="abas-r"><button class="on" data-ab="lista">Clientes e pedidos</button><button data-ab="rel">Relatório</button></div>
+    <div class="abas-r"><button class="on" data-ab="lista">Clientes e pedidos</button><button data-ab="rel">Relatório</button><button data-ab="cart">Cartões</button></div>
     <div id="secRel" class="esc"><p class="nota">A carregar...</p></div>
+    <div id="secCart" class="esc"></div>
     <div id="secLista">
     <div class="caixa" id="caixaPedidos">
       <div class="cab-ped"><h2>Pedidos de pacote</h2><button class="seg" id="btnAvisos">Receber avisos neste telemóvel</button></div>
@@ -255,12 +256,86 @@
   var CORES_PAC = { Experimental: '#a49dc8', Essencial: '#c4b5ff', Profissional: '#7c5cff', Premium: '#f3c46b' };
   Array.prototype.forEach.call(document.querySelectorAll('[data-ab]'), function (b) {
     b.onclick = function () {
-      var rel = b.getAttribute('data-ab') === 'rel';
+      var ab = b.getAttribute('data-ab'), rel = ab === 'rel';
       Array.prototype.forEach.call(document.querySelectorAll('[data-ab]'), function (x) { x.classList.toggle('on', x === b); });
-      $('secRel').classList.toggle('esc', !rel); $('secLista').classList.toggle('esc', rel);
+      $('secRel').classList.toggle('esc', !rel); $('secLista').classList.toggle('esc', ab !== 'lista'); $('secCart').classList.toggle('esc', ab !== 'cart');
       if (rel) carregarRelatorio();
+      if (ab === 'cart') carregarCartoes();
     };
   });
+  /* ---------- Cartões de contacto (28/12/2026): criar, activar/desactivar, PIN novo ---------- */
+  var site = location.origin;
+  function linkCartao(c) { return site + '/cartao/?c=' + c; }
+  function linkEditar(c) { return site + '/cartao/editar/?c=' + c; }
+  function mensagemCartao(nome, c, pinC) {
+    return 'Olá ' + nome + ',\n\nO seu cartão de contacto RASTAG está pronto.\n\n' +
+      'O seu cartão (é este link que está no QR): ' + linkCartao(c) + '\n' +
+      'Para mudar os seus dados, a foto e descarregar o QR para imprimir: ' + linkEditar(c) + '\n' +
+      'PIN: ' + pinC + '\n\nPode mudar o PIN na mesma página. Qualquer dúvida, estamos em geral@rastag.ao.\n\nRASTAG';
+  }
+  function caixaPinCartao(titulo, nome, c, pinC) {
+    var msg = mensagemCartao(nome, c, pinC);
+    return '<div class="caixa"><h2>' + esc(titulo) + '</h2>' +
+      '<p class="nota">O PIN só aparece agora: envie já ao cliente. Se se perder, gera-se outro.</p>' +
+      '<div class="destaque cod">' + esc(pinC) + '</div>' +
+      '<pre id="msgCartao">' + esc(msg) + '</pre>' +
+      '<div class="acoes"><button id="copiarMsgCartao">Copiar a mensagem</button><a class="seg" style="padding:12px 18px;border-radius:999px;border:1px solid var(--linha);text-decoration:none;color:var(--texto);font-weight:700" target="_blank" rel="noopener" href="' + esc(linkEditar(c)) + '">Abrir a edição</a></div></div>';
+  }
+  function ligarCopiar() {
+    var b = $('copiarMsgCartao'); if (!b) return;
+    b.onclick = function () {
+      var t = $('msgCartao').textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copiada'; }).catch(function () { prompt('Copie a mensagem:', t); });
+    };
+  }
+  function carregarCartoes(aviso) {
+    $('secCart').innerHTML = (aviso || '') +
+      '<div class="caixa"><h2>Novo cartão de contacto</h2>' +
+      '<p class="nota">Depois de o cliente pagar. Ele recebe o link do cartão, a página para mudar os dados e um PIN. O resto (foto, redes, cor) preenche ele.</p>' +
+      '<div class="grelha"><label>Nome *<input id="kNome"></label><label>Apelido<input id="kApelido"></label><label>Empresa<input id="kEmpresa"></label>' +
+      '<label>Cargo<input id="kCargo"></label><label>Telemóvel<input id="kTel" inputmode="tel"></label><label>Email<input id="kEmail" inputmode="email" autocapitalize="off"></label>' +
+      '<label>Notas (só para nós)<input id="kNotas" placeholder="Ex.: pago a 28/12, 1 ano"></label></div>' +
+      '<div class="acoes"><button id="kCriar">Criar cartão</button></div><div class="erro" id="kErro"></div></div>' +
+      '<div class="caixa"><h2>Cartões</h2><div id="kLista"><p class="nota">A carregar...</p></div></div>';
+    ligarCopiar();
+    $('kCriar').onclick = function () {
+      var b = this, v = function (id) { return $(id).value.trim(); };
+      if (!v('kNome')) { $('kErro').textContent = 'Escreva o nome.'; return; }
+      b.disabled = true; $('kErro').textContent = '';
+      pedir({ accao: 'rastagNovoCartao', nome: v('kNome'), apelido: v('kApelido'), empresa: v('kEmpresa'), cargo: v('kCargo'), telemovel: v('kTel'), email: v('kEmail'), notas: v('kNotas') }).then(function (r) {
+        b.disabled = false;
+        if (!r.ok) { $('kErro').textContent = r.erro || 'Não foi possível.'; return; }
+        carregarCartoes(caixaPinCartao('Cartão criado: ' + r.codigo, v('kNome'), r.codigo, r.pin));
+      }).catch(function () { b.disabled = false; $('kErro').textContent = 'Sem ligação.'; });
+    };
+    pedir({ accao: 'rastagCartoes' }).then(function (r) {
+      if (!r.ok) { $('kLista').innerHTML = '<p class="erro">' + esc(r.erro || 'Não foi possível carregar.') + '</p>'; return; }
+      if (!r.cartoes.length) { $('kLista').innerHTML = '<p class="nota">Ainda não há cartões.</p>'; return; }
+      $('kLista').innerHTML = '<table><thead><tr><th>Código</th><th>Nome</th><th>Empresa</th><th>Aberto</th><th>Último</th><th>Estado</th><th></th></tr></thead><tbody>' +
+        r.cartoes.map(function (k) {
+          var activo = k.estado !== 'Desactivado';
+          return '<tr><td class="cod"><a target="_blank" rel="noopener" href="' + esc(linkCartao(k.codigo)) + '&dono=1">' + esc(k.codigo) + '</a></td><td>' + esc(k.nome) + (k.notas ? '<div class="nota">' + esc(k.notas) + '</div>' : '') + '</td><td>' + esc(k.empresa) + '</td>' +
+            '<td>' + k.scans + '</td><td class="nota">' + esc(k.ultimoScan || '') + '</td><td><span class="estado ' + (activo ? 'Activo' : 'Terminado') + '">' + (activo ? 'Activo' : 'Desactivado') + '</span></td>' +
+            '<td style="white-space:nowrap"><button class="seg" data-kpin="' + esc(k.codigo) + '" data-knome="' + esc(k.nome) + '" style="padding:8px 12px;font-size:13px">PIN novo</button> ' +
+            '<button class="seg" data-kest="' + esc(k.codigo) + '" data-kpara="' + (activo ? 'Desactivado' : 'Activo') + '" style="padding:8px 12px;font-size:13px">' + (activo ? 'Desactivar' : 'Activar') + '</button></td></tr>';
+        }).join('') + '</tbody></table>';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-kest]'), function (b) {
+        b.onclick = function () {
+          var para = b.getAttribute('data-kpara');
+          if (para === 'Desactivado' && !confirm('Desactivar este cartão? Quem fizer scan deixa de ver os dados.')) return;
+          b.disabled = true;
+          pedir({ accao: 'rastagCartaoEstado', c: b.getAttribute('data-kest'), estado: para }).then(function (r) { if (!r.ok) { b.disabled = false; alert(r.erro || 'Não foi possível.'); return; } carregarCartoes(); });
+        };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-kpin]'), function (b) {
+        b.onclick = function () {
+          if (!confirm('Gerar um PIN novo? O PIN antigo deixa de entrar.')) return;
+          var c = b.getAttribute('data-kpin'); b.disabled = true;
+          pedir({ accao: 'rastagCartaoPin', c: c }).then(function (r) { if (!r.ok) { b.disabled = false; alert(r.erro || 'Não foi possível.'); return; } carregarCartoes(caixaPinCartao('PIN novo do cartão ' + c, b.getAttribute('data-knome'), c, r.pin)); window.scrollTo(0, 0); });
+        };
+      });
+    }).catch(function () { $('kLista').innerHTML = '<p class="erro">Sem ligação.</p>'; });
+  }
   function barras(titulo, porPacote, total, extra) {
     var max = Math.max(1, Math.max.apply(null, Object.keys(porPacote).map(function (k) { return porPacote[k]; })));
     return '<div class="caixa"><h2>' + esc(titulo) + '</h2><div class="pacs">' + Object.keys(porPacote).map(function (k) {
