@@ -162,6 +162,10 @@
   .adminbar .quem-sou b { color: var(--texto); }
   .adminbar button { padding: 11px 16px; font-size: 14px; }
   .adminbar button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); }
+  .meu-pin { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: rgba(124,92,255,.14); border: 1px solid rgba(196,181,255,.3); border-radius: 16px; padding: 12px 14px; margin: 4px 0 8px; }
+  .meu-pin small { flex-basis: 100%; color: var(--suave, #a49dc8); font-size: 12.5px; }
+  .meu-pin b { flex: 1; font-size: 24px; letter-spacing: .18em; font-family: ui-monospace, Menlo, monospace; }
+  .meu-pin .seg { width: auto; }
   .papel { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(124,92,255,.22); color: var(--lilas); margin-left: 6px; vertical-align: 1px; }
   .form { display: grid; gap: 10px; margin-top: 14px; }
   .form label { font-size: 12.5px; color: var(--suave); display: grid; gap: 5px; }
@@ -520,7 +524,7 @@
     <button class="seg" id="btnConfigurar">Configurar evento</button>
     <button class="seg" id="btnAcessos">Acessos</button>
     <button class="seg" id="btnRelatorio">Relatório</button>
-    <button class="seg" id="btnMeuPin">Mudar o meu PIN</button>
+    <button class="seg" id="btnMeuPin">O meu PIN</button>
   </div>
   <div id="faixaTeste" class="faixa-teste escondido" data-aba-de="inicio"></div>
   <div id="avisos" class="avisos escondido" data-aba-de="inicio"></div>
@@ -1149,7 +1153,7 @@
       itens.push(['⇪', 'Importar convidados', simples ? 'Excel com Nome, Empresa e Nível' : 'Excel ou CSV', function () { abrirConfig(4); }]);
       itens.push(['⚿', 'Acessos da equipa', simples ? '1 coordenador e as portas' : 'PINs das portas e da coordenação', function () { $('btnAcessos').click(); }]);
     }
-    if (!sessao.generico) itens.push(['✱', 'Mudar o meu PIN', '', function () { $('btnMeuPin').click(); }]);
+    if (!sessao.generico) itens.push(['✱', 'O meu PIN', 'Ver ou mudar o PIN para entrar neste evento', function () { $('btnMeuPin').click(); }]);
     itens.push(['⌗', 'Abrir o scanner', 'Validar convites neste telemóvel', abrirScanner]);
     // "Os meus eventos" fica sempre em primeiro lugar
     if ((function () { try { return sessionStorage.getItem('rastag_conta_pin') || localStorage.getItem('rastag_conta_token') || ''; } catch (e) { return ''; } })()) itens.unshift(['▤', 'Os meus eventos', 'Voltar à lista dos eventos', function () { guardar('qr_modo', ''); location.href = '../'; }]);
@@ -1288,15 +1292,19 @@
 
   /* ---------- o meu PIN: cada pessoa muda o seu (o administrador principal também) ---------- */
   $('btnMeuPin').onclick = function () {
-    abrirModal('<div class="cab"><h3>Mudar o meu PIN</h3><button class="fechar" id="btnFechar">×</button></div>' +
-      '<p class="sub2">6 caracteres: letras, números e símbolos, sem acentos nem espaços.</p><div class="form">' +
-      '<label>PIN actual<input id="mpActual" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+    // Quem entrou pela conta (email e palavra-passe) nunca escreveu o PIN do evento: mostra-se aqui e não se pede o actual
+    var pelaConta = temConta();
+    abrirModal('<div class="cab"><h3>O meu PIN</h3><button class="fechar" id="btnFechar">×</button></div>' +
+      '<div class="meu-pin"><small>PIN para entrar neste evento</small><b id="mpVer">••••••</b><button type="button" class="seg" id="mpMostrar">Mostrar</button></div>' +
+      '<p class="sub2">' + (pelaConta ? 'Na sua conta entra sem PIN. Use-o para abrir o painel deste evento noutro aparelho, sem a conta.' : 'É o PIN com que entrou neste painel.') + '</p>' +
+      '<h3 style="margin:18px 0 4px;font-size:17px">Mudar o PIN</h3><p class="sub2">6 caracteres: letras, números e símbolos, sem acentos nem espaços.</p><div class="form">' +
+      (pelaConta ? '' : '<label>PIN actual<input id="mpActual" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label>') +
       '<label>PIN novo<input id="mpNovo" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
       '<label>Repetir o PIN novo<input id="mpNovo2" type="password" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
       '<div class="botoes"><button id="btnMudarPin">Mudar PIN</button></div><div class="msg" id="msgFicha"></div></div>');
-    $('mpActual').focus();
+    $('mpMostrar').onclick = function () { var v = $('mpVer').textContent === pin; $('mpVer').textContent = v ? '••••••' : pin; this.textContent = v ? 'Mostrar' : 'Esconder'; };
     $('btnMudarPin').onclick = function () {
-      var a = $('mpActual').value.trim(), n = $('mpNovo').value.trim(), n2 = $('mpNovo2').value.trim();
+      var a = pelaConta ? pin : $('mpActual').value.trim(), n = $('mpNovo').value.trim(), n2 = $('mpNovo2').value.trim();
       if (a !== pin) { mensagemFicha('O PIN actual não está certo.', true); return; }
       if (!RASTAG_UI.pinValido(n)) { mensagemFicha('O PIN novo precisa de 6 caracteres, sem acentos nem espaços.', true); return; }
       if (n !== n2) { mensagemFicha('Os dois PINs novos não são iguais.', true); return; }
