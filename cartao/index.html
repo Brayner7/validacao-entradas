@@ -44,6 +44,16 @@
   .esq { background: linear-gradient(90deg, #f0eff6, #f8f7fc, #f0eff6); background-size: 200% 100%; animation: brilho 1.2s infinite; border-radius: 10px; }
   @keyframes brilho { to { background-position: -200% 0; } }
   .foto.esq { border-radius: 50%; }
+  /* Versão escura (o dono escolhe na edição) */
+  html[data-tema=escuro] { --texto:#f6f4ff; --suave:#a49dc8; --linha:rgba(255,255,255,.09); }
+  html[data-tema=escuro], html[data-tema=escuro] body { background: #07051a; }
+  html[data-tema=escuro] main { background: #0e0b24; }
+  html[data-tema=escuro] .faixa { background-image: radial-gradient(120% 140% at 85% -10%, rgba(255,255,255,.22), transparent 55%), linear-gradient(180deg, transparent 40%, rgba(14,11,36,.55)); }
+  html[data-tema=escuro] .foto { border-color: #0e0b24; background-color: #1b1640; color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  html[data-tema=escuro] .sobre { color: #d9d3f5; }
+  html[data-tema=escuro] .ic { color: color-mix(in srgb, var(--cor) 55%, #fff); background: color-mix(in srgb, var(--cor) 22%, #0e0b24); }
+  html[data-tema=escuro] .partilhar { color: var(--texto); }
+  html[data-tema=escuro] #qr { background: #fff; }
 </style>
 </head>
 <body>
@@ -85,7 +95,10 @@
     d.cartao = RC.endereco(codigo);
     var nome = RC.nomeCompleto(d) || d.empresa || 'Contacto';
     document.title = nome;
-    if (/^#[0-9a-f]{6}$/i.test(d.cor)) document.documentElement.style.setProperty('--cor', d.cor);
+    var escuro = d.tema === 'escuro';
+    document.documentElement.setAttribute('data-tema', escuro ? 'escuro' : 'claro');
+    document.querySelector('meta[name=theme-color]').setAttribute('content', escuro ? '#07051a' : '#ffffff');
+    if (/^#[0-9a-f]{6}$/i.test(d.cor)) document.documentElement.style.setProperty('--cor', RC.corVisivel(d.cor, escuro));
     var iniciais = nome.split(/\s+/).map(function (x) { return x.charAt(0); }).slice(0, 2).join('').toUpperCase();
     var sub = [d.cargo, d.empresa].filter(Boolean).map(esc).join(' · ');
     var itens = RC.links(d).map(function (l) {
@@ -104,7 +117,7 @@
       '<ul>' + itens + '</ul>' +
       '<button class="partilhar" id="mostrarQR">Mostrar o código QR</button>' +
       '<div id="caixaQR"><div id="qr"></div></div>' +
-      '<footer><a href="/cartao/criar/">Cartão digital <img src="lib/rastag-logo-escuro.svg" alt="RASTAG"></a></footer>';
+      '<footer><a href="/cartao/criar/">Cartão digital <img src="lib/rastag-logo-' + (escuro ? 'branco' : 'escuro') + '.svg" alt="RASTAG"></a></footer>';
 
     document.getElementById('guardar').onclick = function () {
       var blob = new Blob([RC.vcard(d, d.foto)], { type: 'text/vcard;charset=utf-8' });

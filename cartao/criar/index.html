@@ -41,6 +41,7 @@
   .mais ul { margin: 0 0 14px; padding-left: 18px; line-height: 1.7; font-size: 14px; color: #e4defc; }
   .mais a { display: block; text-align: center; padding: 13px; border-radius: 12px; background: #fff; color: var(--noite); font-weight: 700; text-decoration: none; }
   footer { text-align: center; color: var(--suave); font-size: 12.5px; padding: 0 20px 30px; }
+  .rc-tel .rc-pais { background: #fff; }
   @media (max-width: 820px) { main { grid-template-columns: 1fr; margin-top: 20px; } .lado { position: static; } .grelha { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -57,8 +58,8 @@
         <label>Apelido<input id="apelido" autocomplete="family-name"></label>
         <label>Cargo<input id="cargo" autocomplete="organization-title"></label>
         <label>Empresa<input id="empresa" autocomplete="organization"></label>
-        <label>Telemóvel<input id="telemovel" inputmode="tel" autocomplete="tel" placeholder="+244 9XX XXX XXX"></label>
-        <label>Outro telefone<input id="telefone" inputmode="tel"></label>
+        <label>Telemóvel<input id="telemovel" data-tel autocomplete="tel-national"></label>
+        <label>Outro telefone<input id="telefone" data-tel></label>
         <label class="larga">Email<input id="email" inputmode="email" autocomplete="email" autocapitalize="off"></label>
         <label>Site<input id="site" inputmode="url" autocapitalize="off" placeholder="www.empresa.ao"></label>
         <label>Morada<input id="morada" autocomplete="street-address"></label>
@@ -103,6 +104,7 @@
       : n <= 330 ? '<b class="aviso">QR mais cheio</b>: imprima com pelo menos 2,5 cm de lado.'
       : '<b class="mau">Informação a mais</b> para um cartão pequeno: tire um ou dois campos, ou peça o cartão com link.';
   }
+  RC.telefones();
   campos.forEach(function (k) { $(k).addEventListener('input', desenhar); });
   function nomeFicheiro() { return RC.semAcentos(RC.nomeCompleto(dados())); }
   $('baixar').onclick = function () { RC.descarregar(RC.pngQR($('qr')), 'QR-' + nomeFicheiro() + '.png'); };

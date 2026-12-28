@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="../config.js"></script>
 <script src="../lib/comum.js"></script>
+<script src="/cartao/lib/cartao.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <style>
@@ -27,7 +28,7 @@
   main { position: relative; max-width: 1100px; margin: 0 auto; padding: 26px 20px 60px; }
   h1 { font-size: 26px; margin: 0; letter-spacing: -.02em; }
   h2 { font-size: 18px; margin: 0 0 12px; }
-  .topo { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .topo { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; padding-right: 58px; }
   .topo .sub { color: var(--suave); font-size: 13.5px; flex: 1; }
   input[type=date], input[type=time] { color-scheme: dark; min-height: 46px; -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; }
   input, select { width: 100%; padding: 12px 14px; font-size: 15px; border-radius: 12px; border: 1px solid var(--linha); background: rgba(255,255,255,.05); color: var(--texto); font-family: inherit; }
@@ -80,6 +81,24 @@
   .ev-li:last-child { border-bottom: 0; }
   .dar { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; align-items: end; }
   /* Separadores: Clientes e pedidos | Relatório */
+  .caixa { position: relative; }
+  .fechar-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; padding: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: var(--texto); font-size: 20px; line-height: 34px; font-weight: 400; }
+  .fechar-x:hover { background: rgba(255,255,255,.16); }
+  /* Sino de notificações (canto superior direito) */
+  #sino { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 16px; z-index: 50; width: 46px; height: 46px; padding: 0; border-radius: 50%; background: rgba(20,16,48,.85); color: var(--texto); border: 1px solid var(--linha); backdrop-filter: blur(10px); display: grid; place-items: center; }
+  #sino .bolha { position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 11.5px; font-weight: 800; line-height: 20px; text-align: center; border: 2px solid var(--fundo); }
+  #painelNotif { position: fixed; top: calc(68px + env(safe-area-inset-top)); right: 16px; z-index: 50; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow-y: auto; background: #120e2e; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.55); padding: 16px; }
+  #painelNotif .cab-n { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  #painelNotif .cab-n h2 { margin: 0; flex: 1; }
+  #painelNotif .cab-n button { padding: 7px 12px; font-size: 12.5px; }
+  .notif-i { position: relative; padding: 14px 40px 14px 0; border-bottom: 1px solid var(--linha); display: grid; gap: 5px; font-size: 14px; line-height: 1.4; }
+  .notif-i:last-child { border-bottom: 0; }
+  .notif-i .fechar-x { top: 12px; right: 0; width: 28px; height: 28px; line-height: 28px; font-size: 17px; }
+  .notif-i.lida { opacity: .6; }
+  .notif-i .acoes { margin-top: 4px; gap: 6px; }
+  .notif-i .acoes button, .notif-i .acoes a { padding: 7px 12px; font-size: 12.5px; }
+  .rc-tel .rc-pais { background: rgba(255,255,255,.05); color: var(--texto); }
+  .rc-tel select option { color: #111; }
   .abas-r { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--vidro); border: 1px solid var(--linha); margin-bottom: 18px; }
   .abas-r button { background: none; color: var(--suave); padding: 9px 16px; font-size: 14px; }
   .abas-r button.on { background: var(--texto); color: #120a3a; }
@@ -132,6 +151,14 @@
     <div class="erro" id="erroPin"></div>
   </section>
 
+  <button id="sino" class="esc" aria-label="Notificações"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bolha esc" id="bolha">0</span></button>
+  <div id="painelNotif" class="esc">
+    <div class="cab-n"><h2>Notificações</h2><button class="seg" id="fecharTodas">Fechar todas</button><button class="seg" id="fecharPainel" aria-label="Fechar">×</button></div>
+    <div class="nota" id="notaAvisos"></div>
+    <button class="seg" id="btnAvisos" style="padding:8px 14px;font-size:13px;margin:8px 0 4px">Receber avisos neste telemóvel</button>
+    <div id="listaPedidos"><p class="nota">A carregar...</p></div>
+  </div>
+
   <section id="ecraLista" class="esc">
     <div class="topo"><h1>Clientes e eventos</h1><div class="sub" id="contagem"></div><button class="seg" id="btnNovoCliente">+ Novo cliente</button><button id="btnNovo">+ Novo evento</button><button class="seg" id="btnMudarPin">Mudar o PIN</button><button class="seg" id="btnSair">Sair</button></div>
     <div class="caixa" id="caixaPin" style="display:none">
@@ -167,11 +194,6 @@
     <div id="secRel" class="esc"><p class="nota">A carregar...</p></div>
     <div id="secCart" class="esc"></div>
     <div id="secLista">
-    <div class="caixa" id="caixaPedidos">
-      <div class="cab-ped"><h2>Pedidos de pacote</h2><button class="seg" id="btnAvisos">Receber avisos neste telemóvel</button></div>
-      <div class="nota" id="notaAvisos"></div>
-      <div id="listaPedidos"><p class="nota">A carregar...</p></div>
-    </div>
     <h2 style="margin-top:8px">Clientes</h2>
     <div class="cartoes" id="listaClientes"></div>
     <h2>Eventos</h2>
@@ -202,7 +224,16 @@
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pedir(o) { o.pin = pin; return fetch(api, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); }); }
-  function ver(id) { window.scrollTo(0, 0); ['ecraPin', 'ecraLista', 'ecraCliente', 'ecraEvento'].forEach(function (x) { $(x).classList.toggle('esc', x !== id); }); }
+  function ver(id) {
+    window.scrollTo(0, 0); ['ecraPin', 'ecraLista', 'ecraCliente', 'ecraEvento'].forEach(function (x) { $(x).classList.toggle('esc', x !== id); });
+    $('sino').classList.toggle('esc', id === 'ecraPin'); if (id === 'ecraPin') $('painelNotif').classList.add('esc');
+  }
+  /* Qualquer botão com data-fechar esconde a caixa com esse id (painéis de "criado", PIN novo, etc.) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fechar]');
+    if (b) { var c = $(b.getAttribute('data-fechar')); if (c) { c.style.display = 'none'; c.innerHTML = ''; } }
+  });
+  function botaoFechar(id) { return '<button class="fechar-x" data-fechar="' + id + '" aria-label="Fechar">×</button>'; }
 
   $('btnEntrar').onclick = function () { pin = $('pin').value.trim(); entrar(); };
   $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('btnEntrar').click(); };
@@ -263,23 +294,28 @@
       if (ab === 'cart') carregarCartoes();
     };
   });
-  /* ---------- Cartões de contacto (28/12/2026): criar, activar/desactivar, PIN novo ---------- */
-  var site = location.origin;
+  /* ---------- Cartões de contacto (28/12/2026): criar, renovar, PIN novo, desactivar. Validade de 1 ano. ---------- */
+  var site = location.origin, cartoes = [];
   function linkCartao(c) { return site + '/cartao/?c=' + c; }
   function linkEditar(c) { return site + '/cartao/editar/?c=' + c; }
-  function mensagemCartao(nome, c, pinC) {
+  function mensagemCartao(nome, c, pinC, criado, expira) {
     return 'Olá ' + nome + ',\n\nO seu cartão de contacto RASTAG está pronto.\n\n' +
       'O seu cartão (é este link que está no QR): ' + linkCartao(c) + '\n' +
       'Para mudar os seus dados, a foto e descarregar o QR para imprimir: ' + linkEditar(c) + '\n' +
-      'PIN: ' + pinC + '\n\nPode mudar o PIN na mesma página. Qualquer dúvida, estamos em geral@rastag.ao.\n\nRASTAG';
+      'PIN: ' + pinC + '\n\n' +
+      'Criado a ' + criado + ' e válido até ' + expira + ' (1 ano). Antes dessa data avisamos para renovar; se não for renovado, o cartão deixa de abrir a quem fizer scan.\n\n' +
+      'Pode mudar os seus dados sempre que quiser: o QR que já imprimiu continua igual. Pode mudar também o PIN na mesma página. Qualquer dúvida, estamos em geral@rastag.ao.\n\nRASTAG';
   }
-  function caixaPinCartao(titulo, nome, c, pinC) {
-    var msg = mensagemCartao(nome, c, pinC);
-    return '<div class="caixa"><h2>' + esc(titulo) + '</h2>' +
+  function caixaPinCartao(titulo, nome, c, pinC, criado, expira) {
+    var msg = mensagemCartao(nome, c, pinC, criado, expira);
+    return '<div class="caixa" id="caixaCartaoPin">' + botaoFechar('caixaCartaoPin') + '<h2>' + esc(titulo) + '</h2>' +
       '<p class="nota">O PIN só aparece agora: envie já ao cliente. Se se perder, gera-se outro.</p>' +
-      '<div class="destaque cod">' + esc(pinC) + '</div>' +
+      '<div class="grelha"><div><div class="nota">PIN</div><div class="destaque cod">' + esc(pinC) + '</div></div>' +
+      '<div><div class="nota">Criado a</div><div class="destaque" style="font-size:20px;letter-spacing:0">' + esc(criado) + '</div></div>' +
+      '<div><div class="nota">Válido até</div><div class="destaque" style="font-size:20px;letter-spacing:0">' + esc(expira) + '</div></div></div>' +
       '<pre id="msgCartao">' + esc(msg) + '</pre>' +
-      '<div class="acoes"><button id="copiarMsgCartao">Copiar a mensagem</button><a class="seg" style="padding:12px 18px;border-radius:999px;border:1px solid var(--linha);text-decoration:none;color:var(--texto);font-weight:700" target="_blank" rel="noopener" href="' + esc(linkEditar(c)) + '">Abrir a edição</a></div></div>';
+      '<div class="acoes"><button id="copiarMsgCartao">Copiar a mensagem</button><a class="seg" style="padding:12px 18px;border-radius:999px;border:1px solid var(--linha);text-decoration:none;color:var(--texto);font-weight:700" target="_blank" rel="noopener" href="' + esc(linkEditar(c)) + '">Abrir a edição</a>' +
+      '<button class="seg" data-fechar="caixaCartaoPin">Fechar</button></div></div>';
   }
   function ligarCopiar() {
     var b = $('copiarMsgCartao'); if (!b) return;
@@ -288,16 +324,25 @@
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copiada'; }).catch(function () { prompt('Copie a mensagem:', t); });
     };
   }
+  function renovarCartao(c) {
+    return pedir({ accao: 'rastagCartaoRenovar', c: c }).then(function (r) {
+      if (!r.ok) { alert(r.erro || 'Não foi possível.'); return r; }
+      if (!$('secCart').classList.contains('esc')) carregarCartoes('<div class="caixa" id="caixaRenovado">' + botaoFechar('caixaRenovado') + '<h2 class="ok">Cartão ' + esc(c) + ' renovado</h2><p class="nota">Válido até ' + esc(r.expira) + '. Se estava expirado, já volta a abrir.</p></div>');
+      return r;
+    });
+  }
+  function hojeTxt() { var d = new Date(); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
   function carregarCartoes(aviso) {
     $('secCart').innerHTML = (aviso || '') +
       '<div class="caixa"><h2>Novo cartão de contacto</h2>' +
-      '<p class="nota">Depois de o cliente pagar. Ele recebe o link do cartão, a página para mudar os dados e um PIN. O resto (foto, redes, cor) preenche ele.</p>' +
+      '<p class="nota">Depois de o cliente pagar. Fica válido 1 ano a contar de hoje. Ele recebe o link do cartão, a página para mudar os dados e um PIN. O resto (foto, redes, cor, tema) preenche ele.</p>' +
       '<div class="grelha"><label>Nome *<input id="kNome"></label><label>Apelido<input id="kApelido"></label><label>Empresa<input id="kEmpresa"></label>' +
-      '<label>Cargo<input id="kCargo"></label><label>Telemóvel<input id="kTel" inputmode="tel"></label><label>Email<input id="kEmail" inputmode="email" autocapitalize="off"></label>' +
-      '<label>Notas (só para nós)<input id="kNotas" placeholder="Ex.: pago a 28/12, 1 ano"></label></div>' +
+      '<label>Cargo<input id="kCargo"></label><label>Telemóvel<input id="kTel" data-tel></label><label>Email<input id="kEmail" inputmode="email" autocapitalize="off"></label>' +
+      '<label>Notas (só para nós)<input id="kNotas" placeholder="Ex.: pago a 28/12"></label></div>' +
       '<div class="acoes"><button id="kCriar">Criar cartão</button></div><div class="erro" id="kErro"></div></div>' +
       '<div class="caixa"><h2>Cartões</h2><div id="kLista"><p class="nota">A carregar...</p></div></div>';
     ligarCopiar();
+    if (window.RC) RC.telefones($('secCart'));
     $('kCriar').onclick = function () {
       var b = this, v = function (id) { return $(id).value.trim(); };
       if (!v('kNome')) { $('kErro').textContent = 'Escreva o nome.'; return; }
@@ -305,20 +350,31 @@
       pedir({ accao: 'rastagNovoCartao', nome: v('kNome'), apelido: v('kApelido'), empresa: v('kEmpresa'), cargo: v('kCargo'), telemovel: v('kTel'), email: v('kEmail'), notas: v('kNotas') }).then(function (r) {
         b.disabled = false;
         if (!r.ok) { $('kErro').textContent = r.erro || 'Não foi possível.'; return; }
-        carregarCartoes(caixaPinCartao('Cartão criado: ' + r.codigo, v('kNome'), r.codigo, r.pin));
+        carregarCartoes(caixaPinCartao('Cartão criado: ' + r.codigo, v('kNome'), r.codigo, r.pin, r.criado || hojeTxt(), r.expira || ''));
       }).catch(function () { b.disabled = false; $('kErro').textContent = 'Sem ligação.'; });
     };
     pedir({ accao: 'rastagCartoes' }).then(function (r) {
       if (!r.ok) { $('kLista').innerHTML = '<p class="erro">' + esc(r.erro || 'Não foi possível carregar.') + '</p>'; return; }
-      if (!r.cartoes.length) { $('kLista').innerHTML = '<p class="nota">Ainda não há cartões.</p>'; return; }
-      $('kLista').innerHTML = '<table><thead><tr><th>Código</th><th>Nome</th><th>Empresa</th><th>Aberto</th><th>Último</th><th>Estado</th><th></th></tr></thead><tbody>' +
-        r.cartoes.map(function (k) {
-          var activo = k.estado !== 'Desactivado';
+      cartoes = r.cartoes;
+      if (!cartoes.length) { $('kLista').innerHTML = '<p class="nota">Ainda não há cartões.</p>'; return; }
+      var bt = 'style="padding:8px 12px;font-size:13px"';
+      $('kLista').innerHTML = '<table><thead><tr><th>Código</th><th>Nome</th><th>Empresa</th><th>Aberto</th><th>Válido até</th><th>Estado</th><th></th></tr></thead><tbody>' +
+        cartoes.map(function (k) {
+          var activo = k.estado !== 'Desactivado', classe = k.estado === 'Activo' ? 'Activo' : 'Terminado';
+          var validade = esc(k.expira || '') + (k.dias != null && k.dias >= 0 && k.dias <= 30 ? '<div class="nota" style="color:var(--ouro)">faltam ' + k.dias + ' dia(s)</div>' : '');
           return '<tr><td class="cod"><a target="_blank" rel="noopener" href="' + esc(linkCartao(k.codigo)) + '&dono=1">' + esc(k.codigo) + '</a></td><td>' + esc(k.nome) + (k.notas ? '<div class="nota">' + esc(k.notas) + '</div>' : '') + '</td><td>' + esc(k.empresa) + '</td>' +
-            '<td>' + k.scans + '</td><td class="nota">' + esc(k.ultimoScan || '') + '</td><td><span class="estado ' + (activo ? 'Activo' : 'Terminado') + '">' + (activo ? 'Activo' : 'Desactivado') + '</span></td>' +
-            '<td style="white-space:nowrap"><button class="seg" data-kpin="' + esc(k.codigo) + '" data-knome="' + esc(k.nome) + '" style="padding:8px 12px;font-size:13px">PIN novo</button> ' +
-            '<button class="seg" data-kest="' + esc(k.codigo) + '" data-kpara="' + (activo ? 'Desactivado' : 'Activo') + '" style="padding:8px 12px;font-size:13px">' + (activo ? 'Desactivar' : 'Activar') + '</button></td></tr>';
+            '<td>' + k.scans + (k.ultimoScan ? '<div class="nota">' + esc(k.ultimoScan) + '</div>' : '') + '</td><td>' + validade + '</td><td><span class="estado ' + classe + '">' + esc(k.estado) + '</span></td>' +
+            '<td style="white-space:nowrap"><button class="seg" data-kren="' + esc(k.codigo) + '" ' + bt + '>Renovar 1 ano</button> ' +
+            '<button class="seg" data-kpin="' + esc(k.codigo) + '" ' + bt + '>PIN novo</button> ' +
+            '<button class="seg" data-kest="' + esc(k.codigo) + '" data-kpara="' + (activo ? 'Desactivado' : 'Activo') + '" ' + bt + '>' + (activo ? 'Desactivar' : 'Activar') + '</button></td></tr>';
         }).join('') + '</tbody></table>';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-kren]'), function (b) {
+        b.onclick = function () {
+          var k = cartoes.find(function (x) { return x.codigo === b.getAttribute('data-kren'); });
+          if (!confirm('Renovar o cartão de ' + (k ? k.nome : '') + ' por mais 1 ano? (depois de o cliente pagar)')) return;
+          b.disabled = true; renovarCartao(b.getAttribute('data-kren')).then(function () { carregarPedidos(); });
+        };
+      });
       Array.prototype.forEach.call(document.querySelectorAll('[data-kest]'), function (b) {
         b.onclick = function () {
           var para = b.getAttribute('data-kpara');
@@ -330,8 +386,11 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-kpin]'), function (b) {
         b.onclick = function () {
           if (!confirm('Gerar um PIN novo? O PIN antigo deixa de entrar.')) return;
-          var c = b.getAttribute('data-kpin'); b.disabled = true;
-          pedir({ accao: 'rastagCartaoPin', c: c }).then(function (r) { if (!r.ok) { b.disabled = false; alert(r.erro || 'Não foi possível.'); return; } carregarCartoes(caixaPinCartao('PIN novo do cartão ' + c, b.getAttribute('data-knome'), c, r.pin)); window.scrollTo(0, 0); });
+          var c = b.getAttribute('data-kpin'), k = cartoes.find(function (x) { return x.codigo === c; }) || {}; b.disabled = true;
+          pedir({ accao: 'rastagCartaoPin', c: c }).then(function (r) {
+            if (!r.ok) { b.disabled = false; alert(r.erro || 'Não foi possível.'); return; }
+            carregarCartoes(caixaPinCartao('PIN novo do cartão ' + c, (k.nome || '').split(' ')[0], c, r.pin, String(k.criadoEm || '').slice(0, 10), k.expira || '')); window.scrollTo(0, 0);
+          });
         };
       });
     }).catch(function () { $('kLista').innerHTML = '<p class="erro">Sem ligação.</p>'; });
@@ -445,29 +504,62 @@
   }
   $('btnVoltarCli').onclick = function () { ver('ecraLista'); };
 
-  /* Pedidos de pacote (o cliente tocou em "Solicitar" ou "Pedir um pacote") */
+  /* Notificações (sino): pedidos de pacote e cartões a expirar. Fechar esconde-as em todos os aparelhos. */
+  var notifs = [];
   function carregarPedidos() {
-    return pedir({ accao: 'rastagPedidos' }).then(function (r) {
+    return pedir({ accao: 'rastagNotificacoes' }).then(function (r) {
       if (!r.ok) return;
-      $('notaAvisos').textContent = r.avisos ? r.avisos + ' telemóvel(eis) recebe(m) os avisos dos pedidos.' : 'Nenhum telemóvel recebe ainda os avisos. Toque em "Receber avisos neste telemóvel".';
-      var novos = r.pedidos.filter(function (x) { return x.estado !== 'Tratado'; }).length;
-      $('listaPedidos').innerHTML = r.pedidos.length ? r.pedidos.slice(0, 12).map(function (x) {
-        var tel = x.telefone, w = whats(tel);
-        return '<div class="pedido' + (x.estado === 'Tratado' ? ' tratado' : '') + '"><div><b>' + esc(x.cliente || x.conta || 'Cliente') + '</b> pediu <b>' + esc(x.pacote || 'um pacote') + '</b>' + (x.evento ? ' para ' + esc(x.evento) : '') +
-          ' ' + (x.estado === 'Tratado' ? '<span class="pill">Tratado</span>' : '<span class="pill novo">Novo</span>') + '</div>' +
+      notifs = r.itens;
+      $('bolha').textContent = r.novos > 99 ? '99+' : r.novos;
+      $('bolha').classList.toggle('esc', !r.novos);
+      $('notaAvisos').textContent = r.avisos ? r.avisos + ' telemóvel(eis) recebe(m) os avisos dos pedidos.' : 'Nenhum telemóvel recebe ainda os avisos dos pedidos.';
+      $('fecharTodas').classList.toggle('esc', !notifs.length);
+      $('listaPedidos').innerHTML = notifs.length ? notifs.map(function (x) {
+        var fx = '<button class="fechar-x" data-nfechar="' + esc(x.id) + '" aria-label="Fechar">×</button>';
+        if (x.tipo === 'cartao') {
+          var quando = x.dias < 0 ? 'expirou a ' + esc(x.expira) : x.dias === 0 ? 'expira hoje' : 'expira a ' + esc(x.expira) + ' (' + x.dias + ' dia' + (x.dias === 1 ? '' : 's') + ')';
+          var w = whats(x.telemovel);
+          return '<div class="notif-i">' + fx + '<div>Cartão de <b>' + esc(x.nome) + '</b>' + (x.empresa ? ' (' + esc(x.empresa) + ')' : '') + ' ' + quando + ' <span class="pill ' + (x.dias < 0 ? '' : 'ouro') + '">' + (x.dias < 0 ? 'Expirado' : 'A expirar') + '</span></div>' +
+            '<div class="nota">' + esc([x.codigo, x.telemovel, x.email].filter(Boolean).join(' · ')) + '</div>' +
+            '<div class="acoes contactos" style="margin:4px 0 0"><button data-nrenovar="' + esc(x.codigo) + '">Renovar 1 ano</button>' + (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+            (x.email ? '<a href="mailto:' + esc(x.email) + '?subject=Renova%C3%A7%C3%A3o%20do%20seu%20cart%C3%A3o%20RASTAG">Email</a>' : '') + '</div></div>';
+        }
+        var tel = x.telefone, w2 = whats(tel);
+        return '<div class="notif-i' + (x.novo ? '' : ' lida') + '">' + fx + '<div><b>' + esc(x.cliente || x.conta || 'Cliente') + '</b> pediu <b>' + esc(x.pacote || 'um pacote') + '</b>' + (x.evento ? ' para ' + esc(x.evento) : '') +
+          ' ' + (x.novo ? '<span class="pill novo">Novo</span>' : '<span class="pill">Tratado</span>') + '</div>' +
           '<div class="nota">' + esc([x.data, tel, x.email].filter(Boolean).join(' · ')) + '</div>' +
           '<div class="acoes contactos" style="margin:4px 0 0">' + (tel ? '<a href="tel:' + esc(soDigitos(tel)) + '">Ligar</a>' : '') +
-            (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+            (w2 ? '<a href="' + esc(w2) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
             (x.conta ? '<button class="seg" data-pcli="' + esc(x.conta) + '">Abrir cliente</button>' : '') +
-            (x.estado !== 'Tratado' ? '<button class="seg" data-ptrat="' + x.linha + '">Marcar como tratado</button>' : '') + '</div></div>';
-      }).join('') : '<p class="nota">Ainda não há pedidos.</p>';
-      $('caixaPedidos').querySelector('h2').textContent = 'Pedidos de pacote' + (novos ? ' · ' + novos + ' novo(s)' : '');
-      Array.prototype.forEach.call(document.querySelectorAll('[data-pcli]'), function (b) { b.onclick = function () { abrirCliente(b.getAttribute('data-pcli')); }; });
+            (x.novo ? '<button class="seg" data-ptrat="' + x.linha + '">Marcar como tratado</button>' : '') + '</div></div>';
+      }).join('') : '<p class="nota" style="padding:18px 0">Sem notificações.</p>';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pcli]'), function (b) { b.onclick = function () { $('painelNotif').classList.add('esc'); abrirCliente(b.getAttribute('data-pcli')); }; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-ptrat]'), function (b) {
         b.onclick = function () { b.disabled = true; pedir({ accao: 'rastagPedidoTratado', linha: b.getAttribute('data-ptrat') }).then(carregarPedidos); };
       });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-nfechar]'), function (b) {
+        b.onclick = function () { b.closest('.notif-i').remove(); fecharNotifs([b.getAttribute('data-nfechar')]); };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-nrenovar]'), function (b) {
+        b.onclick = function () { b.disabled = true; renovarCartao(b.getAttribute('data-nrenovar')).then(carregarPedidos); };
+      });
     }).catch(function () {});
   }
+  function fecharNotifs(ids) {
+    notifs = notifs.filter(function (x) { return ids.indexOf(x.id) === -1; });
+    var novos = notifs.filter(function (x) { return x.novo; }).length;
+    $('bolha').textContent = novos; $('bolha').classList.toggle('esc', !novos);
+    if (!notifs.length) $('listaPedidos').innerHTML = '<p class="nota" style="padding:18px 0">Sem notificações.</p>';
+    return pedir({ accao: 'rastagNotifFechar', ids: ids }).catch(function () {});
+  }
+  $('sino').onclick = function () { var p = $('painelNotif'), abrir = p.classList.contains('esc'); p.classList.toggle('esc', !abrir); if (abrir) carregarPedidos(); };
+  $('fecharPainel').onclick = function () { $('painelNotif').classList.add('esc'); };
+  $('fecharTodas').onclick = function () { if (notifs.length) fecharNotifs(notifs.map(function (x) { return x.id; })); };
+  document.addEventListener('click', function (e) {
+    var p = $('painelNotif');
+    if (!p.classList.contains('esc') && !p.contains(e.target) && !$('sino').contains(e.target) && document.body.contains(e.target)) p.classList.add('esc');
+  });
+  setInterval(function () { if (pin && !document.hidden && $('ecraPin').classList.contains('esc')) carregarPedidos(); }, 120000);
 
   /* Avisos no telemóvel (Firebase, como os avisos do painel). No iPhone, só com a área no ecrã principal. */
   var FIREBASE = {"apiKey": "AIzaSyCLn1fzQyssoKGalnFj6f9yq0Khk4fgZvs", "authDomain": "rastag-b1d87.firebaseapp.com", "projectId": "rastag-b1d87", "storageBucket": "rastag-b1d87.firebasestorage.app", "messagingSenderId": "75248415892", "appId": "1:75248415892:web:dde3d78607abc851cff081"};
@@ -517,7 +609,7 @@
       var c = { conta: r.conta, nome: r.nome, pin: r.pin };
       var msg = mensagemConta(c);
       $('caixaCriado').style.display = '';
-      $('caixaCriado').innerHTML = '<h2 class="ok">Cliente criado</h2><div class="grelha"><div><div class="nota">Cliente</div><div class="destaque" style="font-size:22px;letter-spacing:0">' + esc(r.nome) + '</div></div><div><div class="nota">PIN da conta</div><div class="destaque">' + esc(r.pin) + '</div></div></div>' +
+      $('caixaCriado').innerHTML = botaoFechar('caixaCriado') + '<h2 class="ok">Cliente criado</h2><div class="grelha"><div><div class="nota">Cliente</div><div class="destaque" style="font-size:22px;letter-spacing:0">' + esc(r.nome) + '</div></div><div><div class="nota">PIN da conta</div><div class="destaque">' + esc(r.pin) + '</div></div></div>' +
         '<pre>' + esc(msg) + '</pre><div class="acoes"><button id="btnCopiarConta">Copiar mensagem para o cliente</button></div>';
       $('btnCopiarConta').onclick = function () { navigator.clipboard.writeText(msg).then(function () { $('btnCopiarConta').textContent = 'Copiada'; }); };
       carregarClientes();
@@ -559,7 +651,7 @@
   function mostrarCriado(r, cliente, evento) {
     var msg = mensagemCliente(r, cliente, evento);
     $('caixaCriado').style.display = '';
-    $('caixaCriado').innerHTML = '<h2 class="ok">Evento criado</h2><div class="grelha"><div><div class="nota">Código do evento</div><div class="destaque">' + esc(r.codigo) + '</div></div>' +
+    $('caixaCriado').innerHTML = botaoFechar('caixaCriado') + '<h2 class="ok">Evento criado</h2><div class="grelha"><div><div class="nota">Código do evento</div><div class="destaque">' + esc(r.codigo) + '</div></div>' +
       (cliente && cliente.pin
         ? '<div><div class="nota">PIN da conta do cliente</div><div class="destaque">' + esc(cliente.pin) + '</div></div></div><p class="nota">O cliente entra com o PIN da conta e o evento aparece-lhe em "Os meus eventos". PIN de administração deste evento (só para nós): ' + esc(r.pinAdmin) + '.</p>'
         : '<div><div class="nota">PIN do administrador do cliente</div><div class="destaque">' + esc(r.pinAdmin) + '</div></div></div>') +

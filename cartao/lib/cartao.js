@@ -54,9 +54,9 @@
     var r = [];
     var w = tel(d.whatsapp || d.telemovel).replace(/^\+/, '');
     if (w && w.length === 9 && w.charAt(0) === '9') w = '244' + w; // número angolano sem indicativo
-    if (d.telemovel) r.push({ tipo: 'ligar', texto: 'Ligar', valor: d.telemovel, href: 'tel:' + tel(d.telemovel) });
-    if (d.whatsapp || d.telemovel) r.push({ tipo: 'whatsapp', texto: 'WhatsApp', valor: d.whatsapp || d.telemovel, href: 'https://wa.me/' + w });
-    if (d.telefone) r.push({ tipo: 'ligar', texto: 'Escritório', valor: d.telefone, href: 'tel:' + tel(d.telefone) });
+    if (d.telemovel) r.push({ tipo: 'ligar', texto: 'Ligar', valor: telFormatado(d.telemovel), href: 'tel:' + tel(d.telemovel) });
+    if (d.whatsapp || d.telemovel) r.push({ tipo: 'whatsapp', texto: 'WhatsApp', valor: telFormatado(d.whatsapp || d.telemovel), href: 'https://wa.me/' + w });
+    if (d.telefone) r.push({ tipo: 'ligar', texto: 'Escritório', valor: telFormatado(d.telefone), href: 'tel:' + tel(d.telefone) });
     if (d.email) r.push({ tipo: 'email', texto: 'Email', valor: d.email, href: 'mailto:' + d.email.trim() });
     if (d.site) r.push({ tipo: 'site', texto: 'Site', valor: site(d.site).replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''), href: site(d.site) });
     if (d.morada) r.push({ tipo: 'mapa', texto: 'Morada', valor: d.morada, href: 'https://maps.google.com/?q=' + encodeURIComponent(d.morada) });
@@ -126,7 +126,101 @@
     return fetch(url, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }).then(function (r) { return r.json(); });
   }
 
+
+  /* ---------- Telefones com país e bandeira ----------
+     Cada <input data-tel> passa a ter, à esquerda, o país (bandeira e indicativo). O input original fica escondido
+     e guarda o número completo ("+244 923 000 000"), por isso o resto do código lê-o como antes.
+     Se a pessoa escrever ou colar um número começado por + ou 00, o país muda sozinho. */
+  var PAISES = [
+    ['AO', 'Angola', '244'], ['PT', 'Portugal', '351'], ['BR', 'Brasil', '55'], ['MZ', 'Moçambique', '258'], ['CV', 'Cabo Verde', '238'],
+    ['ST', 'São Tomé e Príncipe', '239'], ['GW', 'Guiné-Bissau', '245'], ['TL', 'Timor-Leste', '670'],
+    ['ZA', 'África do Sul', '27'], ['DE', 'Alemanha', '49'], ['SA', 'Arábia Saudita', '966'], ['DZ', 'Argélia', '213'], ['AR', 'Argentina', '54'],
+    ['AU', 'Austrália', '61'], ['AT', 'Áustria', '43'], ['BE', 'Bélgica', '32'], ['BW', 'Botswana', '267'], ['BI', 'Burundi', '257'],
+    ['CM', 'Camarões', '237'], ['CA', 'Canadá', '1'], ['QA', 'Catar', '974'], ['TD', 'Chade', '235'], ['CN', 'China', '86'], ['CG', 'Congo', '242'],
+    ['KR', 'Coreia do Sul', '82'], ['CI', 'Costa do Marfim', '225'], ['CU', 'Cuba', '53'], ['DK', 'Dinamarca', '45'], ['EG', 'Egipto', '20'],
+    ['AE', 'Emirados Árabes Unidos', '971'], ['ES', 'Espanha', '34'], ['SZ', 'Eswatini', '268'], ['US', 'Estados Unidos', '1'], ['ET', 'Etiópia', '251'],
+    ['FR', 'França', '33'], ['GA', 'Gabão', '241'], ['GH', 'Gana', '233'], ['GR', 'Grécia', '30'], ['GQ', 'Guiné Equatorial', '240'], ['IN', 'Índia', '91'],
+    ['IE', 'Irlanda', '353'], ['IL', 'Israel', '972'], ['IT', 'Itália', '39'], ['JP', 'Japão', '81'], ['LS', 'Lesoto', '266'], ['LU', 'Luxemburgo', '352'],
+    ['MG', 'Madagáscar', '261'], ['MW', 'Malawi', '265'], ['MA', 'Marrocos', '212'], ['MU', 'Maurícia', '230'], ['MX', 'México', '52'],
+    ['NA', 'Namíbia', '264'], ['NG', 'Nigéria', '234'], ['NO', 'Noruega', '47'], ['NL', 'Países Baixos', '31'], ['PL', 'Polónia', '48'],
+    ['KE', 'Quénia', '254'], ['GB', 'Reino Unido', '44'], ['CD', 'República Democrática do Congo', '243'], ['RW', 'Ruanda', '250'],
+    ['RU', 'Rússia', '7'], ['SN', 'Senegal', '221'], ['SD', 'Sudão', '249'], ['SE', 'Suécia', '46'], ['CH', 'Suíça', '41'], ['TZ', 'Tanzânia', '255'],
+    ['TN', 'Tunísia', '216'], ['TR', 'Turquia', '90'], ['UG', 'Uganda', '256'], ['VE', 'Venezuela', '58'], ['ZM', 'Zâmbia', '260'], ['ZW', 'Zimbabué', '263'],
+  ];
+  function bandeira(iso) { return String.fromCodePoint.apply(null, iso.split('').map(function (c) { return 127397 + c.charCodeAt(0); })); }
+  // Indicativo de um número completo: o mais longo que bate certo (+1 fica nos Estados Unidos)
+  function separarTel(valor) {
+    var d = String(valor || '').trim().replace(/^00/, '+');
+    if (d.charAt(0) !== '+') return null;
+    var dig = d.replace(/\D/g, ''), melhor = null;
+    PAISES.forEach(function (p) { if (dig.indexOf(p[2]) === 0 && (!melhor || p[2].length > melhor[2].length || (p[2] === melhor[2] && p[0] === 'US'))) melhor = p; });
+    return melhor ? { pais: melhor, resto: dig.slice(melhor[2].length) } : null;
+  }
+  function agrupar(dig) { return String(dig || '').replace(/\D/g, '').replace(/(\d{3})(?=\d)/g, '$1 ').trim(); }
+  function telFormatado(valor) {
+    var x = separarTel(valor);
+    return x ? '+' + x.pais[2] + ' ' + agrupar(x.resto) : String(valor || '').trim();
+  }
+  var cssTel = false;
+  function campoTelefone(original) {
+    if (original._tel) return original._tel;
+    if (!cssTel) {
+      cssTel = true;
+      var st = document.createElement('style');
+      st.textContent = '.rc-tel{display:flex;gap:6px;align-items:stretch}.rc-tel .rc-pais{position:relative;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--linha,#e6e3f0);border-radius:11px;font-size:15px;white-space:nowrap;background:inherit}' +
+        '.rc-tel .rc-pais b{font-size:19px;line-height:1}.rc-tel .rc-pais select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}.rc-tel input{flex:1;min-width:0}';
+      document.head.appendChild(st);
+    }
+    var caixa = document.createElement('div'); caixa.className = 'rc-tel';
+    var rot = document.createElement('label'); rot.className = 'rc-pais';
+    var sel = document.createElement('select'); sel.setAttribute('aria-label', 'País');
+    sel.innerHTML = PAISES.map(function (p, i) { return '<option value="' + i + '">' + bandeira(p[0]) + ' ' + p[1] + ' +' + p[2] + '</option>'; }).join('');
+    var mostra = document.createElement('span');
+    rot.appendChild(mostra); rot.appendChild(sel);
+    var num = document.createElement('input');
+    num.type = 'tel'; num.inputMode = 'tel'; num.autocomplete = original.getAttribute('autocomplete') || 'tel-national';
+    num.placeholder = '9XX XXX XXX'; num.maxLength = 20;
+    original.type = 'hidden';
+    original.parentNode.insertBefore(caixa, original);
+    caixa.appendChild(rot); caixa.appendChild(num); caixa.appendChild(original);
+    function desenharPais() { var p = PAISES[+sel.value]; mostra.innerHTML = '<b>' + bandeira(p[0]) + '</b>+' + p[2]; }
+    function guardar() {
+      var p = PAISES[+sel.value], dig = num.value.replace(/\D/g, '');
+      original.value = dig ? '+' + p[2] + ' ' + agrupar(dig) : '';
+      original.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    function carregar() {
+      var v = original.value, x = separarTel(v);
+      if (x) { sel.value = String(PAISES.indexOf(x.pais)); num.value = agrupar(x.resto); }
+      else { sel.value = sel.value || '0'; num.value = agrupar(v); }
+      desenharPais();
+    }
+    sel.onchange = function () { desenharPais(); guardar(); num.focus(); };
+    num.addEventListener('input', function () {
+      var x = separarTel(num.value);
+      if (x) { sel.value = String(PAISES.indexOf(x.pais)); desenharPais(); num.value = agrupar(x.resto); }
+      guardar();
+    });
+    num.addEventListener('blur', function () { num.value = agrupar(num.value); });
+    sel.value = '0'; carregar();
+    original._tel = { carregar: carregar, input: num };
+    return original._tel;
+  }
+  function telefones(raiz) {
+    Array.prototype.forEach.call((raiz || document).querySelectorAll('input[data-tel]'), campoTelefone);
+  }
+  // Depois de pôr um valor no input original por código, chamar isto para o país e o número aparecerem
+  function telCarregar(original) { if (original && original._tel) original._tel.carregar(); }
+
+  // Cor do botão no tema escuro: uma cor muito escura não se vê no fundo escuro; usa-se o violeta RASTAG
+  function corVisivel(cor, escuro) {
+    var m = String(cor || '').match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+    if (!m || !escuro) return cor;
+    var l = (0.2126 * parseInt(m[1], 16) + 0.7152 * parseInt(m[2], 16) + 0.0722 * parseInt(m[3], 16)) / 255;
+    return l < 0.16 ? '#7c5cff' : cor;
+  }
   window.RC = { vcard: vcard, links: links, icone: icone, nomeCompleto: nomeCompleto, desenharQR: desenharQR, pngQR: pngQR,
     descarregar: descarregar, semAcentos: semAcentos, prepararFoto: prepararFoto, api: api, site: site,
+    telefones: telefones, telCarregar: telCarregar, telFormatado: telFormatado, corVisivel: corVisivel,
     endereco: function (codigo) { return location.origin + '/cartao/?c=' + codigo; } };
 })();

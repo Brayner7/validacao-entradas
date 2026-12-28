@@ -53,6 +53,12 @@
   .cores { display: flex; gap: 10px; flex-wrap: wrap; }
   .cores button { width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--linha); }
   .cores button.on { box-shadow: 0 0 0 2px var(--noite); }
+  .temas { display: flex; gap: 8px; margin-bottom: 14px; }
+  .temas button { flex: 1; max-width: 160px; padding: 11px; }
+  .temas button.on { background: var(--noite); color: #fff; border-color: var(--noite); }
+  .temas button[data-tema=escuro].on { background: #07051a; }
+  .validade { background: #fff7e6; border: 1px solid #f3d9a4; color: #7a4a00; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.45; margin-bottom: 14px; }
+  .rc-tel .rc-pais { background: #fff; }
   /* QR */
   .qr { text-align: center; }
   #qr { display: inline-block; padding: 10px; border: 1px solid var(--linha); border-radius: 14px; }
@@ -95,6 +101,7 @@
 <main id="ecraEditar" class="esc">
   <h1 id="titulo">O seu cartão</h1>
   <p class="sub">O que mudar aqui aparece logo a quem fizer scan. O QR impresso não muda.</p>
+  <div class="validade esc" id="avisoValidade"></div>
   <div class="colunas">
     <div>
       <div class="caixa">
@@ -118,9 +125,9 @@
       <div class="caixa">
         <h2>Contactos</h2>
         <div class="grelha">
-          <label>Telemóvel<input data-k="telemovel" inputmode="tel" maxlength="25" placeholder="+244 9XX XXX XXX"></label>
-          <label>WhatsApp (se for outro número)<input data-k="whatsapp" inputmode="tel" maxlength="25"></label>
-          <label>Telefone do escritório<input data-k="telefone" inputmode="tel" maxlength="25"></label>
+          <label>Telemóvel<input data-k="telemovel" data-tel autocomplete="tel-national"></label>
+          <label>WhatsApp (se for outro número)<input data-k="whatsapp" data-tel></label>
+          <label>Telefone do escritório<input data-k="telefone" data-tel></label>
           <label>Email<input data-k="email" inputmode="email" maxlength="80" autocapitalize="off"></label>
           <label>Site<input data-k="site" inputmode="url" maxlength="120" autocapitalize="off" placeholder="www.empresa.ao"></label>
           <label>Morada<input data-k="morada" maxlength="120"></label>
@@ -136,7 +143,8 @@
         </div>
       </div>
       <div class="caixa">
-        <h2>Cor do cartão</h2>
+        <h2>Aspecto do cartão</h2>
+        <div class="temas"><button class="seg" data-tema="claro">Claro</button><button class="seg" data-tema="escuro">Escuro</button></div>
         <div class="cores" id="cores"></div>
       </div>
       <div class="caixa">
@@ -152,6 +160,7 @@
     <aside class="lado">
       <div class="caixa qr">
         <div class="numeros"><div><b id="nScans">0</b><span>vezes aberto</span></div><div><b id="nUltimo" style="font-size:14px;padding-top:6px">ainda não</b><span>última vez</span></div></div>
+        <div class="numeros"><div><b id="nValido" style="font-size:15px">-</b><span>válido até</span></div></div>
         <div id="qr"></div>
         <div class="link" id="link"></div>
         <button id="baixarQR">Descarregar QR para imprimir</button>
@@ -190,6 +199,7 @@
       if (!r.ok) {
         sessionStorage.removeItem(CHAVE);
         if (r.erro === 'desactivado') return erroEntrar('Este cartão não está activo. Fale com a RASTAG: geral@rastag.ao');
+        if (r.erro === 'expirado') return erroEntrar('O seu cartão expirou a ' + r.expira + '. Para o renovar por mais um ano, escreva para geral@rastag.ao');
         if (r.erro === 'nao-existe') return erroEntrar('Este cartão não existe. Confirme o link.');
         return erroEntrar(RASTAG_UI.bloqueio(r) || 'PIN errado.');
       }
@@ -206,7 +216,14 @@
   function abrir(r) {
     dados = r.cartao;
     $('ecraPin').classList.add('esc'); ['cab', 'ecraEditar', 'barra'].forEach(function (x) { $(x).classList.remove('esc'); });
-    document.querySelectorAll('[data-k]').forEach(function (i) { i.value = dados[i.getAttribute('data-k')] || ''; });
+    document.querySelectorAll('[data-k]').forEach(function (i) { i.value = dados[i.getAttribute('data-k')] || ''; RC.telCarregar(i); });
+    dados.tema = dados.tema === 'escuro' ? 'escuro' : 'claro'; desenharTema();
+    $('nValido').textContent = r.expira || '-';
+    if (r.dias != null && r.dias <= 30) {
+      $('avisoValidade').classList.remove('esc');
+      $('avisoValidade').innerHTML = (r.dias === 0 ? 'O seu cartão expira <b>hoje</b>.' : 'O seu cartão expira a <b>' + esc(r.expira) + '</b> (daqui a ' + r.dias + ' dia' + (r.dias === 1 ? '' : 's') + ').') +
+        ' Depois disso deixa de abrir a quem fizer scan. Para renovar por mais um ano, escreva para <a href="mailto:geral@rastag.ao?subject=Renovar%20o%20cart%C3%A3o%20' + codigo + '">geral@rastag.ao</a>.';
+    }
     $('nScans').textContent = r.scans;
     $('nUltimo').textContent = r.ultimoScan || 'ainda não';
     (r.cores || ['#120a3a']).forEach(function (c) {
@@ -222,6 +239,11 @@
     RC.desenharQR($('qr'), link, '#14112b');
     titulo();
   }
+  function desenharTema() {
+    document.querySelectorAll('[data-tema]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tema') === dados.tema); });
+  }
+  document.querySelectorAll('[data-tema]').forEach(function (b) { b.onclick = function () { dados.tema = b.getAttribute('data-tema'); desenharTema(); marcar(); }; });
+  RC.telefones();
   function titulo() { $('titulo').textContent = RC.nomeCompleto(dados) || 'O seu cartão'; }
   function desenharCor() {
     document.documentElement.style.setProperty('--cor', dados.cor);
@@ -253,7 +275,7 @@
     var b = this;
     if (!String(dados.nome || '').trim()) { var n = document.querySelector('[data-k=nome]'); n.classList.add('mal'); n.focus(); $('estado').textContent = 'Escreva o nome.'; return; }
     var envio = {}; document.querySelectorAll('[data-k]').forEach(function (i) { envio[i.getAttribute('data-k')] = i.value.trim(); });
-    envio.cor = dados.cor;
+    envio.cor = dados.cor; envio.tema = dados.tema;
     b.disabled = true; b.textContent = 'A guardar...'; $('estado').textContent = '';
     pedir({ accao: 'cartaoGuardar', dados: envio, foto: fotoNova || '' }).then(function (r) {
       b.disabled = false; b.textContent = 'Guardar alterações';
