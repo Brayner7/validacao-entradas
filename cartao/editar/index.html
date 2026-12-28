@@ -57,6 +57,7 @@
   .temas button { flex: 1; max-width: 160px; padding: 11px; }
   .temas button.on { background: var(--noite); color: #fff; border-color: var(--noite); }
   .temas button[data-tema=escuro].on { background: #07051a; }
+  .validade .btn { display: inline-block; margin-top: 10px; padding: 10px 16px; background: #7a4a00; color: #fff; border: 0; font-size: 14px; }
   .validade { background: #fff7e6; border: 1px solid #f3d9a4; color: #7a4a00; border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.45; margin-bottom: 14px; }
   .rc-tel .rc-pais { background: #fff; }
   /* QR */
@@ -96,6 +97,7 @@
   </form>
   <button id="entrar">Entrar</button>
   <div class="erro" id="erroPin"></div>
+  <a class="btn esc" id="renovarExpirado" style="margin-top:12px;background:var(--noite);color:#fff;border:0">Pedir a renovação por email</a>
 </section>
 
 <main id="ecraEditar" class="esc">
@@ -184,6 +186,13 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pedir(o) { o.c = codigo; o.pin = pin; return RC.api(o); }
+  /* Email para renovar, já escrito: o cliente só tem de carregar em Enviar */
+  function emailRenovar(expira, nome) {
+    var corpo = 'Olá,\n\nGostaria de renovar por mais um ano o meu cartão de contacto RASTAG.\n\n' +
+      'Código do cartão: ' + codigo + '\n' + (nome ? 'Nome: ' + nome + '\n' : '') + (expira ? 'Válido até: ' + expira + '\n' : '') +
+      '\nAguardo os dados para o pagamento.\n\nObrigado.';
+    return 'mailto:geral@rastag.ao?subject=' + encodeURIComponent('Renovar o cartão de contacto RASTAG (' + codigo + ')') + '&body=' + encodeURIComponent(corpo);
+  }
 
   /* ---------- Entrar ---------- */
   function erroEntrar(msg) {
@@ -199,7 +208,10 @@
       if (!r.ok) {
         sessionStorage.removeItem(CHAVE);
         if (r.erro === 'desactivado') return erroEntrar('Este cartão não está activo. Fale com a RASTAG: geral@rastag.ao');
-        if (r.erro === 'expirado') return erroEntrar('O seu cartão expirou a ' + r.expira + '. Para o renovar por mais um ano, escreva para geral@rastag.ao');
+        if (r.erro === 'expirado') {
+          $('renovarExpirado').href = emailRenovar(r.expira); $('renovarExpirado').classList.remove('esc');
+          return erroEntrar('O seu cartão expirou a ' + r.expira + '. Para voltar a funcionar, peça a renovação por mais um ano.');
+        }
         if (r.erro === 'nao-existe') return erroEntrar('Este cartão não existe. Confirme o link.');
         return erroEntrar(RASTAG_UI.bloqueio(r) || 'PIN errado.');
       }
@@ -222,7 +234,7 @@
     if (r.dias != null && r.dias <= 30) {
       $('avisoValidade').classList.remove('esc');
       $('avisoValidade').innerHTML = (r.dias === 0 ? 'O seu cartão expira <b>hoje</b>.' : 'O seu cartão expira a <b>' + esc(r.expira) + '</b> (daqui a ' + r.dias + ' dia' + (r.dias === 1 ? '' : 's') + ').') +
-        ' Depois disso deixa de abrir a quem fizer scan. Para renovar por mais um ano, escreva para <a href="mailto:geral@rastag.ao?subject=Renovar%20o%20cart%C3%A3o%20' + codigo + '">geral@rastag.ao</a>.';
+        ' Depois disso deixa de abrir a quem fizer scan.<br><a class="btn" href="' + esc(emailRenovar(r.expira, RC.nomeCompleto(dados))) + '">Pedir a renovação por email</a>';
     }
     $('nScans').textContent = r.scans;
     $('nUltimo').textContent = r.ultimoScan || 'ainda não';

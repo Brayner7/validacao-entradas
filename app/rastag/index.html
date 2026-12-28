@@ -522,7 +522,7 @@
           return '<div class="notif-i">' + fx + '<div>Cartão de <b>' + esc(x.nome) + '</b>' + (x.empresa ? ' (' + esc(x.empresa) + ')' : '') + ' ' + quando + ' <span class="pill ' + (x.dias < 0 ? '' : 'ouro') + '">' + (x.dias < 0 ? 'Expirado' : 'A expirar') + '</span></div>' +
             '<div class="nota">' + esc([x.codigo, x.telemovel, x.email].filter(Boolean).join(' · ')) + '</div>' +
             '<div class="acoes contactos" style="margin:4px 0 0"><button data-nrenovar="' + esc(x.codigo) + '">Renovar 1 ano</button>' + (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
-            (x.email ? '<a href="mailto:' + esc(x.email) + '?subject=Renova%C3%A7%C3%A3o%20do%20seu%20cart%C3%A3o%20RASTAG">Email</a>' : '') + '</div></div>';
+            (x.email ? '<a href="mailto:' + esc(x.email) + '?subject=' + encodeURIComponent('Renovação do seu cartão de contacto RASTAG') + '&body=' + encodeURIComponent('Olá ' + String(x.nome || '').split(' ')[0] + ',\n\nO seu cartão de contacto RASTAG (código ' + x.codigo + ') ' + (x.dias < 0 ? 'expirou a ' : 'expira a ') + x.expira + '. Depois dessa data deixa de abrir a quem fizer scan ao QR.\n\nPara continuar a funcionar, basta renovar por mais um ano: responda a este email e enviamos os dados para o pagamento. O QR que já imprimiu continua o mesmo.\n\nRASTAG') + '">Email</a>' : '') + '</div></div>';
         }
         var tel = x.telefone, w2 = whats(tel);
         return '<div class="notif-i' + (x.novo ? '' : ' lida') + '">' + fx + '<div><b>' + esc(x.cliente || x.conta || 'Cliente') + '</b> pediu <b>' + esc(x.pacote || 'um pacote') + '</b>' + (x.evento ? ' para ' + esc(x.evento) : '') +

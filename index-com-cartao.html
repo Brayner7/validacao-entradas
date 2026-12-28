@@ -179,6 +179,8 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
   nav.cheia { background: rgba(7,5,26,.74); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: 0 1px 0 rgba(255,255,255,.07); }
   nav.cheia .contentor { height: 68px; }
   section, header { scroll-margin-top: 68px; }
+  @media (max-width: 560px) { .nav-accoes { gap: 12px; } .nav-link { font-size: 13.5px; } nav .botao { padding: 9px 13px; font-size: 13px; } nav img { height: 20px; } }
+
 
   .botao { position: relative; overflow: hidden; transition: transform .25s, box-shadow .25s; }
   .botao:hover { transform: translateY(-2px); }
@@ -269,7 +271,7 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
 
 <nav><div class="contentor">
   <img src="assets/rastag-logo-branco.svg" alt="RASTAG">
-  <div class="nav-accoes"><a class="nav-link" href="app/">Entrar</a><a class="botao" href="app/registo/">Experimentar grátis</a></div>
+  <div class="nav-accoes"><a class="nav-link" href="#cartao">Cartão de visita</a><a class="nav-link" href="app/">Entrar</a><a class="botao" href="app/registo/">Experimentar grátis</a></div>
 </div></nav>
 
 <header class="heroi">
@@ -537,10 +539,7 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
         </div>
         <p class="mini" style="margin-top:18px;color:var(--cinza);font-size:14.5px;line-height:1.55">Grátis: o QR leva os seus dados e serve para sempre. Com link: foto, redes, versão clara ou escura e quantas vezes foi aberto, válido por 1 ano.</p>
       </div>
-      <div class="imagens">
-        <div class="tel"><img src="assets/cartao-contacto-claro.jpg" alt="Cartão de contacto RASTAG, versão clara, com foto, botão Guardar contacto, telefone, WhatsApp e email"></div>
-        <div class="tel"><img src="assets/cartao-contacto-escuro.jpg" alt="O mesmo cartão de contacto na versão escura"></div>
-      </div>
+      <div class="video-caixa" style="margin:0 auto;width:100%"><video src="assets/cartao-video.mp4" poster="assets/cartao-video-capa.jpg" controls playsinline preload="none" aria-label="Demonstração do cartão de contacto RASTAG"></video></div>
     </div>
   </div>
 </section>
