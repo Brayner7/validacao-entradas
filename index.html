@@ -132,6 +132,10 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
   .faq p { color: var(--suave); line-height: 1.6; margin-top: 12px; font-size: 17px; }
 
   .final { overflow: hidden; text-align: center; padding: 150px 0; }
+  /* Sem rede: a luz e as estrias ficam atrás do telemóvel, nunca atrás do texto */
+  .semrede .luz { width: 1100px; height: 1100px; right: -300px; top: -200px; }
+  .semrede .estrias { right: 0; top: 0; bottom: 0; width: 45%; }
+  .semrede .lead { color: #cfc8ef; }
   .final .luz { width: 1500px; height: 1500px; left: 50%; margin-left: -750px; top: -700px; }
   .final .estrias { inset: 0; }
   .final .contentor { position: relative; z-index: 2; }
@@ -152,6 +156,8 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
     .heroi .contentor, .bloco { grid-template-columns: 1fr; gap: 50px; }
     .heroi .estrias { display: none; }
     .heroi .luz { width: 900px; height: 900px; top: auto; bottom: -420px; right: -380px; }
+    .semrede .estrias { left: 0; right: 0; width: auto; top: auto; height: 58%; }
+    .semrede .luz { width: 820px; height: 820px; top: auto; bottom: -360px; right: -330px; }
     .bloco.invertido .texto { order: 0; }
     .bloco + .bloco { margin-top: 90px; }
     .passos, .grelha3, .pacotes { grid-template-columns: 1fr; }
@@ -437,9 +443,9 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
   </div>
 </section>
 
-<section style="overflow:hidden">
-  <div class="luz" style="width:1100px;height:1100px;right:-300px;top:-200px"></div>
-  <div class="estrias" style="right:0;top:0;bottom:0;width:45%"></div>
+<section class="semrede" style="overflow:hidden">
+  <div class="luz"></div>
+  <div class="estrias"></div>
   <div class="contentor" style="position:relative;z-index:2">
     <div class="bloco">
       <div class="texto">
