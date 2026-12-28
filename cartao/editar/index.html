@@ -149,7 +149,7 @@
         <div class="temas"><button class="seg" data-tema="claro">Claro</button><button class="seg" data-tema="escuro">Escuro</button></div>
         <div class="cores" id="cores"></div>
       </div>
-      <div class="caixa">
+      <div class="caixa" id="caixaPin">
         <h2>Mudar o PIN</h2>
         <div class="grelha">
           <label>PIN novo<input id="pinNovo" type="password" maxlength="6" autocomplete="new-password" autocapitalize="off"></label>
@@ -185,7 +185,10 @@
   if (!codigo) { $('erroPin').textContent = 'Falta o código do cartão no link. Use o link que recebeu da RASTAG.'; $('entrar').disabled = true; }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function pedir(o) { o.c = codigo; o.pin = pin; return RC.api(o); }
+  /* Cartão de uma conta: quem tem a sessão da conta neste telemóvel entra sem PIN (botão "Mudar dados" da app) */
+  var token = '', modoConta = false;
+  try { token = localStorage.getItem('rastag_conta_token') || ''; } catch (e) {}
+  function pedir(o) { o.c = codigo; if (modoConta) o.token = token; else o.pin = pin; return RC.api(o); }
   /* Email para renovar, já escrito: o cliente só tem de carregar em Enviar */
   function emailRenovar(expira, nome) {
     var corpo = 'Olá,\n\nGostaria de renovar por mais um ano o meu cartão de contacto RASTAG.\n\n' +
@@ -213,6 +216,7 @@
           return erroEntrar('O seu cartão expirou a ' + r.expira + '. Para voltar a funcionar, peça a renovação por mais um ano.');
         }
         if (r.erro === 'nao-existe') return erroEntrar('Este cartão não existe. Confirme o link.');
+        if (r.erro === 'so-conta') return erroEntrar('Os dados deste cartão são mudados pela sua empresa. Peça a mudança a quem gere os cartões.');
         return erroEntrar(RASTAG_UI.bloqueio(r) || 'PIN errado.');
       }
       a = false; sessionStorage.setItem(CHAVE, pin);
@@ -222,7 +226,24 @@
   $('entrar').onclick = entrar;
   $('pin').addEventListener('input', function () { $('erroPin').textContent = ''; if ($('pin').value.trim().length === 6) entrar(); });
   $('sair').onclick = function () { sessionStorage.removeItem(CHAVE); location.reload(); };
-  if (sessionStorage.getItem(CHAVE)) { pin = sessionStorage.getItem(CHAVE); entrar(); }
+  function entrarConta() {
+    modoConta = true; a = true; $('entrar').disabled = true; $('entrar').textContent = 'A abrir...';
+    pedir({ accao: 'cartaoEntrar' }).then(function (r) {
+      a = false; $('entrar').disabled = false; $('entrar').textContent = 'Entrar';
+      if (!r.ok) {
+        modoConta = false;
+        if (r.erro === 'expirado') { $('renovarExpirado').href = '/app/?cartoes'; $('renovarExpirado').textContent = 'Ver os cartões da conta'; $('renovarExpirado').classList.remove('esc'); $('erroPin').textContent = 'O pacote de cartões expirou a ' + r.expira + '. Peça a renovação na sua conta.'; return; }
+        if (sessionStorage.getItem(CHAVE)) { pin = sessionStorage.getItem(CHAVE); entrar(); }
+        return;
+      }
+      $('caixaPin').classList.add('esc');
+      $('sair').textContent = '‹ Conta';
+      $('sair').onclick = function () { location.href = '/app/?cartoes'; };
+      abrir(r);
+    }).catch(function () { modoConta = false; a = false; $('entrar').disabled = false; $('entrar').textContent = 'Entrar'; $('erroPin').textContent = 'Sem ligação. Tente de novo.'; });
+  }
+  if (token && codigo) entrarConta();
+  else if (sessionStorage.getItem(CHAVE)) { pin = sessionStorage.getItem(CHAVE); entrar(); }
 
   /* ---------- Editar ---------- */
   function abrir(r) {
@@ -234,7 +255,7 @@
     if (r.dias != null && r.dias <= 30) {
       $('avisoValidade').classList.remove('esc');
       $('avisoValidade').innerHTML = (r.dias === 0 ? 'O seu cartão expira <b>hoje</b>.' : 'O seu cartão expira a <b>' + esc(r.expira) + '</b> (daqui a ' + r.dias + ' dia' + (r.dias === 1 ? '' : 's') + ').') +
-        ' Depois disso deixa de abrir a quem fizer scan.<br><a class="btn" href="' + esc(emailRenovar(r.expira, RC.nomeCompleto(dados))) + '">Pedir a renovação por email</a>';
+        ' Depois disso deixa de abrir a quem fizer scan.<br>' + (r.conta ? '<a class="btn" href="/app/?cartoes">Pedir a renovação na conta</a>' : '<a class="btn" href="' + esc(emailRenovar(r.expira, RC.nomeCompleto(dados))) + '">Pedir a renovação por email</a>');
     }
     $('nScans').textContent = r.scans;
     $('nUltimo').textContent = r.ultimoScan || 'ainda não';

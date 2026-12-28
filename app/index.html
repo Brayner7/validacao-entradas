@@ -19,6 +19,7 @@
 <script src="lib/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="lib/comum.js"></script>
+<script src="/cartao/lib/cartao.js"></script>
 <style>
   :root {
     --fundo: #07051a; --violeta: #7c5cff; --violeta-forte: #4a24ff; --lilas: #c4b5ff;
@@ -33,6 +34,41 @@
   body::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--fundo); z-index: 60; pointer-events: none; }
   .ecra { position: relative; max-width: 480px; margin: 0 auto; padding: 16px 16px 32px; }
   .escondido { display: none !important; }
+  /* Cartões de visita na conta (28/12/2026) */
+  .seg-conta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--vidro); border: 1px solid var(--linha); margin: 0 0 16px; }
+  .seg-conta button { padding: 11px 8px; font-size: 14.5px; background: none; color: var(--suave); border-radius: 12px; font-weight: 700; }
+  .seg-conta button.on { background: var(--texto); color: #120a3a; }
+  .k-cont { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--suave); margin: 2px 0 8px; }
+  .k-cont b { color: var(--texto); }
+  .k-prog { height: 6px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; margin-bottom: 14px; }
+  .k-prog i { display: block; height: 100%; background: var(--lilas); border-radius: 6px; }
+  .k-av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(124,92,255,.3); font-weight: 800; font-size: 15px; flex: none; object-fit: cover; color: var(--texto); }
+  .k-n { text-align: right; font-weight: 800; font-size: 18px; }
+  .k-n small { display: block; font-size: 11px; color: var(--suave); font-weight: 600; }
+  .k-aviso { border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.45; margin-bottom: 12px; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.35); color: #fcd34d; }
+  .k-ok { border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.45; margin-bottom: 12px; background: rgba(52,211,153,.13); border: 1px solid rgba(52,211,153,.35); color: #a7f3d0; }
+  .k-topo { text-align: center; margin: 2px 0 14px; }
+  .k-topo .k-av { width: 84px; height: 84px; font-size: 26px; margin: 0 auto 10px; }
+  .k-topo b { display: block; font-size: 22px; letter-spacing: -.02em; }
+  .k-topo span { color: var(--suave); font-size: 14px; }
+  .k-kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .k-kpi div { background: var(--vidro); border: 1px solid var(--linha); border-radius: 16px; padding: 12px 14px; }
+  .k-kpi small { color: var(--suave); font-size: 12px; }
+  .k-kpi b { display: block; font-size: 22px; margin-top: 2px; }
+  .k-qr { background: #fff; border-radius: 22px; padding: 16px; text-align: center; margin-bottom: 10px; color: #120a3a; }
+  .k-qr #kQr canvas, .k-qr #kQr img { width: 170px !important; height: 170px !important; margin: 0 auto; display: block; }
+  .k-qr small { display: block; font-size: 12px; color: #6b6585; margin-top: 8px; word-break: break-all; }
+  .k-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .k-duo button, .k-duo a { margin: 0; }
+  a.k-btn { display: block; text-align: center; padding: 15px; border-radius: 999px; background: var(--vidro); border: 1px solid var(--linha); color: var(--texto); font-weight: 600; text-decoration: none; font-size: 15px; }
+  button.wpp, a.wpp { background: #25d366; color: #062e16; border: 0; font-weight: 800; }
+  .k-mau { display: block; width: 100%; background: none; color: #fca5a5; font-size: 14px; font-weight: 600; padding: 14px 0 0; }
+  .k-pill { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); color: var(--suave); white-space: nowrap; }
+  .k-pill.Expirado { background: rgba(245,158,11,.16); color: #fcd34d; }
+  .k-quem { font-size: 13.5px; color: var(--suave); line-height: 1.5; margin: 12px 0 0; text-align: center; }
+  .k-quem button { display: inline; width: auto; background: none; color: var(--lilas); padding: 0; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .pac .pac-extra { color: var(--texto); font-weight: 700; }
+  .rc-tel .rc-pais { border-radius: 16px !important; background: var(--vidro) !important; padding: 0 12px !important; color: var(--texto); }
 
   .canelado { position: relative; overflow: hidden; border-radius: 26px; background: #120a3a; isolation: isolate; }
   .canelado .orbe { position: absolute; z-index: -2; width: 115%; aspect-ratio: 1; left: 18%; top: -38%; border-radius: 50%;
@@ -333,17 +369,45 @@
 <!-- Os meus eventos (cliente com conta) -->
 <section id="ecraEventos" class="ecra escondido">
   <div class="cab-eventos"><div><h1 id="nomeConta">Os meus eventos</h1><div class="texto" id="subConta"></div></div><button class="secundario mini" id="btnSairConta">Sair</button></div>
+  <div class="seg-conta escondido" id="segConta"><button data-aba="eventos" class="on">Eventos</button><button data-aba="cartoes">Cartões</button></div>
+  <div id="abaCartoes" class="escondido"></div>
+  <div id="abaEventos">
   <div id="listaEventos"><p class="texto">A carregar...</p></div>
   <button id="btnCriarEvento" class="escondido" style="margin-top:6px">+ Criar evento</button>
   <button class="link-pac escondido" id="btnActualizarPac">Actualizar pacotes</button>
   <!-- O cliente vê todos os seus eventos aqui: entrar com o código de um evento fica só no ecrã de entrada (equipa) -->
   <button class="secundario escondido" id="btnOutroEvento" style="margin-top:14px">Entrar noutro evento com um código</button>
+  </div>
+</section>
+
+<!-- Cartões de visita: novo cartão (só o essencial; foto, redes e o resto mudam-se depois) -->
+<section id="ecraNovoCartao" class="ecra escondido">
+  <button class="voltar" id="btnVoltarNovoK">‹ Cartões</button>
+  <div class="cab-eventos"><div><h1>Novo cartão</h1><div class="texto">Para uma pessoa da sua equipa. Foto, redes e o resto podem ser acrescentados depois.</div></div></div>
+  <div class="duas-ne"><div><label for="kNome">Nome</label><input id="kNome" autocomplete="off" autocapitalize="words"></div><div><label for="kApelido">Apelido</label><input id="kApelido" autocomplete="off" autocapitalize="words"></div></div>
+  <label for="kCargo">Cargo</label><input id="kCargo" autocomplete="off" placeholder="Ex.: Directora Comercial">
+  <label for="kEmpresa">Empresa</label><input id="kEmpresa" autocomplete="organization">
+  <label for="kTel">Telemóvel</label><input id="kTel" data-tel autocomplete="off">
+  <label for="kEmail">Email</label><input id="kEmail" type="email" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="off">
+  <label>Quem pode mudar os dados</label>
+  <div class="seg-conta" id="kQuem" style="margin-bottom:6px"><button type="button" data-q="conta" class="on">Só a conta</button><button type="button" data-q="pessoa">A pessoa também</button></div>
+  <div class="texto" id="kQuemTxt" style="font-size:13px;margin-bottom:16px">Só a sua conta muda os dados deste cartão.</div>
+  <button id="btnKCriar">Criar cartão</button>
+  <div id="erroK" class="erro-texto"></div>
+</section>
+
+<!-- Cartões de visita: um cartão (QR para imprimir, aberturas, mudar dados, enviar o acesso, desactivar) -->
+<section id="ecraCartao" class="ecra escondido">
+  <button class="voltar" id="btnVoltarCartao">‹ Cartões</button>
+  <div id="cartaoDet"><p class="texto">A carregar...</p></div>
 </section>
 
 <!-- Pacotes: é só aqui que se pede orçamento (o botão "Ver pacotes" de todo o lado vem dar aqui) -->
 <section id="ecraPacotes" class="ecra escondido">
   <button class="voltar" id="btnVoltarPacotes">‹ Voltar</button>
-  <div class="cab-eventos"><div><h1>Pacotes</h1><div class="texto" id="txtPacotes">Escolha o pacote para o seu evento.</div></div></div>
+  <div class="cab-eventos"><div><h1>Pacotes</h1></div></div>
+  <div class="seg-conta escondido" id="segPacotes"><button data-pac="eventos" class="on">Eventos</button><button data-pac="cartoes">Cartões de visita</button></div>
+  <div class="texto" id="txtPacotes" style="margin:-4px 0 16px">Escolha o pacote para o seu evento.</div>
   <div id="listaPacotes"></div>
   <p class="texto" style="text-align:center;font-size:13.5px;margin-top:14px">"Pedir orçamento" avisa a equipa RASTAG e abre o seu email com a mensagem pronta para geral@rastag.ao. Respondemos com a proposta e activamos o pacote depois do pagamento.</p>
 </section>
@@ -532,7 +596,7 @@
 
   /* ================= ecrãs ================= */
   function mostrarEcra(id) {
-    ['ecraInicio', 'ecraLigar', 'ecraConvite', 'ecraNovaSenha', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos', 'ecraNovoEvento', 'ecraPacotes'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
+    ['ecraInicio', 'ecraLigar', 'ecraConvite', 'ecraNovaSenha', 'ecraPin', 'ecraScanner', 'ecraConta', 'ecraEventos', 'ecraNovoEvento', 'ecraPacotes', 'ecraNovoCartao', 'ecraCartao'].forEach(function (e) { $(e).classList.toggle('escondido', e !== id); });
   }
   function aviso(txt, ms) {
     var a = $('avisoTopo'); a.textContent = txt; a.classList.remove('escondido');
@@ -644,7 +708,12 @@
       (antigos.length ? '<div class="seccao-ev">Anteriores</div>' + antigos.map(cartao).join('') : '');
     Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'), function (b) { b.onclick = function () { abrirEventoConta(b.getAttribute('data-ev'), b); }; });
     if ($('btnCriarPrimeiro')) $('btnCriarPrimeiro').onclick = criarOuPacotes;
+    // Separadores Eventos e Cartões: só nas contas com sessão (o cartão com link precisa de conta)
+    $('segConta').classList.toggle('escondido', !lerG('rastag_conta_token'));
+    var irK = ''; try { irK = sessionStorage.getItem('rastag_ir_cartoes') || ''; sessionStorage.removeItem('rastag_ir_cartoes'); } catch (e) {}
+    mostrarAba(irK && lerG('rastag_conta_token') ? 'cartoes' : abaConta);
     mostrarEcra('ecraEventos');
+    if (irK) return;
     // Conta acabada de criar: vai directo ao "Novo evento"
     var novo = ''; try { novo = sessionStorage.getItem('rastag_novo_evento') || ''; sessionStorage.removeItem('rastag_novo_evento'); } catch (e) {}
     if (novo && r.podeCriar && !ev.length) { abrirNovoEvento(); return; }
@@ -692,9 +761,14 @@
   /* Página dos pacotes. motivo: 'usado' (a conta já usou o evento que tinha), 'limite' (chegou aos convites
      do teste) ou '' (o cliente quis ver). evCod: o evento de onde veio (o pedido vai com ele). */
   var pacotesDe = '';
-  function abrirPacotes(motivo, evCod) {
+  function abrirPacotes(motivo, evCod, aba) {
     var c = contaActual || {};
     pacotesDe = evCod || '';
+    var comConta = !!lerG('rastag_conta_token');
+    pacotesAba = aba === 'cartoes' && comConta ? 'cartoes' : 'eventos';
+    $('segPacotes').classList.toggle('escondido', !comConta || !!evCod);
+    Array.prototype.forEach.call($('segPacotes').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-pac') === pacotesAba); });
+    if (pacotesAba === 'cartoes') { desenharPacotesCartoes(motivo); mostrarEcra('ecraPacotes'); window.scrollTo(0, 0); return; }
     var ev = evCod ? (eventosActuais.filter(function (e) { return e.codigo === evCod; })[0] || {}) : (eventosActuais.filter(function (e) { return /^teste$/i.test(e.pacote || ''); })[0] || {});
     var cod = evCod || ev.codigo || '';
     $('txtPacotes').textContent = motivo === 'usado' ? 'A sua conta já usou o evento que tinha. Para criar um novo evento, escolha um pacote.' :
@@ -723,7 +797,184 @@
     mostrarEcra('ecraPacotes');
     window.scrollTo(0, 0);
   }
+
+  /* ---------- Cartões de visita da conta (28/12/2026) ----------
+     A RASTAG activa um pacote de cartões na conta (1, 5, 10 ou até 50, válidos 1 ano) e o cliente cria aqui
+     os cartões da equipa. Todos expiram na mesma data; desactivar um cartão liberta o lugar. */
+  var abaConta = 'eventos', pacotesAba = 'eventos', cartoesDados = null, cartaoActual = null, kOk = '';
+  var PAC_CARTOES = [
+    [1, 'Só o seu', 'Para um profissional.'],
+    [5, 'Equipa pequena', 'Para a direcção ou uma equipa comercial.'],
+    [10, 'Equipa', 'O mais pedido pelas empresas.', true],
+    [50, 'Empresa', 'Para toda a empresa.', false, 'Criação do design do cartão, personalizado para a empresa']
+  ];
+  function iniciaisK(n) { return String(n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase() || '·'; }
+  function mostrarAba(a) {
+    abaConta = a === 'cartoes' ? 'cartoes' : 'eventos';
+    Array.prototype.forEach.call($('segConta').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-aba') === abaConta); });
+    $('abaEventos').classList.toggle('escondido', abaConta !== 'eventos');
+    $('abaCartoes').classList.toggle('escondido', abaConta !== 'cartoes');
+    $('subConta').textContent = abaConta === 'cartoes' ? 'Os cartões de visita da sua equipa' : (eventosActuais.length ? 'Os seus eventos' : (contaActual.email || contaActual.nome || ''));
+    if (abaConta === 'cartoes') carregarCartoes();
+  }
+  Array.prototype.forEach.call($('segConta').querySelectorAll('button'), function (b) { b.onclick = function () { kOk = ''; mostrarAba(b.getAttribute('data-aba')); }; });
+  Array.prototype.forEach.call($('segPacotes').querySelectorAll('button'), function (b) { b.onclick = function () { abrirPacotes('', '', b.getAttribute('data-pac')); }; });
+  function carregarCartoes() {
+    if (!cartoesDados) $('abaCartoes').innerHTML = '<p class="texto">A carregar...</p>';
+    else desenharCartoes();
+    pedirConta({ accao: 'contaCartoes' }).then(function (r) {
+      if (!r || !r.ok) { $('abaCartoes').innerHTML = '<p class="texto">' + esc((r && r.erro) || 'Não foi possível abrir os cartões.') + '</p>'; return; }
+      cartoesDados = r; desenharCartoes();
+    }).catch(function () { if (!cartoesDados) $('abaCartoes').innerHTML = '<p class="texto">Sem ligação. Tente de novo.</p>'; });
+  }
+  function desenharCartoes() {
+    var r = cartoesDados, pc = r.pacote || {}, l = r.cartoes || [], h = '';
+    if (!pc.total) {
+      h = '<div class="vazio-ev"><div class="mais">+</div><h1 style="font-size:24px;margin:0 0 6px">Ainda não tem cartões</h1><p class="texto">Escolha um pacote. Depois de activado, cria aqui os cartões da sua equipa, cada um com o seu QR.</p><button id="kVerPac">Ver pacotes</button></div>';
+    } else {
+      h = '<div class="k-cont"><span>Cartões · válidos até ' + esc(pc.ate) + '</span><span><b>' + pc.usados + '</b> de ' + pc.total + '</span></div>' +
+        '<div class="k-prog"><i style="width:' + Math.min(100, Math.round(pc.usados / pc.total * 100)) + '%"></i></div>' +
+        (kOk ? '<div class="k-ok">' + esc(kOk) + '</div>' : '');
+      if (!pc.activo) h += '<div class="k-aviso">O pacote de cartões expirou a ' + esc(pc.ate) + '. Os cartões deixaram de abrir a quem faz scan. Peça a renovação e voltam a funcionar, com o mesmo QR.</div><button id="kRenovar">Pedir a renovação</button><div style="height:14px"></div>';
+      else {
+        if (pc.dias <= 30) h += '<div class="k-aviso">O pacote de cartões expira a ' + esc(pc.ate) + (pc.dias > 0 ? ' (faltam ' + pc.dias + ' dia' + (pc.dias === 1 ? '' : 's') + ')' : '') + '. Peça a renovação para os cartões não deixarem de abrir.<br><button class="link-pac" id="kRenovar" style="color:#fcd34d;padding:8px 0 0">Pedir a renovação</button></div>';
+        h += pc.usados >= pc.total
+          ? '<div class="k-aviso">' + (pc.total === 1 ? 'Usou o cartão do pacote' : 'Usou os ' + pc.total + ' cartões do pacote') + '. Para mais pessoas, aumente o pacote.</div><button id="kAumentar">Aumentar o pacote</button><div style="height:14px"></div>'
+          : '<button id="kNovo">+ Novo cartão</button><div style="height:14px"></div>';
+      }
+      h += l.length ? l.map(function (k) {
+        return '<button class="ev-cartao" data-k="' + esc(k.codigo) + '"' + (k.estado === 'Desactivado' ? ' style="opacity:.55"' : '') + '><span class="k-av">' + esc(iniciaisK(k.nome)) + '</span>' +
+          '<div class="q"><b>' + esc(k.nome) + '</b><span>' + esc(k.cargo || k.empresa || '') + '</span></div>' +
+          (k.estado !== 'Activo' ? '<span class="k-pill ' + esc(k.estado) + '">' + esc(k.estado) + '</span>' : '<div class="k-n">' + k.scans + '<small>abert' + (k.scans === 1 ? 'ura' : 'uras') + '</small></div>') + '</button>';
+      }).join('') : '<p class="texto" style="text-align:center">Ainda não criou cartões.</p>';
+      h += '<button class="link-pac" id="kVerPac">Ver pacotes de cartões</button>';
+    }
+    $('abaCartoes').innerHTML = h;
+    var liga = function (id, f) { if ($(id)) $(id).onclick = f; };
+    liga('kVerPac', function () { abrirPacotes('', '', 'cartoes'); });
+    liga('kAumentar', function () { abrirPacotes('cheio', '', 'cartoes'); });
+    liga('kRenovar', function () { abrirPacotes('renovar', '', 'cartoes'); });
+    liga('kNovo', abrirNovoCartao);
+    Array.prototype.forEach.call($('abaCartoes').querySelectorAll('[data-k]'), function (b) { b.onclick = function () { abrirCartao(b.getAttribute('data-k')); }; });
+  }
+  function desenharPacotesCartoes(motivo) {
+    var c = contaActual || {}, pc = (cartoesDados && cartoesDados.pacote) || {};
+    $('txtPacotes').textContent = motivo === 'cheio' ? (pc.total === 1 ? 'Usou o cartão do seu pacote' : 'Usou os ' + (pc.total || '') + ' cartões do seu pacote') + '. Escolha um pacote maior: os cartões que já tem continuam iguais.' :
+      motivo === 'renovar' ? 'Escolha o pacote para o próximo ano. Os QR que já imprimiu continuam os mesmos.' :
+      'Cada cartão tem o seu QR, uma página com foto, redes e "Guardar contacto", e conta quantas vezes foi aberto. Mudar os dados não muda o QR impresso. Válido 1 ano.';
+    $('listaPacotes').innerHTML = PAC_CARTOES.map(function (p) {
+      var qt = (p[0] === 50 ? 'Até 50' : p[0]) + ' cart' + (p[0] === 1 ? 'ão' : 'ões');
+      var nomeP = 'Cartões ' + p[1] + ' (' + qt.toLowerCase() + ')';
+      var corpo = 'Olá, equipa RASTAG.\n\nQuero ' + (motivo === 'renovar' ? 'renovar os cartões de visita com o pacote ' : 'um orçamento do pacote de cartões de visita ') + p[1] + ' (' + qt.toLowerCase() + ', válidos 1 ano).\n\n' +
+        'Nome: ' + (c.nome || '') + '\nTelefone: ' + (c.telefone || '') + '\nEmail da conta: ' + (c.email || '') + '\nConta RASTAG: ' + (c.conta || '') + '\n\nObrigado.';
+      var link = 'mailto:geral@rastag.ao?subject=' + encodeURIComponent('RASTAG: ' + (motivo === 'renovar' ? 'renovação dos cartões' : 'orçamento de cartões de visita') + ' (' + p[1] + ')') + '&body=' + encodeURIComponent(corpo);
+      return '<div class="pac' + (p[3] ? ' destaque' : '') + '"><h2>' + esc(p[1]) + '</h2><div class="para">' + esc(qt) + '</div><ul><li>' + esc(p[2]) + '</li><li>Versão clara ou escura, com a cor da empresa</li>' +
+        (p[4] ? '<li class="pac-extra">' + esc(p[4]) + '</li>' : '') + '</ul>' +
+        '<div class="pac-ok escondido" data-ok="' + esc(nomeP) + '">Pedido registado. Respondemos com a proposta.</div>' +
+        '<a class="btn-pac" data-pedido="' + esc(nomeP) + '" href="' + link + '">Pedir orçamento</a></div>';
+    }).join('');
+    Array.prototype.forEach.call($('listaPacotes').querySelectorAll('[data-pedido]'), function (a) {
+      a.addEventListener('click', function () {
+        var pac = a.getAttribute('data-pedido'), ok = $('listaPacotes').querySelector('[data-ok="' + pac + '"]');
+        pedirConta({ accao: 'contaPedido', pacote: (motivo === 'renovar' ? 'Renovar ' : '') + pac }).then(function (r) { if (r && r.ok !== false && ok) ok.classList.remove('escondido'); }).catch(function () {});
+      });
+    });
+  }
+  /* Novo cartão */
+  var kQuem = 'conta';
+  function abrirNovoCartao() {
+    ['kNome', 'kApelido', 'kCargo', 'kEmail', 'kTel'].forEach(function (id) { $(id).value = ''; });
+    if (!$('kEmpresa').value) $('kEmpresa').value = '';
+    if (window.RC) { RC.telefones($('ecraNovoCartao')); RC.telCarregar($('kTel')); }
+    marcarQuem('conta');
+    $('erroK').textContent = '';
+    mostrarEcra('ecraNovoCartao'); window.scrollTo(0, 0);
+    $('kNome').focus();
+  }
+  function marcarQuem(q) {
+    kQuem = q;
+    Array.prototype.forEach.call($('kQuem').querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-q') === q); });
+    $('kQuemTxt').textContent = q === 'pessoa' ? 'Depois envia à pessoa o link e um PIN para ela mudar os dados do cartão dela.' : 'Só a sua conta muda os dados deste cartão.';
+  }
+  Array.prototype.forEach.call($('kQuem').querySelectorAll('button'), function (b) { b.onclick = function () { marcarQuem(b.getAttribute('data-q')); }; });
+  $('btnVoltarNovoK').onclick = function () { mostrarAba('cartoes'); mostrarEcra('ecraEventos'); };
+  $('btnKCriar').onclick = function () {
+    var v = function (id) { return $(id).value.trim(); }, b = this;
+    if (!v('kNome')) { $('erroK').textContent = 'Escreva o nome.'; $('kNome').focus(); return; }
+    if (v('kEmail') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('kEmail'))) { $('erroK').textContent = 'O email não parece certo.'; $('kEmail').focus(); return; }
+    b.disabled = true; b.classList.add('a-carregar'); b.textContent = 'A criar o cartão...'; $('erroK').textContent = '';
+    var fim = function () { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar cartão'; };
+    pedirConta({ accao: 'contaNovoCartao', nome: v('kNome'), apelido: v('kApelido'), cargo: v('kCargo'), empresa: v('kEmpresa'), telemovel: v('kTel'), email: v('kEmail'), pessoa: kQuem === 'pessoa' }).then(function (r) {
+      fim();
+      if (!r || !r.ok) { $('erroK').textContent = (r && r.erro) || 'Não foi possível criar o cartão.'; if (r && r.campo === 'nome') $('kNome').focus(); return; }
+      cartoesDados = null;
+      abrirCartao(r.cartao.codigo, 'Cartão criado. Já pode descarregar o QR para imprimir.');
+    }).catch(function () { fim(); $('erroK').textContent = 'Sem ligação. Tente de novo.'; });
+  };
+  /* Um cartão */
+  function abrirCartao(codigo, msg) {
+    $('cartaoDet').innerHTML = '<p class="texto">A carregar...</p>';
+    mostrarEcra('ecraCartao'); window.scrollTo(0, 0);
+    pedirConta({ accao: 'contaCartao', c: codigo }).then(function (r) {
+      if (!r || !r.ok) { $('cartaoDet').innerHTML = '<p class="texto">' + esc((r && r.erro) || 'Não foi possível abrir o cartão.') + '</p>'; return; }
+      cartaoActual = r.cartao; desenharCartao(msg || '');
+    }).catch(function () { $('cartaoDet').innerHTML = '<p class="texto">Sem ligação. Tente de novo.</p>'; });
+  }
+  function endK(cod) { return (window.RC ? RC.endereco(cod) : location.origin + '/cartao/?c=' + cod); }
+  function desenharCartao(msg) {
+    var k = cartaoActual, d = k.dados || {}, activo = k.estado === 'Activo';
+    var foto = d.foto ? '<img class="k-av" src="' + esc(d.foto) + '" alt="">' : '<span class="k-av">' + esc(iniciaisK(k.nome)) + '</span>';
+    $('cartaoDet').innerHTML = (msg ? '<div class="k-ok">' + esc(msg) + '</div>' : '') +
+      '<div class="k-topo">' + foto + '<b>' + esc(k.nome) + '</b><span>' + esc([k.cargo, k.empresa].filter(Boolean).join(' · ')) + '</span></div>' +
+      (k.estado === 'Desactivado' ? '<div class="k-aviso">Este cartão está desactivado: não abre a quem faz scan e não conta no pacote.</div>' :
+        k.estado === 'Expirado' ? '<div class="k-aviso">Este cartão expirou a ' + esc(k.expira) + '. Peça a renovação do pacote e volta a abrir, com o mesmo QR.</div>' : '') +
+      '<div class="k-kpi"><div><small>Aberto</small><b>' + k.scans + '</b></div><div><small>Última vez</small><b style="font-size:16px;margin-top:6px">' + esc(k.ultimoScan || 'Ainda não') + '</b></div></div>' +
+      '<div class="k-qr"><div id="kQr"></div><small>' + esc(endK(k.codigo).replace(/^https?:\/\//, '')) + '</small></div>' +
+      '<button id="kBaixar">Descarregar QR para imprimir</button>' +
+      '<div class="k-duo"><a class="k-btn" href="' + esc(endK(k.codigo)) + '" target="_blank" rel="noopener">Ver o cartão</a><a class="k-btn" href="/cartao/editar/?c=' + esc(k.codigo) + '">Mudar dados</a></div>' +
+      (activo ? (k.pessoa
+        ? '<div id="kAcesso" style="margin-top:12px"><button class="wpp" id="kEnviar">Enviar o acesso a ' + esc(String(k.nome).split(' ')[0]) + '</button></div><p class="k-quem">' + esc(String(k.nome).split(' ')[0]) + ' também pode mudar os dados. <button id="kSoConta">Passar a ser só a conta</button></p>'
+        : '<p class="k-quem">Só a sua conta muda os dados deste cartão. <button id="kDeixar">Deixar a pessoa mudar também</button></p>') : '') +
+      (k.estado === 'Desactivado' ? '<button class="secundario" id="kActivar" style="margin-top:14px">Activar outra vez</button>' : '<button class="k-mau" id="kDesactivar">Desactivar este cartão</button>') +
+      '<div id="erroKD" class="erro-texto"></div>';
+    if (window.RC && window.QRCode) { try { RC.desenharQR($('kQr'), endK(k.codigo)); } catch (e) {} }
+    $('kBaixar').onclick = function () {
+      if (!window.RC || !$('kQr').querySelector('canvas')) { $('erroKD').textContent = 'Não foi possível gerar o QR. Tente de novo.'; return; }
+      RC.descarregar(RC.pngQR($('kQr')), 'QR-cartao-' + RC.semAcentos(k.nome) + '.png');
+    };
+    var erro = function (t) { $('erroKD').textContent = t; };
+    if ($('kEnviar')) $('kEnviar').onclick = function () {
+      if (!confirm('Vamos criar um PIN novo para ' + k.nome + '. Se já tinha um, o anterior deixa de funcionar. Continuar?')) return;
+      var b = this; b.disabled = true; b.classList.add('a-carregar'); b.textContent = 'A preparar...';
+      pedirConta({ accao: 'contaCartaoAcesso', c: k.codigo }).then(function (r) {
+        if (!r || !r.ok) { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Enviar o acesso'; erro((r && r.erro) || 'Não foi possível.'); return; }
+        var p1 = String(k.nome).split(' ')[0];
+        var txt = 'Olá ' + p1 + ', o seu cartão de visita RASTAG está pronto.\n\nVer o cartão: ' + endK(k.codigo) + '\n\nPara mudar os seus dados (foto, número, redes): ' + location.origin + '/cartao/editar/?c=' + k.codigo + '\nPIN: ' + r.pin + '\n\nO QR impresso continua o mesmo quando muda os dados.';
+        var tel = String(d.telemovel || '').replace(/\D/g, '');
+        if (tel.length === 9 && tel[0] === '9') tel = '244' + tel;
+        $('kAcesso').innerHTML = '<div class="k-ok">PIN novo para ' + esc(p1) + ': <b>' + esc(r.pin) + '</b>. Envie-o com o link.</div>' +
+          '<div class="k-duo"><a class="k-btn wpp" target="_blank" rel="noopener" href="https://wa.me/' + (tel.length >= 11 ? tel : '') + '?text=' + encodeURIComponent(txt) + '">WhatsApp</a>' +
+          '<a class="k-btn" href="mailto:' + esc(d.email || '') + '?subject=' + encodeURIComponent('O seu cartão de visita RASTAG') + '&body=' + encodeURIComponent(txt) + '">Email</a></div>';
+      }).catch(function () { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Enviar o acesso'; erro('Sem ligação. Tente de novo.'); });
+    };
+    if ($('kDeixar')) $('kDeixar').onclick = function () { cartaoActual.pessoa = true; desenharCartao(''); if ($('kEnviar')) $('kEnviar').click(); };
+    if ($('kSoConta')) $('kSoConta').onclick = function () {
+      if (!confirm('Só a sua conta passa a mudar os dados. O PIN de ' + k.nome + ' deixa de entrar. Continuar?')) return;
+      pedirConta({ accao: 'contaCartaoAcesso', c: k.codigo, pessoa: false }).then(function (r) { if (r && r.ok) { cartaoActual.pessoa = false; desenharCartao(''); } else erro((r && r.erro) || 'Não foi possível.'); }).catch(function () { erro('Sem ligação. Tente de novo.'); });
+    };
+    var mudarEstado = function (estado, pergunta) {
+      if (pergunta && !confirm(pergunta)) return;
+      pedirConta({ accao: 'contaCartaoEstado', c: k.codigo, estado: estado }).then(function (r) {
+        if (!r || !r.ok) { erro((r && r.erro) || 'Não foi possível.'); return; }
+        cartoesDados = null; abrirCartao(k.codigo, estado === 'Activo' ? 'Cartão activado outra vez.' : 'Cartão desactivado. O lugar no pacote ficou livre.');
+      }).catch(function () { erro('Sem ligação. Tente de novo.'); });
+    };
+    if ($('kDesactivar')) $('kDesactivar').onclick = function () { mudarEstado('Desactivado', 'Desactivar o cartão de ' + k.nome + '? Deixa de abrir a quem faz scan e o lugar fica livre para outra pessoa.'); };
+    if ($('kActivar')) $('kActivar').onclick = function () { mudarEstado('Activo'); };
+  }
+  $('btnVoltarCartao').onclick = function () { mostrarAba('cartoes'); mostrarEcra('ecraEventos'); };
   $('btnVoltarPacotes').onclick = function () {
+    if (pacotesAba === 'cartoes') { mostrarAba('cartoes'); mostrarEcra('ecraEventos'); return; }
     if (pacotesDe) { location.href = 'painel/?e=' + encodeURIComponent(pacotesDe); return; }
     if ($('listaEventos').querySelector('[data-ev]') || contaActual.conta) mostrarEcra('ecraEventos'); else entrarGuardado();
   };
@@ -961,6 +1212,8 @@
       if (lerG('rastag_conta_token')) pedirConta({ accao: 'contaEntrar' }).then(function (r) { if (r && r.ok) { contaActual = r.conta || {}; eventosActuais = r.eventos || []; abrirPacotes(motivo, codP); } }).catch(function () {});
       return;
     }
+    // "Pedir cartão com link" e "Entrar" da página dos cartões: ?cartoes abre o separador Cartões depois de entrar
+    if (/[?&]cartoes/.test(location.search)) { try { sessionStorage.setItem('rastag_ir_cartoes', '1'); localStorage.removeItem('rastag_ev'); } catch (e) {} if (window.history && history.replaceState) history.replaceState(null, '', location.pathname); if (lerG('rastag_conta_token')) { entrarGuardado(); return; } }
     // Sistema com vários clientes e sem evento escolhido: a conta do cliente, o acesso guardado da equipa ou o código de um evento
     if (!EV && window.RASTAG && estado.servidor === RASTAG.api) {
       if (!temSessao() && algumAcesso() && irComAcesso(algumAcesso())) return;

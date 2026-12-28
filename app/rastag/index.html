@@ -428,7 +428,8 @@
       var u = usadosDe(c.conta);
       return '<button class="cartao" data-cli="' + esc(c.conta) + '"><b>' + esc(c.nome) + '</b>' +
         '<div class="linha2"><span>' + u + (c.permitidos != null && c.email ? ' de ' + c.permitidos : '') + ' evento(s)</span>' +
-        (c.pacote ? '<span class="pill ouro">próximo: ' + esc(c.pacote) + '</span>' : (c.email && u <= 1 ? '<span class="pill">Experimental</span>' : '')) + '</div>' +
+        (c.pacote ? '<span class="pill ouro">próximo: ' + esc(c.pacote) + '</span>' : (c.email && u <= 1 ? '<span class="pill">Experimental</span>' : '')) +
+        (c.cartoes ? '<span class="pill">Cartões ' + (c.cartoesUsados || 0) + ' de ' + c.cartoes + '</span>' : '') + '</div>' +
         '<div class="linha2">' + esc(c.telefone || c.contacto || '') + '</div></button>';
     }).join('') : '<p class="nota">Ainda não há clientes.</p>';
     $('nConta').innerHTML = '<option value="">Escolha o cliente</option>' + clientes.map(function (c) { return '<option value="' + esc(c.conta) + '">' + esc(c.nome) + '</option>'; }).join('');
@@ -454,8 +455,13 @@
       '<div class="ficha-sec"><h3>Eventos</h3>' + (meus.length ? meus.map(function (e) {
         return '<div class="ev-li" data-ev2="' + esc(e.codigo) + '"><div><b>' + esc(e.evento) + '</b><div class="nota">' + esc([e.codigo, e.data, e.pacote, e.limite ? e.limite + ' convites' : ''].filter(Boolean).join(' · ')) + '</div></div><span class="estado ' + esc(e.estado) + '">' + esc(e.estado) + '</span></div>';
       }).join('') : '<p class="nota">Ainda sem eventos.</p>') + '</div>' +
-      '<div class="ficha-sec"><h3>Activar pacote</h3><p class="nota">Para o evento que está a testar: abra-o acima, escolha o pacote e guarde. Para um evento novo: dê mais um evento.</p>' +
+      '<div class="ficha-sec"><h3>Pacote de eventos</h3><p class="nota">Para o evento que está a testar: abra-o acima, escolha o pacote e guarde. Para um evento novo: dê mais um evento.</p>' +
         '<div class="dar"><label>Pacote<select id="fPac">' + opcoesPacote(c.pacote || 'Essencial') + '</select></label><label>Convites<input id="fLim" type="number" min="1" max="20000" value="' + (LIMITES[c.pacote || 'Essencial'] || 150) + '"></label><button id="fDar">Dar mais um evento</button></div></div>' +
+      '<div class="ficha-sec"><h3>Cartões de visita</h3>' + (c.cartoes
+          ? '<p class="nota">' + (c.cartoesUsados || 0) + ' de ' + c.cartoes + ' cartões em uso · válidos até <b>' + esc(c.cartoesAte || '·') + '</b></p>'
+          : '<p class="nota">Sem pacote de cartões. Depois do pagamento, escolha quantos cartões e active: ficam válidos 1 ano a contar de hoje.</p>') +
+        '<div class="dar" style="grid-template-columns:100px 1fr' + (c.cartoes ? ' 1fr' : '') + '"><label>Cartões<select id="fKN">' + [1, 5, 10, 50].map(function (n) { return '<option' + ((c.cartoes || 10) === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+        '<button id="fKAct">' + (c.cartoes ? 'Mudar a quantidade' : 'Activar pacote') + '</button>' + (c.cartoes ? '<button class="seg" id="fKRen">Renovar 1 ano</button>' : '') + '</div></div>' +
       '<div class="ficha-sec"><h3>Apoio</h3><div class="acoes" style="margin-top:0">' +
         '<button class="seg" id="fComo">Entrar como este cliente</button>' +
         (c.email ? '<button class="seg" id="fSenha">Enviar link para nova palavra-passe</button>' : '<button class="seg" id="fMsg">Mensagem com o PIN</button><button class="seg" id="fNovoPin">Novo PIN</button>') +
@@ -472,6 +478,18 @@
         c.permitidos = r.permitidos; c.pacote = r.pacote; c.limite = r.limite; abrirCliente(conta); $('fMsgTxt').innerHTML = '<span class="ok">Feito. O próximo evento que criar sai ' + esc(r.pacote) + ', com ' + esc(r.limite) + ' convites.</span>';
       }).catch(function () { b.disabled = false; b.textContent = 'Dar mais um evento'; $('fMsgTxt').textContent = 'Sem ligação.'; });
     };
+    var cartoesConta = function (renovar) {
+      var n = parseInt($('fKN').value, 10);
+      var q = renovar ? 'Renovar por mais 1 ano o pacote de ' + n + ' cartões de ' + c.nome + '?' : (c.cartoes ? 'Mudar o pacote de ' + c.nome + ' para ' + n + ' cartões? A validade fica igual.' : 'Activar ' + n + ' cartões para ' + c.nome + ', válidos 1 ano?');
+      if (!confirm(q)) return;
+      pedir({ accao: 'rastagCartoesConta', conta: conta, cartoes: n, renovar: !!renovar }).then(function (r) {
+        if (!r.ok) { $('fMsgTxt').textContent = r.erro || 'Não foi possível.'; return; }
+        c.cartoes = r.cartoes; c.cartoesAte = r.ate; c.cartoesUsados = r.usados; abrirCliente(conta);
+        $('fMsgTxt').innerHTML = '<span class="ok">Feito. ' + esc(r.cartoes) + ' cartões, válidos até ' + esc(r.ate) + '. O cliente já os pode criar na app, no separador Cartões.</span>';
+      }).catch(function () { $('fMsgTxt').textContent = 'Sem ligação.'; });
+    };
+    $('fKAct').onclick = function () { cartoesConta(false); };
+    if ($('fKRen')) $('fKRen').onclick = function () { cartoesConta(true); };
     $('fComo').onclick = function () {
       if (!confirm('Abrir a app como ' + c.nome + '? Neste navegador fica com a sessão do cliente até tocar em Sair.')) return;
       pedir({ accao: 'rastagEntrarComo', conta: conta }).then(function (r) {
@@ -523,6 +541,14 @@
             '<div class="nota">' + esc([x.codigo, x.telemovel, x.email].filter(Boolean).join(' · ')) + '</div>' +
             '<div class="acoes contactos" style="margin:4px 0 0"><button data-nrenovar="' + esc(x.codigo) + '">Renovar 1 ano</button>' + (w ? '<a href="' + esc(w) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
             (x.email ? '<a href="mailto:' + esc(x.email) + '?subject=' + encodeURIComponent('Renovação do seu cartão de contacto RASTAG') + '&body=' + encodeURIComponent('Olá ' + String(x.nome || '').split(' ')[0] + ',\n\nO seu cartão de contacto RASTAG (código ' + x.codigo + ') ' + (x.dias < 0 ? 'expirou a ' : 'expira a ') + x.expira + '. Depois dessa data deixa de abrir a quem fizer scan ao QR.\n\nPara continuar a funcionar, basta renovar por mais um ano: responda a este email e enviamos os dados para o pagamento. O QR que já imprimiu continua o mesmo.\n\nRASTAG') + '">Email</a>' : '') + '</div></div>';
+        }
+        if (x.tipo === 'cartoes') {
+          var quando2 = x.dias < 0 ? 'expirou a ' + esc(x.expira) : x.dias === 0 ? 'expira hoje' : 'expira a ' + esc(x.expira) + ' (' + x.dias + ' dia' + (x.dias === 1 ? '' : 's') + ')';
+          var w3 = whats(x.telemovel);
+          return '<div class="notif-i">' + fx + '<div>Pacote de cartões de <b>' + esc(x.nome) + '</b> (' + x.usados + ' de ' + x.total + ') ' + quando2 + ' <span class="pill ' + (x.dias < 0 ? '' : 'ouro') + '">' + (x.dias < 0 ? 'Expirado' : 'A expirar') + '</span></div>' +
+            '<div class="nota">' + esc([x.conta, x.telemovel, x.email].filter(Boolean).join(' · ')) + '</div>' +
+            '<div class="acoes contactos" style="margin:4px 0 0"><button class="seg" data-pcli="' + esc(x.conta) + '">Abrir cliente</button>' + (w3 ? '<a href="' + esc(w3) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+            (x.email ? '<a href="mailto:' + esc(x.email) + '?subject=' + encodeURIComponent('Renovação dos seus cartões de visita RASTAG') + '&body=' + encodeURIComponent('Olá ' + String(x.nome || '').split(' ')[0] + ',\n\nO seu pacote de ' + x.total + ' cartões de visita RASTAG ' + (x.dias < 0 ? 'expirou a ' : 'expira a ') + x.expira + '. Depois dessa data os cartões deixam de abrir a quem fizer scan ao QR.\n\nPara continuarem a funcionar, basta renovar por mais um ano: responda a este email e enviamos os dados para o pagamento. Os QR que já imprimiu continuam os mesmos.\n\nRASTAG') + '">Email</a>' : '') + '</div></div>';
         }
         var tel = x.telefone, w2 = whats(tel);
         return '<div class="notif-i' + (x.novo ? '' : ' lida') + '">' + fx + '<div><b>' + esc(x.cliente || x.conta || 'Cliente') + '</b> pediu <b>' + esc(x.pacote || 'um pacote') + '</b>' + (x.evento ? ' para ' + esc(x.evento) : '') +

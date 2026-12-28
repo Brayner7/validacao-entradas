@@ -66,10 +66,10 @@
   <section id="ecraForm">
     <div class="canelado heroi"><div class="orbe"></div><div class="estrias"></div>
       <div class="rotulo">RASTAG</div>
-      <h1>Experimente<br>grátis</h1>
-      <p>Crie a sua conta e teste com o seu primeiro evento, com 5 convites.</p>
+      <h1 id="titulo">Experimente<br>grátis</h1>
+      <p id="subtitulo">Crie a sua conta e teste com o seu primeiro evento, com 5 convites.</p>
     </div>
-    <div class="vantagens">
+    <div class="vantagens" id="vantagens">
       <div><b>5</b>convites com QR para testar</div>
       <div><b>Excel</b>importe a lista de convidados</div>
       <div><b>1 app</b>porta, coordenação e relatório</div>
@@ -88,7 +88,8 @@
 
       <button id="btnCriar" type="submit">Criar a minha conta</button>
       <div class="erro" id="erro"></div>
-      <p class="nota">Já tem conta? <a href="../">Entrar</a></p>
+      <p class="nota">Já tem conta? <a href="../" id="linkEntrar">Entrar</a></p>
+      <p class="nota escondido" id="notaGratis">Só quer um QR simples para o cartão? <a href="/cartao/criar/">Crie grátis, sem conta</a></p>
     </form>
   </section>
 </main>
@@ -97,6 +98,16 @@
   var $ = function (id) { return document.getElementById(id); };
   var api = (window.RASTAG && RASTAG.api) || '';
   var teste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; if (teste) api = decodeURIComponent(teste);
+  /* Cartão de visita com link (?cartao): a conta serve para pedir e gerir os cartões. O QR grátis não precisa de conta. */
+  var cartao = /[?&]cartao/.test(location.search);
+  if (cartao) {
+    document.title = 'Cartão de visita com link · RASTAG';
+    $('titulo').innerHTML = 'Cartão de visita<br>com link';
+    $('subtitulo').textContent = 'Crie a sua conta. Depois escolhe o pacote e cria os cartões da sua equipa, cada um com o seu QR.';
+    $('vantagens').innerHTML = '<div><b>1 QR</b>por pessoa, para imprimir</div><div><b>Mude</b>os dados sem reimprimir</div><div><b>Veja</b>quantas vezes abriram</div>';
+    $('linkEntrar').href = '../?cartoes';
+    $('notaGratis').classList.remove('escondido');
+  }
 
   function erro(msg, campo) {
     $('erro').textContent = msg || '';
@@ -119,7 +130,7 @@
     fetch(api, { method: 'POST', body: JSON.stringify(pedido), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar a minha conta'; erro((r && r.erro) || 'Não foi possível criar a conta. Tente de novo.', r && r.campo); return; }
       // A app abre já com a conta, na lista de eventos vazia, com "Criar evento"
-      try { localStorage.setItem('rastag_conta_token', r.token); localStorage.setItem('rastag_tem_conta', '1'); localStorage.removeItem('rastag_ev'); localStorage.removeItem('qr_modo'); sessionStorage.setItem('rastag_novo_evento', '1'); } catch (x) {}
+      try { localStorage.setItem('rastag_conta_token', r.token); localStorage.setItem('rastag_tem_conta', '1'); localStorage.removeItem('rastag_ev'); localStorage.removeItem('qr_modo'); sessionStorage.setItem(cartao ? 'rastag_ir_cartoes' : 'rastag_novo_evento', '1'); } catch (x) {}
       b.textContent = 'Conta criada';
       location.href = '../';
     }).catch(function () {
