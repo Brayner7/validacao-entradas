@@ -448,7 +448,7 @@
     <button class="secundario" id="btnFoto">Tirar foto</button>
     <button class="secundario" id="btnManual">Escrever código</button>
   </div>
-  <button class="secundario escondido" id="btnPassar">Passar entradas a outro telemóvel</button>
+  <button class="secundario escondido" id="btnPassar">Guardar cópia noutro telemóvel</button>
   <input id="ficheiro" type="file" accept="image/*" capture="environment" class="escondido">
   <div class="manual escondido" id="caixaManual">
     <input id="codigoManual" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters">
@@ -462,12 +462,12 @@
 
 <div id="resultado" class="escondido"></div>
 <div id="passar" class="escondido">
-  <h2>Passar entradas</h2>
+  <h2>Cópia de segurança</h2>
   <p id="passarTexto"></p>
   <div class="qrcaixa"><div id="passarQr"></div></div>
   <div class="parte" id="passarParte"></div>
   <div class="nav" id="passarNav"><button class="secundario" id="passarAntes">Anterior</button><button class="secundario" id="passarDepois">Seguinte</button></div>
-  <p class="nota">As entradas continuam guardadas também neste telemóvel. Se os dois as enviarem, o sistema conta cada uma só uma vez.</p>
+  <p class="nota">Pode continuar a usar este telemóvel. Quando a rede voltar, os dois enviam as entradas e o sistema conta cada uma só uma vez.</p>
   <button class="fechar" id="passarFechar">Fechar</button>
 </div>
 <div id="carregar" class="escondido"><div class="roda"></div></div>
@@ -1248,7 +1248,6 @@
     $('redeTexto').textContent = estado.aEnviar ? 'A enviar...' : (estado.online ? (n ? 'Rede de volta' : 'Com rede') : 'Sem rede');
     $('redeDetalhe').textContent = n ? n + ' por enviar' : (estado.online ? 'Entradas vão logo para a folha' : 'Valida com a lista guardada');
     $('btnPassar').classList.toggle('escondido', !n || estado.aEnviar);
-    $('btnPassar').textContent = 'Passar ' + (n === 1 ? 'a entrada' : 'as ' + n + ' entradas') + ' a outro telemóvel';
   }
 
   /* ================= passar a fila a outro telemóvel, por QR =================
@@ -1269,8 +1268,9 @@
     }).map(function (txt, k, todas) { return txt.replace('"n":0', '"n":' + todas.length); });
     passarI = 0;
     var n = fila.length;
-    $('passarTexto').textContent = 'Noutro telemóvel deste evento, abra a app RASTAG, entre com o PIN e aponte a câmara a este QR. ' +
-      (n === 1 ? 'Passa 1 entrada.' : 'Passam ' + n + ' entradas.') + (passarPartes.length > 1 ? ' Leia os ' + passarPartes.length + ' QR, um de cada vez.' : '');
+    $('passarTexto').textContent = 'Serve para não perder ' + (n === 1 ? 'a entrada por enviar' : 'as ' + n + ' entradas por enviar') +
+      ' se este telemóvel ficar sem bateria ou for desligado antes de a rede voltar. Noutro telemóvel deste evento, entre com o PIN e aponte a câmara a este QR.' +
+      (passarPartes.length > 1 ? ' Leia os ' + passarPartes.length + ' QR, um de cada vez.' : '');
     desligarCamara();
     $('passar').classList.remove('escondido');
     desenharPassar();
@@ -1295,7 +1295,7 @@
     if (texto === filaLida.texto && Date.now() < filaLida.ate) return; // o mesmo QR ainda à frente da câmara
     filaLida = { texto: texto, ate: Date.now() + 5000 };
     var d;
-    try { d = JSON.parse(texto.slice(4)); } catch (e) { aviso('Este QR de entradas não se lê bem. Tente outra vez.'); return; }
+    try { d = JSON.parse(texto.slice(4)); } catch (e) { aviso('Este QR da cópia não se lê bem. Tente outra vez.'); return; }
     if ((d.e || '') !== (EV || '')) { som('erro'); aviso('Este QR é de outro evento.', 5000); return; }
     var ids = {}; estado.fila.forEach(function (x) { ids[x.id] = true; });
     var novas = 0;
@@ -1312,8 +1312,8 @@
     desenharRede(); contador(); desenharLeituras();
     som('ok');
     var parte = d.n > 1 ? ' (QR ' + d.k + ' de ' + d.n + ')' : '';
-    aviso(novas ? (novas === 1 ? 'Recebida 1 entrada' : 'Recebidas ' + novas + ' entradas') + parte + '. Seguem para o sistema quando houver rede.'
-      : 'Estas entradas já estavam neste telemóvel' + parte + '.', 6000);
+    aviso(novas ? 'Cópia recebida: ' + (novas === 1 ? '1 entrada' : novas + ' entradas') + parte + '. Seguem para o sistema quando houver rede.'
+      : 'Esta cópia já estava neste telemóvel' + parte + '.', 6000);
     if (novas) setTimeout(enviarFila, 500);
   }
   function contador() {

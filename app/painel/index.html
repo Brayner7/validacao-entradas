@@ -755,7 +755,7 @@
       var um = risco.length === 1;
       msg = '<div class="msg"><b>' + esc(nomes.join(', ')) + (um ? ' sem ligação ao sistema.' : ': sem ligação ao sistema.') + '</b>' +
         (um ? 'Esse telemóvel pode' : 'Esses telemóveis podem') + ' ter entradas guardadas que ainda não chegaram. Não ' + (um ? 'o' : 'os') +
-        ' desliguem nem desinstalem a app. Se a rede não voltar, usem "Passar entradas a outro telemóvel" na app da porta.</div>';
+        ' desliguem nem desinstalem a app. Se a rede não voltar, façam uma cópia noutro telemóvel: "Guardar cópia noutro telemóvel", na app da porta.</div>';
     }
     caixa.className = 'portas' + (risco.length ? ' alarme' : '');
     caixa.innerHTML = msg + '<h3>Portas</h3><ul>' + lista.map(function (x) {
