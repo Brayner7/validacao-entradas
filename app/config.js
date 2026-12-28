@@ -1,1 +1,1 @@
-window.RASTAG={api:"https://script.google.com/macros/s/AKfycbz4NSKkjESMCED3irTtMUJrQHKYFtlI0I1rkqPEmscocr-p99dvyAWrPmQ9USAL3_o/exec"};
+window.RASTAG={api:"https://api.rastag.ao/"};
