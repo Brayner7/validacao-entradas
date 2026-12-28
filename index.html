@@ -179,6 +179,8 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
   nav.cheia { background: rgba(7,5,26,.74); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: 0 1px 0 rgba(255,255,255,.07); }
   nav.cheia .contentor { height: 68px; }
   section, header { scroll-margin-top: 68px; }
+  @media (max-width: 560px) { .nav-accoes { gap: 12px; } .nav-link { font-size: 13.5px; } nav .botao { padding: 9px 13px; font-size: 13px; } nav img { height: 20px; } }
+
 
   .botao { position: relative; overflow: hidden; transition: transform .25s, box-shadow .25s; }
   .botao:hover { transform: translateY(-2px); }
@@ -269,7 +271,7 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
 
 <nav><div class="contentor">
   <img src="assets/rastag-logo-branco.svg" alt="RASTAG">
-  <div class="nav-accoes"><a class="nav-link" href="app/">Entrar</a><a class="botao" href="app/registo/">Experimentar grátis</a></div>
+  <div class="nav-accoes"><a class="nav-link" href="#cartao">Cartão de visita</a><a class="nav-link" href="app/">Entrar</a><a class="botao" href="app/registo/">Experimentar grátis</a></div>
 </div></nav>
 
 <header class="heroi">
@@ -524,6 +526,24 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
   </div>
 </section>
 
+<section class="claro" id="cartao">
+  <div class="contentor">
+    <div class="bloco">
+      <div class="texto">
+        <div class="rot">Também da RASTAG · Cartão de contacto</div>
+        <h2>O seu cartão de visita, <span class="acento">directo para os contactos.</span></h2>
+        <p class="lead">Um QR no cartão de visita. Quem faz scan vê o seu contacto, com foto e redes, e guarda-o no telemóvel com um toque. Mudou de número ou de cargo? Actualize o cartão e o QR impresso continua o mesmo.</p>
+        <div class="accoes" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:34px">
+          <a class="botao violeta" href="cartao/criar/">Criar QR grátis</a>
+          <a class="botao" style="background:var(--tinta);color:#fff" href="mailto:geral@rastag.ao?subject=Cart%C3%A3o%20de%20contacto%20RASTAG%20com%20link&body=Ol%C3%A1%2C%20gostaria%20de%20um%20cart%C3%A3o%20de%20contacto%20com%20link.%0A%0ANome%3A%0AEmpresa%3A%0AQuantas%20pessoas%3A">Pedir cartão com link</a>
+        </div>
+        <p class="mini" style="margin-top:18px;color:var(--cinza);font-size:14.5px;line-height:1.55">Grátis: o QR leva os seus dados e serve para sempre. Com link: foto, redes, versão clara ou escura e quantas vezes foi aberto, válido por 1 ano.</p>
+      </div>
+      <div class="video-caixa" style="margin:0 auto;width:100%"><video src="assets/cartao-video.mp4" poster="assets/cartao-video-capa.jpg" controls playsinline preload="none" aria-label="Demonstração do cartão de contacto RASTAG"></video></div>
+    </div>
+  </div>
+</section>
+
 <section class="final" id="contacto">
   <div class="luz"></div><div class="estrias"></div>
   <div class="contentor">
@@ -536,6 +556,7 @@ if (/[?&](e|convite|s|api)=/.test(location.search)) location.replace('app/' + lo
 
 <footer><div class="contentor">
   <img src="assets/rastag-logo-branco.svg" alt="RASTAG">
+  <a href="cartao/criar/" style="color:inherit;opacity:.75;font-size:14px;text-decoration:none">Cartão de contacto com QR</a>
   <span class="direitos">© <span id="ano">2026</span> RASTAG. Todos os direitos reservados.</span>
 </div></footer>
 
