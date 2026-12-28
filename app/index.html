@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/html5-qrcode.min.js"></script>
 <script src="lib/jsQR.js"></script>
+<script src="lib/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="lib/comum.js"></script>
 <style>
@@ -94,6 +95,17 @@
   .camara .parada { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 26px; text-align: center; }
   .camara .parada button { width: auto; padding: 14px 26px; }
   .accoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  #btnPassar { margin-top: 10px; background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.35); color: #fcd34d; }
+  /* Passar as entradas por enviar a outro telemóvel, por QR, sem rede */
+  #passar { position: fixed; inset: 0; z-index: 12; overflow-y: auto; background: var(--fundo); color: var(--texto); padding: 26px 22px 30px; text-align: center; }
+  #passar h2 { font-size: 24px; margin: 6px 0 8px; letter-spacing: -.02em; }
+  #passar p { color: var(--suave); font-size: 15px; line-height: 1.5; margin: 0 auto 16px; max-width: 420px; }
+  #passar .qrcaixa { background: #fff; border-radius: 24px; padding: 18px; width: min(86vw, 380px); margin: 0 auto; }
+  #passar .qrcaixa canvas, #passar .qrcaixa img { width: 100% !important; height: auto !important; display: block; }
+  #passar .parte { margin: 14px 0 4px; font-weight: 700; font-size: 15px; }
+  #passar .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 12px auto 0; }
+  #passar .nota { font-size: 13px; margin-top: 18px; }
+  #passar .fechar { max-width: 420px; margin: 16px auto 0; display: block; }
   .manual { display: flex; gap: 10px; margin-top: 10px; }
   .manual input { flex: 1; text-transform: uppercase; letter-spacing: .08em; }
   .manual button { width: auto; padding: 0 22px; }
@@ -436,6 +448,7 @@
     <button class="secundario" id="btnFoto">Tirar foto</button>
     <button class="secundario" id="btnManual">Escrever código</button>
   </div>
+  <button class="secundario escondido" id="btnPassar">Passar entradas a outro telemóvel</button>
   <input id="ficheiro" type="file" accept="image/*" capture="environment" class="escondido">
   <div class="manual escondido" id="caixaManual">
     <input id="codigoManual" placeholder="ABCD-1234" autocomplete="off" autocapitalize="characters">
@@ -448,6 +461,15 @@
 </section>
 
 <div id="resultado" class="escondido"></div>
+<div id="passar" class="escondido">
+  <h2>Passar entradas</h2>
+  <p id="passarTexto"></p>
+  <div class="qrcaixa"><div id="passarQr"></div></div>
+  <div class="parte" id="passarParte"></div>
+  <div class="nav" id="passarNav"><button class="secundario" id="passarAntes">Anterior</button><button class="secundario" id="passarDepois">Seguinte</button></div>
+  <p class="nota">As entradas continuam guardadas também neste telemóvel. Se os dois as enviarem, o sistema conta cada uma só uma vez.</p>
+  <button class="fechar" id="passarFechar">Fechar</button>
+</div>
 <div id="carregar" class="escondido"><div class="roda"></div></div>
 <div id="avisoTopo" class="aviso-topo escondido"></div>
 
@@ -498,6 +520,8 @@
 
   function servidor(pedido, espera) {
     if (EV) pedido.ev = EV;
+    // O painel da coordenação vê há quanto tempo esta porta falou com o sistema e quantas entradas tem por enviar
+    if (estado.pin && estado.porta && /^(validar|sincronizar|estado)$/.test(pedido.accao)) { pedido.porta = pedido.porta || estado.porta; pedido.pend = estado.fila.length; }
     var ctl = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, espera || 9000);
     return fetch(estado.servidor, { method: 'POST', body: JSON.stringify(pedido), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
@@ -1089,6 +1113,7 @@
 
   var ocupado = false, ultimo = { codigo: '', ate: 0 };
   function aoLer(texto) {
+    if (eFila(texto)) { receberFila(texto); return; }
     var c = limpar(texto);
     if (ocupado || !c) return;
     if (c === ultimo.codigo && Date.now() < ultimo.ate) return; // o mesmo QR ainda à frente da câmara
@@ -1101,7 +1126,7 @@
     var f = this.files && this.files[0]; this.value = '';
     if (!f) return;
     $('carregar').classList.remove('escondido');
-    lerFoto(f).then(function (t) { $('carregar').classList.add('escondido'); if (t) validar(limpar(t)); else mostrar({ estado: 'invalido', semLeitura: true }); });
+    lerFoto(f).then(function (t) { $('carregar').classList.add('escondido'); if (t && eFila(t)) receberFila(t); else if (t) validar(limpar(t)); else mostrar({ estado: 'invalido', semLeitura: true }); });
   };
   function lerFoto(f) {
     return (window.createImageBitmap ? createImageBitmap(f) : new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = URL.createObjectURL(f); }))
@@ -1222,6 +1247,74 @@
     r.className = 'rede' + (estado.aEnviar ? ' envio' : (!estado.online || n ? ' sem' : ''));
     $('redeTexto').textContent = estado.aEnviar ? 'A enviar...' : (estado.online ? (n ? 'Rede de volta' : 'Com rede') : 'Sem rede');
     $('redeDetalhe').textContent = n ? n + ' por enviar' : (estado.online ? 'Entradas vão logo para a folha' : 'Valida com a lista guardada');
+    $('btnPassar').classList.toggle('escondido', !n || estado.aEnviar);
+    $('btnPassar').textContent = 'Passar ' + (n === 1 ? 'a entrada' : 'as ' + n + ' entradas') + ' a outro telemóvel';
+  }
+
+  /* ================= passar a fila a outro telemóvel, por QR =================
+     Se este telemóvel tem entradas por enviar e não há rede, outro telemóvel do mesmo evento lê este QR
+     e fica com uma cópia delas. Cada entrada mantém o id, a hora e a porta: o sistema conta-a uma vez. */
+  var POR_QR = 8, passarPartes = [], passarI = 0;
+  function eFila(t) { return /^RQF1\{/.test(String(t || '').trim()); }
+  function abrirPassar() {
+    var fila = estado.fila.slice(), portas = [];
+    passarPartes = [];
+    for (var i = 0; i < fila.length; i += POR_QR) passarPartes.push(fila.slice(i, i + POR_QR));
+    passarPartes = passarPartes.map(function (grupo, k) {
+      var l = grupo.map(function (x) {
+        var pi = portas.indexOf(x.porta); if (pi === -1) { portas.push(x.porta); pi = portas.length - 1; }
+        return [x.id, x.codigo, Math.round(x.t).toString(36), pi];
+      });
+      return 'RQF1' + JSON.stringify({ e: EV || '', k: k + 1, n: 0, p: portas.slice(), l: l });
+    }).map(function (txt, k, todas) { return txt.replace('"n":0', '"n":' + todas.length); });
+    passarI = 0;
+    var n = fila.length;
+    $('passarTexto').textContent = 'Noutro telemóvel deste evento, abra a app RASTAG, entre com o PIN e aponte a câmara a este QR. ' +
+      (n === 1 ? 'Passa 1 entrada.' : 'Passam ' + n + ' entradas.') + (passarPartes.length > 1 ? ' Leia os ' + passarPartes.length + ' QR, um de cada vez.' : '');
+    desligarCamara();
+    $('passar').classList.remove('escondido');
+    desenharPassar();
+  }
+  function desenharPassar() {
+    var caixa = $('passarQr'); caixa.innerHTML = '';
+    try { new QRCode(caixa, { text: passarPartes[passarI], width: 760, height: 760, colorDark: '#120a3a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L }); }
+    catch (e) { caixa.textContent = 'Não foi possível criar o QR.'; }
+    var tot = passarPartes.length;
+    $('passarParte').textContent = tot > 1 ? 'QR ' + (passarI + 1) + ' de ' + tot : '';
+    $('passarNav').classList.toggle('escondido', tot < 2);
+    $('passarAntes').disabled = passarI === 0; $('passarDepois').disabled = passarI === tot - 1;
+  }
+  $('btnPassar').onclick = abrirPassar;
+  $('passarAntes').onclick = function () { if (passarI > 0) { passarI--; desenharPassar(); } };
+  $('passarDepois').onclick = function () { if (passarI < passarPartes.length - 1) { passarI++; desenharPassar(); } };
+  $('passarFechar').onclick = function () { $('passar').classList.add('escondido'); ligarCamara(); };
+
+  var filaLida = { texto: '', ate: 0 };
+  function receberFila(texto) {
+    texto = String(texto).trim();
+    if (texto === filaLida.texto && Date.now() < filaLida.ate) return; // o mesmo QR ainda à frente da câmara
+    filaLida = { texto: texto, ate: Date.now() + 5000 };
+    var d;
+    try { d = JSON.parse(texto.slice(4)); } catch (e) { aviso('Este QR de entradas não se lê bem. Tente outra vez.'); return; }
+    if ((d.e || '') !== (EV || '')) { som('erro'); aviso('Este QR é de outro evento.', 5000); return; }
+    var ids = {}; estado.fila.forEach(function (x) { ids[x.id] = true; });
+    var novas = 0;
+    (d.l || []).forEach(function (x) {
+      if (!x || ids[x[0]]) return;
+      var t = parseInt(x[2], 36) || Date.now();
+      var porta = (d.p || [])[x[3]] || 'Porta';
+      estado.fila.push({ id: String(x[0]), codigo: String(x[1]), porta: porta, t: t });
+      ids[x[0]] = true; novas++;
+      var q = indice[String(x[1])];
+      if (q && !q.presente) { q.presente = true; q.hora = horaDe(t); q.validadoPor = porta; }
+    });
+    guardar('qr_fila', estado.fila); guardar('qr_lista', estado.lista);
+    desenharRede(); contador(); desenharLeituras();
+    som('ok');
+    var parte = d.n > 1 ? ' (QR ' + d.k + ' de ' + d.n + ')' : '';
+    aviso(novas ? (novas === 1 ? 'Recebida 1 entrada' : 'Recebidas ' + novas + ' entradas') + parte + '. Seguem para o sistema quando houver rede.'
+      : 'Estas entradas já estavam neste telemóvel' + parte + '.', 6000);
+    if (novas) setTimeout(enviarFila, 500);
   }
   function contador() {
     var total = estado.lista.length, presentes = estado.lista.filter(function (p) { return p.presente; }).length;

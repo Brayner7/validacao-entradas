@@ -289,6 +289,17 @@
   .ficha .partilha button { padding: 12px; font-size: 14px; text-align: center; border-radius: 999px; font-weight: 700; }
 
   /* Avisos neste telemóvel */
+  /* Telemóveis das portas: último contacto com o sistema e entradas por enviar */
+  .portas { margin-bottom: 16px; padding: 14px 18px; border-radius: 20px; background: var(--vidro); border: 1px solid var(--linha); }
+  .portas.alarme { background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.40); }
+  .portas .msg { font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
+  .portas .msg b { display: block; font-size: 15px; color: #fcd34d; }
+  .portas ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .portas li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.05); font-size: 13.5px; }
+  .portas li i { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; flex: none; }
+  .portas li.atraso i { background: #f59e0b; }
+  .portas li span { color: var(--suave); }
+  .portas h3 { margin: 0 0 8px; font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
   .avisos { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 16px; border-radius: 20px; background: var(--vidro); border: 1px solid var(--linha); }
   .avisos .ic { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; background: rgba(124,92,255,.22); }
   .avisos .ic svg { width: 20px; height: 20px; }
@@ -514,6 +525,7 @@
   <div id="faixaTeste" class="faixa-teste escondido" data-aba-de="inicio"></div>
   <div id="avisos" class="avisos escondido" data-aba-de="inicio"></div>
   <div id="alerta" data-aba-de="inicio"></div>
+  <div id="portas" class="portas escondido" data-aba-de="inicio"></div>
 
   <div class="numeros" data-aba-de="inicio">
     <div class="num heroi canelado"><div class="orbe"></div><div class="estrias"></div>
@@ -729,7 +741,31 @@
     som(p.nivel);
   }
 
+  // Portas: cada telemóvel diz ao sistema, em cada pedido, quantas entradas tem por enviar.
+  // Sem contacto há mais de 2 minutos, pode ter entradas guardadas só no telemóvel.
+  function quanto(s) { return s < 60 ? 'agora' : s < 3600 ? 'há ' + Math.round(s / 60) + ' min' : 'há ' + Math.floor(s / 3600) + ' h'; }
+  function desenharPortas(lista) {
+    var caixa = $('portas');
+    lista = (lista || []).filter(function (x) { return x.s < 4 * 3600; });
+    if (!lista.length) { caixa.classList.add('escondido'); return; }
+    var risco = lista.filter(function (x) { return x.pend > 0 || x.s > 120; });
+    var msg = '';
+    if (risco.length) {
+      var nomes = risco.map(function (x) { return x.porta; });
+      var um = risco.length === 1;
+      msg = '<div class="msg"><b>' + esc(nomes.join(', ')) + (um ? ' sem ligação ao sistema.' : ': sem ligação ao sistema.') + '</b>' +
+        (um ? 'Esse telemóvel pode' : 'Esses telemóveis podem') + ' ter entradas guardadas que ainda não chegaram. Não ' + (um ? 'o' : 'os') +
+        ' desliguem nem desinstalem a app. Se a rede não voltar, usem "Passar entradas a outro telemóvel" na app da porta.</div>';
+    }
+    caixa.className = 'portas' + (risco.length ? ' alarme' : '');
+    caixa.innerHTML = msg + '<h3>Portas</h3><ul>' + lista.map(function (x) {
+      var atraso = x.pend > 0 || x.s > 120;
+      return '<li' + (atraso ? ' class="atraso"' : '') + '><i></i>' + esc(x.porta) + ' <span>' + quanto(x.s) + (x.pend ? ' · ' + x.pend + ' por enviar' : '') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
   function desenhar(r) {
+    desenharPortas(r.telemoveis);
     var perc = r.total ? Math.round(r.presentes / r.total * 100) : 0;
     $('nPresentes').textContent = r.presentes;
     $('nTotal').textContent = r.total;
