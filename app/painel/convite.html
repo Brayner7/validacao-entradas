@@ -11,281 +11,123 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-  :root {
-    --cor: #1f2937; --cor-escura: #111827; --cor-suave: #f3f4f6; --cor-linha: #d1d5db; --cor-media: #6b7280;
-    --texto: #1c1f24; --cinza: #6b7280; --papel: #ffffff;
-    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-    --sans: "Montserrat", -apple-system, "Helvetica Neue", Arial, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; color: var(--texto); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  body { background: var(--cor-suave); min-height: 100vh; }
-  .pagina { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 28px 16px 40px; }
-  .cartao { width: 100%; max-width: 420px; background: var(--papel); position: relative; }
-  img { max-width: 100%; }
-  a { color: inherit; }
-
-  /* Elementos comuns */
-  .logo { display: block; margin: 0 auto; }
-  .anfitriao { font-family: var(--sans); text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 600; margin: 0; line-height: 1.6; }
-  .frase { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--cinza); margin: 0; }
-  .nome { margin: 0; line-height: 1.1; text-wrap: balance; }
-  .descricao { margin: 0; text-wrap: balance; }
-  .anfitriao { text-wrap: balance; }
-  .detalhes { margin: 0; padding: 0; list-style: none; }
-  .detalhes li { display: flex; gap: 12px; align-items: flex-start; }
-  .detalhes svg { flex: none; width: 18px; height: 18px; color: var(--cor); margin-top: 2px; }
-  .detalhes .rot { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--cinza); font-weight: 600; margin-bottom: 2px; }
-  .detalhes .val { display: block; font-size: 15px; font-weight: 500; line-height: 1.4; }
-  .detalhes .sub { display: block; font-size: 13px; color: var(--cinza); margin-top: 2px; line-height: 1.4; }
-  .botao { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: .04em; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--cor); color: var(--cor); }
-  .botao svg { width: 16px; height: 16px; }
-  .acesso { text-align: center; }
-  .acesso .rot { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--cinza); font-weight: 600; margin: 0 0 12px; }
-  .qr { display: inline-block; background: #fff; padding: 12px; border-radius: 12px; }
-  .qr img, .qr canvas { display: block; width: 196px; height: 196px; }
-  .codigo { font-family: ui-monospace, Menlo, monospace; font-size: 17px; letter-spacing: .14em; margin: 12px 0 2px; color: var(--texto); }
-  .lugar { font-size: 13px; color: var(--cinza); margin: 4px 0 0; }
-  .nota { font-size: 12px; color: var(--cinza); text-align: center; margin: 0; line-height: 1.6; }
-
-  /* ---------- Estilo Clássico ---------- */
-  .classico { padding: 14px; box-shadow: 0 18px 50px rgba(15, 23, 42, .10); }
-  .classico .moldura { border: 1px solid var(--cor); outline: 1px solid var(--cor-linha); outline-offset: -7px; padding: 40px 26px 30px; text-align: center; }
-  .classico .logo { width: 112px; margin-bottom: 20px; }
-  .classico .anfitriao { color: var(--cor); max-width: 280px; margin: 0 auto 18px; }
-  .classico .frase { margin-bottom: 10px; }
-  .classico .nome { font-family: var(--serif); font-weight: 600; font-size: 38px; color: var(--cor-escura); }
-  .classico .ornamento { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px auto; }
-  .classico .ornamento span { width: 54px; height: 1px; background: var(--cor-linha); }
-  .classico .ornamento i { width: 7px; height: 7px; background: var(--cor); transform: rotate(45deg); }
-  .classico .descricao { font-family: var(--serif); font-size: 23px; line-height: 1.35; font-weight: 500; margin-bottom: 28px; }
-  .classico .detalhes { text-align: left; border-top: 1px solid var(--cor-linha); border-bottom: 1px solid var(--cor-linha); padding: 20px 4px; display: grid; gap: 16px; }
-  .classico .botao { margin-top: 22px; }
-  .classico .acesso { margin-top: 30px; padding-top: 26px; border-top: 1px dashed var(--cor-linha); }
-  .classico .qr { border: 1px solid var(--cor-linha); }
-  .classico .nota { margin-top: 24px; }
-
-  /* ---------- Estilo Moderno ---------- */
-  .moderno { border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, .18); }
-  .moderno .topo { background: var(--cor); color: #fff; text-align: center; padding: 36px 24px 64px; position: relative; }
-  .moderno .topo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.14), transparent 60%); pointer-events: none; }
-  .moderno .logo { width: 120px; margin-bottom: 18px; position: relative; z-index: 1; }
-  .moderno .logo.em-disco { width: 128px; background: #fff; border-radius: 18px; padding: 12px; }
-  .moderno .anfitriao { color: rgba(255,255,255,.92); max-width: 300px; margin: 0 auto; position: relative; z-index: 1; }
-  .moderno .corpo { background: var(--papel); border-radius: 26px 26px 0 0; margin-top: -32px; position: relative; padding: 32px 24px 28px; text-align: center; }
-  .moderno .frase { font-family: var(--sans); font-style: normal; font-size: 13px; letter-spacing: .02em; margin-bottom: 8px; }
-  .moderno .nome { font-family: var(--sans); font-weight: 700; font-size: 30px; letter-spacing: -.01em; color: var(--cor-escura); }
-  .moderno .ornamento { width: 40px; height: 3px; border-radius: 2px; background: var(--cor); margin: 18px auto; }
-  .moderno .ornamento span, .moderno .ornamento i { display: none; }
-  .moderno .descricao { font-size: 16px; line-height: 1.5; font-weight: 500; color: var(--texto); margin-bottom: 24px; }
-  .moderno .detalhes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
-  .moderno .detalhes li { background: var(--cor-suave); border-radius: 14px; padding: 14px; flex-direction: column; gap: 8px; }
-  .moderno .detalhes li.largo { grid-column: 1 / -1; }
-  .moderno .botao { margin-top: 18px; background: var(--cor); color: #fff; border-color: var(--cor); }
-  .moderno .acesso { margin-top: 26px; background: var(--cor-suave); border-radius: 20px; padding: 22px 16px; }
-  .moderno .nota { margin-top: 20px; }
-
-  /* Entrada suave */
-  .entra { opacity: 0; transform: translateY(10px); animation: entra .7s cubic-bezier(.2,.7,.2,1) forwards; }
-  @keyframes entra { to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .entra { animation: none; opacity: 1; transform: none; } }
-
-  /* Versão PDF (gerada pelo gerar-convites-pdf.py) */
-  html.pdf, html.pdf body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  html.pdf .pagina { padding: 0; min-height: 0; display: block; }
-  html.pdf .cartao { max-width: none; width: 420px; box-shadow: none; }
-  html.pdf .entra { animation: none; opacity: 1; transform: none; }
-  html.pdf .nome, html.pdf .descricao, html.pdf .anfitriao { text-wrap: wrap; }
-  html.pdf .qr canvas { display: block !important; }
-  html.pdf .qr img { display: none !important; }
-
-  .aviso { padding: 48px 24px; text-align: center; }
-  .aviso h1 { font-family: var(--serif); font-size: 28px; margin: 0 0 10px; }
-  .aviso p { color: var(--cinza); margin: 0; line-height: 1.5; }
-  /* ---------- Estilo Noite (RASTAG, pacote simples) ---------- */
-  .noite { background: #07051a; color: #fff; border-radius: 30px; box-shadow: 0 30px 70px rgba(7,5,26,.35); overflow: hidden; font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
-  .noite .n-luz { position: absolute; width: 640px; height: 640px; right: -330px; top: -320px; border-radius: 50%; background: radial-gradient(circle at 42% 42%, var(--cor-clara) 0%, var(--cor) 22%, var(--cor-escura) 42%, rgba(7,5,26,0) 68%); }
-  .noite .n-estrias { position: absolute; right: 0; top: 0; width: 54%; height: 330px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0, rgba(255,255,255,0) 8px, rgba(5,0,30,.34) 18px, rgba(255,255,255,.07) 20px); -webkit-mask: linear-gradient(180deg, #000 55%, transparent); mask: linear-gradient(180deg, #000 55%, transparent); }
-  /* No PDF do painel (html2canvas) as estrias não se desenham bem: fica só a luz */
-  .noite .n-estrias, .noite .n-fade { display: none; }
-  .noite .n-fade-x { position: absolute; right: 0; top: 180px; width: 54%; height: 150px; background: linear-gradient(180deg, rgba(7,5,26,0), #07051a); }
-  .noite .n-dentro { position: relative; padding: 34px 28px 26px; }
-  .noite .n-logo { height: 40px; max-width: 220px; object-fit: contain; object-position: left; display: block; margin-bottom: 40px; }
-  .noite .n-anf { font: 600 11px Inter, Arial, sans-serif; letter-spacing: .15em; text-transform: uppercase; color: var(--cor-clara); max-width: 280px; line-height: 1.6; margin: 0; }
-  .noite .n-ingresso { margin-bottom: 16px; }
-  .noite .n-frase { margin: 18px 0 6px; color: rgba(255,255,255,.7); font-size: 15px; }
-  .noite .n-nome { font: 900 44px/.98 "Inter Tight", Inter, Arial, sans-serif; letter-spacing: -.03em; margin: 0; overflow-wrap: anywhere; }
-  .noite .n-vip { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 8px; background: #f3c46b; color: #3b2a00; font: 800 11px Inter, Arial, sans-serif; letter-spacing: .14em; }
-  .noite .n-desc { font: 700 21px/1.2 "Inter Tight", Inter, Arial, sans-serif; margin: 12px 0 0; letter-spacing: -.015em; }
-  .noite .n-det { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 26px; }
-  .noite .n-det div { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 13px 14px; }
-  .noite .n-det div.largo { grid-column: 1 / -1; }
-  .noite .n-det small { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--cor-clara); font-weight: 600; margin-bottom: 6px; }
-  .noite .n-det small svg { width: 14px; height: 14px; color: var(--cor-clara); margin: 0; }
-  .noite .n-det b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
-  .noite .n-det span { display: block; font-size: 12.5px; color: rgba(255,255,255,.6); margin-top: 2px; }
-  .noite .n-mapa { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding: 13px; border-radius: 999px; background: #fff; color: #120a3a; font: 700 14px Inter, Arial, sans-serif; text-decoration: none; }
-  .noite .n-mapa svg { width: 16px; height: 16px; }
-  .noite .n-acesso { margin-top: 20px; background: #fff; color: #120a3a; border-radius: 22px; padding: 18px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
-  .noite .n-acesso .qr { padding: 0; border-radius: 0; background: #fff; }
-  .noite .n-acesso .qr img, .noite .n-acesso .qr canvas { width: 132px !important; height: 132px !important; display: block; }
-  .noite .n-acesso small { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #6b6490; font-weight: 700; }
-  .noite .n-cod { display: block; margin: 8px 0 10px; font: 600 15px ui-monospace, Menlo, monospace; letter-spacing: .14em; }
-  .noite .n-lugar { display: inline-block; padding: 6px 10px; border-radius: 9px; background: var(--cor-suave); color: var(--cor-escura); font: 700 13px Inter, Arial, sans-serif; }
-  .noite .n-nota { margin: 16px 0 0; font-size: 12px; color: rgba(255,255,255,.55); text-align: center; line-height: 1.5; }
-  .noite .n-marca { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; color: rgba(255,255,255,.4); font: 600 10.5px Inter, Arial, sans-serif; letter-spacing: .06em; }
-  .noite .n-marca i { width: 13px; height: 13px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
-  .noite .n-marca i b { border-radius: 1.5px; background: rgba(255,255,255,.3); } .noite .n-marca i b.on { background: rgba(255,255,255,.75); }
-  html.pdf .noite { border-radius: 0; box-shadow: none; }
+:root {
+--cor: #1f2937; --cor-escura: #111827; --cor-suave: #f3f4f6; --cor-linha: #d1d5db; --cor-media: #6b7280;
+--texto: #1c1f24; --cinza: #6b7280; --papel: #ffffff;
+--serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+--sans: "Montserrat", -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; color: var(--texto); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+body { background: var(--cor-suave); min-height: 100vh; }
+.pagina { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 28px 16px 40px; }
+.cartao { width: 100%; max-width: 420px; background: var(--papel); position: relative; }
+img { max-width: 100%; }
+a { color: inherit; }
+.logo { display: block; margin: 0 auto; }
+.anfitriao { font-family: var(--sans); text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 600; margin: 0; line-height: 1.6; }
+.frase { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--cinza); margin: 0; }
+.nome { margin: 0; line-height: 1.1; text-wrap: balance; }
+.descricao { margin: 0; text-wrap: balance; }
+.anfitriao { text-wrap: balance; }
+.detalhes { margin: 0; padding: 0; list-style: none; }
+.detalhes li { display: flex; gap: 12px; align-items: flex-start; }
+.detalhes svg { flex: none; width: 18px; height: 18px; color: var(--cor); margin-top: 2px; }
+.detalhes .rot { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--cinza); font-weight: 600; margin-bottom: 2px; }
+.detalhes .val { display: block; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.detalhes .sub { display: block; font-size: 13px; color: var(--cinza); margin-top: 2px; line-height: 1.4; }
+.botao { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13px; font-weight: 600; letter-spacing: .04em; padding: 11px 18px; border-radius: 999px; border: 1px solid var(--cor); color: var(--cor); }
+.botao svg { width: 16px; height: 16px; }
+.acesso { text-align: center; }
+.acesso .rot { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--cinza); font-weight: 600; margin: 0 0 12px; }
+.qr { display: inline-block; background: #fff; padding: 12px; border-radius: 12px; }
+.qr img, .qr canvas { display: block; width: 196px; height: 196px; }
+.codigo { font-family: ui-monospace, Menlo, monospace; font-size: 17px; letter-spacing: .14em; margin: 12px 0 2px; color: var(--texto); }
+.lugar { font-size: 13px; color: var(--cinza); margin: 4px 0 0; }
+.nota { font-size: 12px; color: var(--cinza); text-align: center; margin: 0; line-height: 1.6; }
+.classico { padding: 14px; box-shadow: 0 18px 50px rgba(15, 23, 42, .10); }
+.classico .moldura { border: 1px solid var(--cor); outline: 1px solid var(--cor-linha); outline-offset: -7px; padding: 40px 26px 30px; text-align: center; }
+.classico .logo { width: 112px; margin-bottom: 20px; }
+.classico .anfitriao { color: var(--cor); max-width: 280px; margin: 0 auto 18px; }
+.classico .frase { margin-bottom: 10px; }
+.classico .nome { font-family: var(--serif); font-weight: 600; font-size: 38px; color: var(--cor-escura); }
+.classico .ornamento { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px auto; }
+.classico .ornamento span { width: 54px; height: 1px; background: var(--cor-linha); }
+.classico .ornamento i { width: 7px; height: 7px; background: var(--cor); transform: rotate(45deg); }
+.classico .descricao { font-family: var(--serif); font-size: 23px; line-height: 1.35; font-weight: 500; margin-bottom: 28px; }
+.classico .detalhes { text-align: left; border-top: 1px solid var(--cor-linha); border-bottom: 1px solid var(--cor-linha); padding: 20px 4px; display: grid; gap: 16px; }
+.classico .botao { margin-top: 22px; }
+.classico .acesso { margin-top: 30px; padding-top: 26px; border-top: 1px dashed var(--cor-linha); }
+.classico .qr { border: 1px solid var(--cor-linha); }
+.classico .nota { margin-top: 24px; }
+.moderno { border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, .18); }
+.moderno .topo { background: var(--cor); color: #fff; text-align: center; padding: 36px 24px 64px; position: relative; }
+.moderno .topo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.14), transparent 60%); pointer-events: none; }
+.moderno .logo { width: 120px; margin-bottom: 18px; position: relative; z-index: 1; }
+.moderno .logo.em-disco { width: 128px; background: #fff; border-radius: 18px; padding: 12px; }
+.moderno .anfitriao { color: rgba(255,255,255,.92); max-width: 300px; margin: 0 auto; position: relative; z-index: 1; }
+.moderno .corpo { background: var(--papel); border-radius: 26px 26px 0 0; margin-top: -32px; position: relative; padding: 32px 24px 28px; text-align: center; }
+.moderno .frase { font-family: var(--sans); font-style: normal; font-size: 13px; letter-spacing: .02em; margin-bottom: 8px; }
+.moderno .nome { font-family: var(--sans); font-weight: 700; font-size: 30px; letter-spacing: -.01em; color: var(--cor-escura); }
+.moderno .ornamento { width: 40px; height: 3px; border-radius: 2px; background: var(--cor); margin: 18px auto; }
+.moderno .ornamento span, .moderno .ornamento i { display: none; }
+.moderno .descricao { font-size: 16px; line-height: 1.5; font-weight: 500; color: var(--texto); margin-bottom: 24px; }
+.moderno .detalhes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+.moderno .detalhes li { background: var(--cor-suave); border-radius: 14px; padding: 14px; flex-direction: column; gap: 8px; }
+.moderno .detalhes li.largo { grid-column: 1 / -1; }
+.moderno .botao { margin-top: 18px; background: var(--cor); color: #fff; border-color: var(--cor); }
+.moderno .acesso { margin-top: 26px; background: var(--cor-suave); border-radius: 20px; padding: 22px 16px; }
+.moderno .nota { margin-top: 20px; }
+.entra { opacity: 0; transform: translateY(10px); animation: entra .7s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes entra { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .entra { animation: none; opacity: 1; transform: none; } }
+html.pdf, html.pdf body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html.pdf .pagina { padding: 0; min-height: 0; display: block; }
+html.pdf .cartao { max-width: none; width: 420px; box-shadow: none; }
+html.pdf .entra { animation: none; opacity: 1; transform: none; }
+html.pdf .nome, html.pdf .descricao, html.pdf .anfitriao { text-wrap: wrap; }
+html.pdf .qr canvas { display: block !important; }
+html.pdf .qr img { display: none !important; }
+.aviso { padding: 48px 24px; text-align: center; }
+.aviso h1 { font-family: var(--serif); font-size: 28px; margin: 0 0 10px; }
+.aviso p { color: var(--cinza); margin: 0; line-height: 1.5; }
+.noite { background: #07051a; color: #fff; border-radius: 30px; box-shadow: 0 30px 70px rgba(7,5,26,.35); overflow: hidden; font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.noite .n-luz { position: absolute; width: 640px; height: 640px; right: -330px; top: -320px; border-radius: 50%; background: radial-gradient(circle at 42% 42%, var(--cor-clara) 0%, var(--cor) 22%, var(--cor-escura) 42%, rgba(7,5,26,0) 68%); }
+.noite .n-estrias { position: absolute; right: 0; top: 0; width: 54%; height: 330px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0, rgba(255,255,255,0) 8px, rgba(5,0,30,.34) 18px, rgba(255,255,255,.07) 20px); -webkit-mask: linear-gradient(180deg, #000 55%, transparent); mask: linear-gradient(180deg, #000 55%, transparent); }
+.noite .n-estrias, .noite .n-fade { display: none; }
+.noite .n-fade-x { position: absolute; right: 0; top: 180px; width: 54%; height: 150px; background: linear-gradient(180deg, rgba(7,5,26,0), #07051a); }
+.noite .n-dentro { position: relative; padding: 34px 28px 26px; }
+.noite .n-logo { height: 40px; max-width: 220px; object-fit: contain; object-position: left; display: block; margin-bottom: 40px; }
+.noite .n-anf { font: 600 11px Inter, Arial, sans-serif; letter-spacing: .15em; text-transform: uppercase; color: var(--cor-clara); max-width: 280px; line-height: 1.6; margin: 0; }
+.noite .n-ingresso { margin-bottom: 16px; }
+.noite .n-frase { margin: 18px 0 6px; color: rgba(255,255,255,.7); font-size: 15px; }
+.noite .n-nome { font: 900 44px/.98 "Inter Tight", Inter, Arial, sans-serif; letter-spacing: -.03em; margin: 0; overflow-wrap: anywhere; }
+.noite .n-vip { display: inline-block; margin-top: 12px; padding: 4px 10px; border-radius: 8px; background: #f3c46b; color: #3b2a00; font: 800 11px Inter, Arial, sans-serif; letter-spacing: .14em; }
+.noite .n-desc { font: 700 21px/1.2 "Inter Tight", Inter, Arial, sans-serif; margin: 12px 0 0; letter-spacing: -.015em; }
+.noite .n-det { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 26px; }
+.noite .n-det div { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 13px 14px; }
+.noite .n-det div.largo { grid-column: 1 / -1; }
+.noite .n-det small { display: flex; align-items: center; gap: 7px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--cor-clara); font-weight: 600; margin-bottom: 6px; }
+.noite .n-det small svg { width: 14px; height: 14px; color: var(--cor-clara); margin: 0; }
+.noite .n-det b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.noite .n-det span { display: block; font-size: 12.5px; color: rgba(255,255,255,.6); margin-top: 2px; }
+.noite .n-mapa { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding: 13px; border-radius: 999px; background: #fff; color: #120a3a; font: 700 14px Inter, Arial, sans-serif; text-decoration: none; }
+.noite .n-mapa svg { width: 16px; height: 16px; }
+.noite .n-acesso { margin-top: 20px; background: #fff; color: #120a3a; border-radius: 22px; padding: 18px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+.noite .n-acesso .qr { padding: 0; border-radius: 0; background: #fff; }
+.noite .n-acesso .qr img, .noite .n-acesso .qr canvas { width: 132px !important; height: 132px !important; display: block; }
+.noite .n-acesso small { display: block; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #6b6490; font-weight: 700; }
+.noite .n-cod { display: block; margin: 8px 0 10px; font: 600 15px ui-monospace, Menlo, monospace; letter-spacing: .14em; }
+.noite .n-lugar { display: inline-block; padding: 6px 10px; border-radius: 9px; background: var(--cor-suave); color: var(--cor-escura); font: 700 13px Inter, Arial, sans-serif; }
+.noite .n-nota { margin: 16px 0 0; font-size: 12px; color: rgba(255,255,255,.55); text-align: center; line-height: 1.5; }
+.noite .n-marca { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 14px; color: rgba(255,255,255,.4); font: 600 10.5px Inter, Arial, sans-serif; letter-spacing: .06em; }
+.noite .n-marca i { width: 13px; height: 13px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; }
+.noite .n-marca i b { border-radius: 1.5px; background: rgba(255,255,255,.3); } .noite .n-marca i b.on { background: rgba(255,255,255,.75); }
+html.pdf .noite { border-radius: 0; box-shadow: none; }
 </style>
 </head>
 <body>
 <div class="pagina"><article class="cartao" id="cartao"></article></div>
-<script>
-  // Cópia do Convite.html do Apps Script, usada pelo painel para gerar o PDF no telemóvel.
-  var d = (parent && parent.__dadosConvite) || { encontrado: false };
-
-  // "Como chegar": o link do Google Maps que o cliente pôs; sem link, procura o local e a morada no mapa
-  function linkComoChegar(d) {
-    var m = String(d.mapa || '').trim();
-    if (/^https?:\/\//i.test(m)) return m;
-    var q = [d.local, d.morada || m].filter(Boolean).join(', ');
-    return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : '';
-  }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-
-  /* Cores derivadas da cor principal */
-  function hexRgb(h) {
-    h = String(h || '').trim().replace('#', '');
-    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
-    if (!/^[0-9a-f]{6}$/i.test(h)) return null;
-    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-  }
-  function mistura(rgb, alvo, p) { return 'rgb(' + rgb.map(function (v, i) { return Math.round(v + (alvo[i] - v) * p); }).join(',') + ')'; }
-  var rgb = hexRgb(d.cor);
-  if (rgb) {
-    var r = document.documentElement.style;
-    r.setProperty('--cor', 'rgb(' + rgb.join(',') + ')');
-    r.setProperty('--cor-escura', mistura(rgb, [0, 0, 0], .45));
-    r.setProperty('--cor-suave', mistura(rgb, [255, 255, 255], .93));
-    r.setProperty('--cor-linha', mistura(rgb, [255, 255, 255], .72));
-    r.setProperty('--cor-clara', mistura(rgb, [255, 255, 255], .62));
-  }
-
-  var ICONE = {
-    data: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
-    hora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-    local: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
-    traje: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v1.5L3.5 15a1.5 1.5 0 0 0 .9 2.7h15.2a1.5 1.5 0 0 0 .9-2.7L12 8.5"/></svg>',
-    mapa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>'
-  };
-
-  function item(chave, rotulo, valor, sub, largo) {
-    if (!valor) return '';
-    return '<li' + (largo ? ' class="largo"' : '') + '>' + ICONE[chave] + '<div><span class="rot">' + rotulo + '</span><span class="val">' + esc(valor) + '</span>' +
-      (sub ? '<span class="sub">' + esc(sub) + '</span>' : '') + '</div></li>';
-  }
-
-  var cartao = document.getElementById('cartao');
-  var moderno = /moderno/i.test(d.estilo || '');
-  if (d.pdf) document.documentElement.classList.add('pdf');
-  cartao.classList.add(moderno ? 'moderno' : 'classico');
-  document.title = d.evento ? d.evento + ' | Convite' : 'Convite';
-
-  var noite = /noite/i.test(d.estilo || '');
-  if (noite && d.encontrado) {
-    cartao.classList.remove('classico'); cartao.classList.add('noite');
-    var lg = d.logotipoBranco || '';
-    var lugarN = [d.categoria, d.mesa ? 'Mesa ' + d.mesa : '', d.lugar ? 'Lugar ' + d.lugar : ''].filter(Boolean).map(esc).join(' · ');
-    var linkN = esc(linkComoChegar(d));
-    var bloco = function (ic, rot, val, sub, largo) { return val ? '<div' + (largo ? ' class="largo"' : '') + '><small>' + ICONE[ic] + rot + '</small><b>' + esc(val) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' : ''; };
-    var det = bloco('data', 'Data', d.data, '', true) + bloco('hora', 'Hora', d.hora, '', !d.traje) + bloco('traje', 'Traje', d.traje) + bloco('local', 'Local', d.local, d.morada, true);
-    cartao.innerHTML = '<div class="n-luz"></div><div class="n-estrias"></div><div class="n-fade"></div><div class="n-dentro">' +
-      (lg ? '<img class="n-logo" src="' + lg + '" alt="">' : '<div style="height:6px"></div>') +
-      // Ingresso RASTAG: sem o nome de quem criou a conta; "Ingresso de acesso", o convidado e o evento
-      '<p class="n-anf n-ingresso">Ingresso de acesso</p>' +
-      '<h1 class="n-nome">' + esc(d.nome) + '</h1>' + (d.vip ? '<span class="n-vip">VIP</span>' : '') +
-      (d.evento ? '<p class="n-desc">' + esc(d.evento) + '</p>' : '') +
-      (det ? '<div class="n-det">' + det + '</div>' : '') +
-      (linkN ? '<a class="n-mapa" href="' + linkN + '" target="_blank" rel="noopener">' + ICONE.mapa + 'Como chegar</a>' : '') +
-      '<div class="n-acesso"><div class="qr" id="qr"></div><div><small>O seu acesso</small><span class="n-cod">' + esc(d.codigo) + '</span>' + (lugarN ? '<span class="n-lugar">' + lugarN + '</span>' : '') + '</div></div>' +
-      '<p class="n-nota">' + esc(d.nota || 'Pessoal e intransmissível. Mostre este QR à entrada.') + (d.contacto ? '<br>' + esc(d.contacto) : '') + '</p>' +
-      '<div class="n-marca"><i><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b class="on"></b><b></b></i>Validado por RASTAG</div></div>';
-    try { new QRCode(document.getElementById('qr'), { text: d.codigo, width: 396, height: 396, colorDark: '#120a3a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
-  } else if (!d.encontrado) {
-    cartao.innerHTML = '<div class="aviso"><h1>Convite não encontrado</h1><p>Confirme o link que recebeu ou contacte a organização.</p></div>';
-  } else {
-    var logo = moderno ? (d.logotipoBranco || d.logotipo) : d.logotipo;
-    var logoEmDisco = moderno && !d.logotipoBranco && d.logotipo;
-    var detalhes =
-      item('data', 'Data', d.data, '', true) +
-      item('hora', 'Hora', d.hora) +
-      item('traje', 'Traje', d.traje) +
-      item('local', 'Local', d.local, d.morada, true);
-    if (moderno && !d.traje && d.hora) detalhes = detalhes.replace('<li>' + ICONE.hora, '<li class="largo">' + ICONE.hora);
-    var lugar = [d.categoria, d.mesa ? 'Mesa ' + d.mesa : '', d.lugar ? 'Lugar ' + d.lugar : ''].filter(Boolean).map(esc).join(' · ');
-    var linkMapa = esc(linkComoChegar(d));
-
-    var html =
-      '<header class="topo">' +
-        (logo ? '<img class="logo entra' + (logoEmDisco ? ' em-disco' : '') + '" src="' + logo + '" alt="">' : '') +
-        (d.anfitriao ? '<p class="anfitriao entra" style="animation-delay:.08s">' + esc(d.anfitriao) + '</p>' : '') +
-      '</header>' +
-      '<div class="corpo">' +
-        (d.frase ? '<p class="frase entra" style="animation-delay:.16s">' + esc(d.frase) + '</p>' : '') +
-        '<h1 class="nome entra" style="animation-delay:.24s">' + esc(d.nome) + '</h1>' +
-        '<div class="ornamento entra" style="animation-delay:.3s"><span></span><i></i><span></span></div>' +
-        (d.descricao || d.evento ? '<p class="descricao entra" style="animation-delay:.36s">' + esc(d.descricao || d.evento) + '</p>' : '') +
-        (detalhes ? '<ul class="detalhes entra" style="animation-delay:.44s">' + detalhes + '</ul>' : '') +
-        (linkMapa ? '<a class="botao entra" style="animation-delay:.5s" href="' + linkMapa + '" target="_blank" rel="noopener">' + ICONE.mapa + 'Como chegar</a>' : '') +
-        '<section class="acesso entra" style="animation-delay:.56s">' +
-          '<p class="rot">O seu acesso</p>' +
-          '<div class="qr" id="qr"></div>' +
-          '<p class="codigo">' + esc(d.codigo) + '</p>' +
-          (lugar ? '<p class="lugar">' + lugar + '</p>' : '') +
-        '</section>' +
-        '<p class="nota entra" style="animation-delay:.62s">' +
-          esc(d.nota || 'Convite pessoal e intransmissível.') + '<br>Apresente este QR à entrada.' +
-          (d.contacto ? '<br>' + esc(d.contacto) : '') +
-        '</p>' +
-      '</div>';
-
-    if (!moderno) html = '<div class="moldura">' + html + '</div>';
-    cartao.innerHTML = html;
-
-    try {
-      new QRCode(document.getElementById('qr'), {
-        text: d.codigo, width: 392, height: 392,
-        colorDark: '#111111', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M
-      });
-    } catch (e) {
-      document.getElementById('qr').style.display = 'none';
-    }
-  }
-  // Avisa o painel quando as letras e as imagens estão prontas
-  (function () {
-    var feito = function () { setTimeout(function () { if (parent && parent.__conviteFeito) parent.__conviteFeito(); }, 200); };
-    var letras = document.fonts ? Promise.all([
-      '600 38px "Cormorant Garamond"', '500 23px "Cormorant Garamond"', 'italic 400 20px "Cormorant Garamond"',
-      '400 15px Montserrat', '500 15px Montserrat', '600 11px Montserrat', '700 30px Montserrat', '900 44px "Inter Tight"', '700 21px "Inter Tight"', '600 15px Inter', '700 14px Inter'
-    ].map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(function () { return document.fonts.ready; }) : Promise.resolve();
-    var imagens = Array.prototype.slice.call(document.querySelectorAll('img.logo, img.n-logo')).map(function (i) {
-      return i.complete ? Promise.resolve() : new Promise(function (r) { i.onload = i.onerror = r; });
-    });
-    Promise.all([letras].concat(imagens)).then(feito, feito);
-  })();
-
-  // No PDF, a página tem o tamanho exacto do cartão (uma só folha, sem margens)
-  if (d.pdf) {
-    var ajustar = function () {
-      var h = Math.ceil(cartao.getBoundingClientRect().height);
-      var s = document.getElementById('pagina-pdf') || document.head.appendChild(document.createElement('style'));
-      s.id = 'pagina-pdf';
-      s.textContent = '@page { size: 420px ' + h + 'px; margin: 0; }';
-    };
-    ajustar();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
-  }
-</script>
+<script>var d=parent&&parent.__dadosConvite||{encontrado:!1};function linkComoChegar(e){var a=String(e.mapa||"").trim();if(/^https?:\/\//i.test(a))return a;var o=[e.local,e.morada||a].filter(Boolean).join(", ");return o?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(o):""}function esc(e){return String(null==e?"":e).replace(/[&<>"']/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[e]})}function hexRgb(e){return 3===(e=String(e||"").trim().replace("#","")).length&&(e=e.split("").map(function(e){return e+e}).join("")),/^[0-9a-f]{6}$/i.test(e)?[parseInt(e.slice(0,2),16),parseInt(e.slice(2,4),16),parseInt(e.slice(4,6),16)]:null}function mistura(e,a,o){return"rgb("+e.map(function(e,t){return Math.round(e+(a[t]-e)*o)}).join(",")+")"}var rgb=hexRgb(d.cor);if(rgb){var r=document.documentElement.style;r.setProperty("--cor","rgb("+rgb.join(",")+")"),r.setProperty("--cor-escura",mistura(rgb,[0,0,0],.45)),r.setProperty("--cor-suave",mistura(rgb,[255,255,255],.93)),r.setProperty("--cor-linha",mistura(rgb,[255,255,255],.72)),r.setProperty("--cor-clara",mistura(rgb,[255,255,255],.62))}var ICONE={data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',hora:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',local:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',traje:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v1.5L3.5 15a1.5 1.5 0 0 0 .9 2.7h15.2a1.5 1.5 0 0 0 .9-2.7L12 8.5"/></svg>',mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>'};function item(e,a,o,t,r){return o?"<li"+(r?' class="largo"':"")+">"+ICONE[e]+'<div><span class="rot">'+a+'</span><span class="val">'+esc(o)+"</span>"+(t?'<span class="sub">'+esc(t)+"</span>":"")+"</div></li>":""}var cartao=document.getElementById("cartao"),moderno=/moderno/i.test(d.estilo||"");d.pdf&&document.documentElement.classList.add("pdf"),cartao.classList.add(moderno?"moderno":"classico"),document.title=d.evento?d.evento+" | Convite":"Convite";var noite=/noite/i.test(d.estilo||"");if(noite&&d.encontrado){cartao.classList.remove("classico"),cartao.classList.add("noite");var lg=d.logotipoBranco||"",lugarN=[d.categoria,d.mesa?"Mesa "+d.mesa:"",d.lugar?"Lugar "+d.lugar:""].filter(Boolean).map(esc).join(" · "),linkN=esc(linkComoChegar(d)),bloco=function(e,a,o,t,r){return o?"<div"+(r?' class="largo"':"")+"><small>"+ICONE[e]+a+"</small><b>"+esc(o)+"</b>"+(t?"<span>"+esc(t)+"</span>":"")+"</div>":""},det=bloco("data","Data",d.data,"",!0)+bloco("hora","Hora",d.hora,"",!d.traje)+bloco("traje","Traje",d.traje)+bloco("local","Local",d.local,d.morada,!0);cartao.innerHTML='<div class="n-luz"></div><div class="n-estrias"></div><div class="n-fade"></div><div class="n-dentro">'+(lg?'<img class="n-logo" src="'+lg+'" alt="">':'<div style="height:6px"></div>')+'<p class="n-anf n-ingresso">Ingresso de acesso</p><h1 class="n-nome">'+esc(d.nome)+"</h1>"+(d.vip?'<span class="n-vip">VIP</span>':"")+(d.evento?'<p class="n-desc">'+esc(d.evento)+"</p>":"")+(det?'<div class="n-det">'+det+"</div>":"")+(linkN?'<a class="n-mapa" href="'+linkN+'" target="_blank" rel="noopener">'+ICONE.mapa+"Como chegar</a>":"")+'<div class="n-acesso"><div class="qr" id="qr"></div><div><small>O seu acesso</small><span class="n-cod">'+esc(d.codigo)+"</span>"+(lugarN?'<span class="n-lugar">'+lugarN+"</span>":"")+'</div></div><p class="n-nota">'+esc(d.nota||"Pessoal e intransmissível. Mostre este QR à entrada.")+(d.contacto?"<br>"+esc(d.contacto):"")+'</p><div class="n-marca"><i><b></b><b></b><b class="on"></b><b class="on"></b><b></b><b></b><b></b><b class="on"></b><b></b></i>Validado por RASTAG</div></div>';try{new QRCode(document.getElementById("qr"),{text:d.codigo,width:396,height:396,colorDark:"#120a3a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){}}else if(d.encontrado){var logo=moderno&&d.logotipoBranco||d.logotipo,logoEmDisco=moderno&&!d.logotipoBranco&&d.logotipo,detalhes=item("data","Data",d.data,"",!0)+item("hora","Hora",d.hora)+item("traje","Traje",d.traje)+item("local","Local",d.local,d.morada,!0);moderno&&!d.traje&&d.hora&&(detalhes=detalhes.replace("<li>"+ICONE.hora,'<li class="largo">'+ICONE.hora));var lugar=[d.categoria,d.mesa?"Mesa "+d.mesa:"",d.lugar?"Lugar "+d.lugar:""].filter(Boolean).map(esc).join(" · "),linkMapa=esc(linkComoChegar(d)),html='<header class="topo">'+(logo?'<img class="logo entra'+(logoEmDisco?" em-disco":"")+'" src="'+logo+'" alt="">':"")+(d.anfitriao?'<p class="anfitriao entra" style="animation-delay:.08s">'+esc(d.anfitriao)+"</p>":"")+'</header><div class="corpo">'+(d.frase?'<p class="frase entra" style="animation-delay:.16s">'+esc(d.frase)+"</p>":"")+'<h1 class="nome entra" style="animation-delay:.24s">'+esc(d.nome)+'</h1><div class="ornamento entra" style="animation-delay:.3s"><span></span><i></i><span></span></div>'+(d.descricao||d.evento?'<p class="descricao entra" style="animation-delay:.36s">'+esc(d.descricao||d.evento)+"</p>":"")+(detalhes?'<ul class="detalhes entra" style="animation-delay:.44s">'+detalhes+"</ul>":"")+(linkMapa?'<a class="botao entra" style="animation-delay:.5s" href="'+linkMapa+'" target="_blank" rel="noopener">'+ICONE.mapa+"Como chegar</a>":"")+'<section class="acesso entra" style="animation-delay:.56s"><p class="rot">O seu acesso</p><div class="qr" id="qr"></div><p class="codigo">'+esc(d.codigo)+"</p>"+(lugar?'<p class="lugar">'+lugar+"</p>":"")+'</section><p class="nota entra" style="animation-delay:.62s">'+esc(d.nota||"Convite pessoal e intransmissível.")+"<br>Apresente este QR à entrada."+(d.contacto?"<br>"+esc(d.contacto):"")+"</p></div>";moderno||(html='<div class="moldura">'+html+"</div>"),cartao.innerHTML=html;try{new QRCode(document.getElementById("qr"),{text:d.codigo,width:392,height:392,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){document.getElementById("qr").style.display="none"}}else cartao.innerHTML='<div class="aviso"><h1>Convite não encontrado</h1><p>Confirme o link que recebeu ou contacte a organização.</p></div>';if(function(){var e=function(){setTimeout(function(){parent&&parent.__conviteFeito&&parent.__conviteFeito()},200)},a=document.fonts?Promise.all(['600 38px "Cormorant Garamond"','500 23px "Cormorant Garamond"','italic 400 20px "Cormorant Garamond"',"400 15px Montserrat","500 15px Montserrat","600 11px Montserrat","700 30px Montserrat",'900 44px "Inter Tight"','700 21px "Inter Tight"',"600 15px Inter","700 14px Inter"].map(function(e){return document.fonts.load(e).catch(function(){})})).then(function(){return document.fonts.ready}):Promise.resolve(),o=Array.prototype.slice.call(document.querySelectorAll("img.logo, img.n-logo")).map(function(e){return e.complete?Promise.resolve():new Promise(function(a){e.onload=e.onerror=a})});Promise.all([a].concat(o)).then(e,e)}(),d.pdf){var ajustar=function(){var e=Math.ceil(cartao.getBoundingClientRect().height),a=document.getElementById("pagina-pdf")||document.head.appendChild(document.createElement("style"));a.id="pagina-pdf",a.textContent="@page { size: 420px "+e+"px; margin: 0; }"};ajustar(),document.fonts&&document.fonts.ready&&document.fonts.ready.then(ajustar)}</script>
 </body>
 </html>

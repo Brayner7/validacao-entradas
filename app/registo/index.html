@@ -12,53 +12,53 @@
 <script src="../config.js"></script>
 <script src="../lib/comum.js"></script>
 <style>
-  :root { --fundo: #07051a; --violeta: #7c5cff; --lilas: #c4b5ff; --texto: #f6f4ff; --suave: #a49dc8; --linha: rgba(255,255,255,.09); --vidro: rgba(255,255,255,.055); --ok: #4ade80; --erro: #fca5a5; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--fundo); color: var(--texto); font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
-  html, body { overflow-x: clip; max-width: 100%; }
-  body { min-height: 100vh; padding-top: env(safe-area-inset-top); }
-  body::before { content: ""; position: fixed; top: -20%; left: 0; right: 0; height: 70vh; background: radial-gradient(closest-side, rgba(124,92,255,.32), transparent); pointer-events: none; }
-  .ecra { position: relative; max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; }
-  .escondido { display: none !important; }
-  .canelado { position: relative; overflow: hidden; border-radius: 26px; background: #120a3a; isolation: isolate; }
-  .canelado .orbe { position: absolute; z-index: -2; width: 115%; aspect-ratio: 1; left: 18%; top: -38%; border-radius: 50%; background: radial-gradient(circle at 35% 40%, #b9a6ff 0%, #7c5cff 22%, #3d17ff 45%, rgba(20,6,80,0) 70%); }
-  .canelado .estrias { position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0, rgba(255,255,255,0) 7px, rgba(5,0,30,.32) 15px, rgba(255,255,255,.08) 17px); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
-  .heroi { padding: 26px 22px 24px; min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 20px; }
-  .rotulo { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--lilas); font-weight: 600; }
-  .heroi h1 { font-size: 34px; line-height: 1.04; margin: 6px 0 0; font-weight: 800; letter-spacing: -0.03em; }
-  .heroi p { margin: 10px 0 0; color: #ddd6ff; font-size: 15px; line-height: 1.45; max-width: 380px; }
-  .vantagens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
-  .vantagens div { background: var(--vidro); border: 1px solid var(--linha); border-radius: 16px; padding: 12px 10px; font-size: 12.5px; color: var(--suave); line-height: 1.35; }
-  .vantagens b { display: block; color: var(--texto); font-size: 20px; margin-bottom: 2px; }
-  h2 { font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: .1em; margin: 22px 0 4px; font-weight: 700; }
-  label { display: block; font-size: 13px; color: var(--suave); margin: 14px 0 7px; }
-  label i { font-style: normal; color: #7d76a6; }
-  input { width: 100%; padding: 15px 16px; font-size: 17px; border-radius: 16px; font-family: inherit; border: 1px solid var(--linha); background: var(--vidro); color: var(--texto); outline: none; }
-  input:focus { border-color: var(--violeta); box-shadow: 0 0 0 4px rgba(124,92,255,.18); }
-  input.mal { border-color: #f87171; }
-  input[type=date], input[type=time] { color-scheme: dark; min-height: 54px; }
-  .duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-  .duas > div { min-width: 0; }
-  input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; }
-  .ver-senha { position: relative; }
-  .ver-senha input { padding-right: 70px; }
-  .ver-senha button { position: absolute; right: 6px; top: 6px; width: auto; margin: 0; padding: 10px 14px; font-size: 13px; background: rgba(255,255,255,.1); color: var(--texto); }
-  .pote { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-  button { width: 100%; padding: 17px; font-size: 16px; font-weight: 800; border: 0; border-radius: 999px; font-family: inherit; background: var(--texto); color: #120a3a; cursor: pointer; margin-top: 22px; }
-  button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); font-weight: 700; margin-top: 10px; }
-  button.a-carregar { opacity: .85; pointer-events: none; }
-  button.a-carregar::before { content: ''; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; margin-right: 9px; vertical-align: -2px; animation: gira .7s linear infinite; }
-  @keyframes gira { to { transform: rotate(360deg); } }
-  .erro { color: var(--erro); font-size: 14px; min-height: 20px; margin-top: 12px; text-align: center; line-height: 1.4; }
-  .nota { color: var(--suave); font-size: 13px; line-height: 1.5; text-align: center; margin-top: 14px; }
-  .nota a { color: var(--lilas); }
-  .pin-final { text-align: center; background: var(--vidro); border: 1px solid var(--linha); border-radius: 22px; padding: 22px 16px; margin: 18px 0 6px; }
-  .pin-final small { display: block; color: var(--suave); font-size: 13px; margin-bottom: 8px; }
-  .pin-final b { font-size: 40px; letter-spacing: .22em; font-weight: 800; font-family: ui-monospace, Menlo, monospace; }
-  .passos { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
-  .passos li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: #ddd6ff; }
-  .passos li i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: rgba(124,92,255,.25); color: var(--lilas); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; }
-  @media (max-width: 420px) { .vantagens { grid-template-columns: 1fr; } .vantagens div { display: flex; gap: 10px; align-items: baseline; } .vantagens b { font-size: 16px; } }
+:root { --fundo: #07051a; --violeta: #7c5cff; --lilas: #c4b5ff; --texto: #f6f4ff; --suave: #a49dc8; --linha: rgba(255,255,255,.09); --vidro: rgba(255,255,255,.055); --ok: #4ade80; --erro: #fca5a5; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fundo); color: var(--texto); font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+html, body { overflow-x: clip; max-width: 100%; }
+body { min-height: 100vh; padding-top: env(safe-area-inset-top); }
+body::before { content: ""; position: fixed; top: -20%; left: 0; right: 0; height: 70vh; background: radial-gradient(closest-side, rgba(124,92,255,.32), transparent); pointer-events: none; }
+.ecra { position: relative; max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; }
+.escondido { display: none !important; }
+.canelado { position: relative; overflow: hidden; border-radius: 26px; background: #120a3a; isolation: isolate; }
+.canelado .orbe { position: absolute; z-index: -2; width: 115%; aspect-ratio: 1; left: 18%; top: -38%; border-radius: 50%; background: radial-gradient(circle at 35% 40%, #b9a6ff 0%, #7c5cff 22%, #3d17ff 45%, rgba(20,6,80,0) 70%); }
+.canelado .estrias { position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0, rgba(255,255,255,0) 7px, rgba(5,0,30,.32) 15px, rgba(255,255,255,.08) 17px); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+.heroi { padding: 26px 22px 24px; min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 20px; }
+.rotulo { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--lilas); font-weight: 600; }
+.heroi h1 { font-size: 34px; line-height: 1.04; margin: 6px 0 0; font-weight: 800; letter-spacing: -0.03em; }
+.heroi p { margin: 10px 0 0; color: #ddd6ff; font-size: 15px; line-height: 1.45; max-width: 380px; }
+.vantagens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+.vantagens div { background: var(--vidro); border: 1px solid var(--linha); border-radius: 16px; padding: 12px 10px; font-size: 12.5px; color: var(--suave); line-height: 1.35; }
+.vantagens b { display: block; color: var(--texto); font-size: 20px; margin-bottom: 2px; }
+h2 { font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: .1em; margin: 22px 0 4px; font-weight: 700; }
+label { display: block; font-size: 13px; color: var(--suave); margin: 14px 0 7px; }
+label i { font-style: normal; color: #7d76a6; }
+input { width: 100%; padding: 15px 16px; font-size: 17px; border-radius: 16px; font-family: inherit; border: 1px solid var(--linha); background: var(--vidro); color: var(--texto); outline: none; }
+input:focus { border-color: var(--violeta); box-shadow: 0 0 0 4px rgba(124,92,255,.18); }
+input.mal { border-color: #f87171; }
+input[type=date], input[type=time] { color-scheme: dark; min-height: 54px; }
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.duas > div { min-width: 0; }
+input[type=date], input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; }
+.ver-senha { position: relative; }
+.ver-senha input { padding-right: 70px; }
+.ver-senha button { position: absolute; right: 6px; top: 6px; width: auto; margin: 0; padding: 10px 14px; font-size: 13px; background: rgba(255,255,255,.1); color: var(--texto); }
+.pote { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+button { width: 100%; padding: 17px; font-size: 16px; font-weight: 800; border: 0; border-radius: 999px; font-family: inherit; background: var(--texto); color: #120a3a; cursor: pointer; margin-top: 22px; }
+button.seg { background: transparent; color: var(--texto); border: 1px solid var(--linha); font-weight: 700; margin-top: 10px; }
+button.a-carregar { opacity: .85; pointer-events: none; }
+button.a-carregar::before { content: ''; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; margin-right: 9px; vertical-align: -2px; animation: gira .7s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.erro { color: var(--erro); font-size: 14px; min-height: 20px; margin-top: 12px; text-align: center; line-height: 1.4; }
+.nota { color: var(--suave); font-size: 13px; line-height: 1.5; text-align: center; margin-top: 14px; }
+.nota a { color: var(--lilas); }
+.pin-final { text-align: center; background: var(--vidro); border: 1px solid var(--linha); border-radius: 22px; padding: 22px 16px; margin: 18px 0 6px; }
+.pin-final small { display: block; color: var(--suave); font-size: 13px; margin-bottom: 8px; }
+.pin-final b { font-size: 40px; letter-spacing: .22em; font-weight: 800; font-family: ui-monospace, Menlo, monospace; }
+.passos { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.passos li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.45; color: #ddd6ff; }
+.passos li i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: rgba(124,92,255,.25); color: var(--lilas); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; }
+@media (max-width: 420px) { .vantagens { grid-template-columns: 1fr; } .vantagens div { display: flex; gap: 10px; align-items: baseline; } .vantagens b { font-size: 16px; } }
 </style>
 </head>
 <body>
@@ -93,52 +93,6 @@
     </form>
   </section>
 </main>
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var api = (window.RASTAG && RASTAG.api) || '';
-  var teste = (location.search.match(/[?&]api=([^&]+)/) || [])[1]; if (teste) api = decodeURIComponent(teste);
-  /* Cartão de visita com link (?cartao): a conta serve para pedir e gerir os cartões. O QR grátis não precisa de conta. */
-  var cartao = /[?&]cartao/.test(location.search);
-  if (cartao) {
-    document.title = 'Cartão de visita com link · RASTAG';
-    $('titulo').innerHTML = 'Cartão de visita<br>com link';
-    $('subtitulo').textContent = 'Crie a sua conta. Depois escolhe o pacote e cria os cartões da sua equipa, cada um com o seu QR.';
-    $('vantagens').innerHTML = '<div><b>1 QR</b>por pessoa, para imprimir</div><div><b>Mude</b>os dados sem reimprimir</div><div><b>Veja</b>quantas vezes abriram</div>';
-    $('linkEntrar').href = '../?cartoes';
-    $('notaGratis').classList.remove('escondido');
-  }
-
-  function erro(msg, campo) {
-    $('erro').textContent = msg || '';
-    Array.prototype.forEach.call(document.querySelectorAll('input.mal'), function (i) { i.classList.remove('mal'); });
-    if (campo && $(campo)) { $(campo).classList.add('mal'); $(campo).focus(); }
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('input'), function (i) { i.addEventListener('input', function () { i.classList.remove('mal'); }); });
-  $('btnVer').onclick = function () { var i = $('senha'), v = i.type === 'password'; i.type = v ? 'text' : 'password'; this.textContent = v ? 'Esconder' : 'Ver'; };
-
-  $('form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var v = function (id) { return $(id).value.trim(); };
-    if (v('pessoa').length < 2) return erro('Escreva o seu nome.', 'pessoa');
-    if (v('telefone').replace(/\D/g, '').length < 9) return erro('Escreva um telefone válido.', 'telefone');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) return erro('Escreva um email válido.', 'email');
-    if ($('senha').value.length < 8) return erro('A palavra-passe precisa de pelo menos 8 caracteres.', 'senha');
-    erro('');
-    var b = $('btnCriar'); b.disabled = true; b.classList.add('a-carregar'); b.textContent = 'A criar a sua conta...';
-    var pedido = { accao: 'registo', pessoa: v('pessoa'), telefone: v('telefone'), email: v('email').toLowerCase(), senha: $('senha').value, site: $('site').value };
-    fetch(api, { method: 'POST', body: JSON.stringify(pedido), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
-      if (!r || !r.ok) { b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar a minha conta'; erro((r && r.erro) || 'Não foi possível criar a conta. Tente de novo.', r && r.campo); return; }
-      // A app abre já com a conta, na lista de eventos vazia, com "Criar evento"
-      try { localStorage.setItem('rastag_conta_token', r.token); localStorage.setItem('rastag_tem_conta', '1'); localStorage.removeItem('rastag_ev'); localStorage.removeItem('qr_modo'); sessionStorage.setItem(cartao ? 'rastag_ir_cartoes' : 'rastag_novo_evento', '1'); } catch (x) {}
-      b.textContent = 'Conta criada';
-      location.href = '../';
-    }).catch(function () {
-      b.disabled = false; b.classList.remove('a-carregar'); b.textContent = 'Criar a minha conta';
-      erro('Sem ligação. Verifique a internet e tente de novo.');
-    });
-  });
-})();
-</script>
+<script>!function(){var e=function(e){return document.getElementById(e)},t=window.RASTAG&&RASTAG.api||"",a=(location.search.match(/[?&]api=([^&]+)/)||[])[1];a&&(t=decodeURIComponent(a));var o=/[?&]cartao/.test(location.search);function r(t,a){e("erro").textContent=t||"",Array.prototype.forEach.call(document.querySelectorAll("input.mal"),function(e){e.classList.remove("mal")}),a&&e(a)&&(e(a).classList.add("mal"),e(a).focus())}o&&(document.title="Cartão de visita com link · RASTAG",e("titulo").innerHTML="Cartão de visita<br>com link",e("subtitulo").textContent="Crie a sua conta. Depois escolhe o pacote e cria os cartões da sua equipa, cada um com o seu QR.",e("vantagens").innerHTML="<div><b>1 QR</b>por pessoa, para imprimir</div><div><b>Mude</b>os dados sem reimprimir</div><div><b>Veja</b>quantas vezes abriram</div>",e("linkEntrar").href="../?cartoes",e("notaGratis").classList.remove("escondido")),Array.prototype.forEach.call(document.querySelectorAll("input"),function(e){e.addEventListener("input",function(){e.classList.remove("mal")})}),e("btnVer").onclick=function(){var t=e("senha"),a="password"===t.type;t.type=a?"text":"password",this.textContent=a?"Esconder":"Ver"},e("form").addEventListener("submit",function(a){a.preventDefault();var n=function(t){return e(t).value.trim()};if(n("pessoa").length<2)return r("Escreva o seu nome.","pessoa");if(n("telefone").replace(/\D/g,"").length<9)return r("Escreva um telefone válido.","telefone");if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(n("email")))return r("Escreva um email válido.","email");if(e("senha").value.length<8)return r("A palavra-passe precisa de pelo menos 8 caracteres.","senha");r("");var s=e("btnCriar");s.disabled=!0,s.classList.add("a-carregar"),s.textContent="A criar a sua conta...";var i={accao:"registo",pessoa:n("pessoa"),telefone:n("telefone"),email:n("email").toLowerCase(),senha:e("senha").value,site:e("site").value};fetch(t,{method:"POST",body:JSON.stringify(i),redirect:"follow"}).then(function(e){return e.json()}).then(function(e){if(!e||!e.ok)return s.disabled=!1,s.classList.remove("a-carregar"),s.textContent="Criar a minha conta",void r(e&&e.erro||"Não foi possível criar a conta. Tente de novo.",e&&e.campo);try{localStorage.setItem("rastag_conta_token",e.token),localStorage.setItem("rastag_tem_conta","1"),localStorage.removeItem("rastag_ev"),localStorage.removeItem("qr_modo"),sessionStorage.setItem(o?"rastag_ir_cartoes":"rastag_novo_evento","1")}catch(e){}s.textContent="Conta criada",location.href="../"}).catch(function(){s.disabled=!1,s.classList.remove("a-carregar"),s.textContent="Criar a minha conta",r("Sem ligação. Verifique a internet e tente de novo.")})})}();</script>
 </body>
 </html>

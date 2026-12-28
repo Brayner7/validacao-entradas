@@ -10,39 +10,39 @@
 <script src="../lib/qrcode.min.js"></script>
 <script src="../lib/cartao.js"></script>
 <style>
-  :root { --noite:#120a3a; --violeta:#6d4aff; --suave:#6b6785; --linha:#e6e3f0; --fundo:#f4f3f9; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--fundo); color: var(--noite); font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
-  header { display: flex; align-items: center; gap: 12px; padding: calc(18px + env(safe-area-inset-top)) 24px 18px; background: #fff; border-bottom: 1px solid var(--linha); }
-  header a { display: flex; }
-  header img { height: 24px; }
-  header span { color: var(--suave); font-size: 14px; }
-  main { max-width: 1000px; margin: 30px auto; padding: 0 20px 40px; display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
-  h1 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 8px; }
-  p.sub { color: var(--suave); margin: 0 0 22px; line-height: 1.55; font-size: 15.5px; }
-  .caixa { background: #fff; border: 1px solid var(--linha); border-radius: 18px; padding: 20px; margin-bottom: 14px; }
-  .grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .larga { grid-column: 1 / -1; }
-  label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3b3757; }
-  input { width: 100%; padding: 12px 13px; font-size: 16px; font-family: inherit; border: 1px solid var(--linha); border-radius: 11px; background: #fff; color: var(--noite); }
-  input:focus { outline: 2px solid var(--violeta); border-color: transparent; }
-  .lado { position: sticky; top: 18px; }
-  .cartao { text-align: center; }
-  #qr { display: flex; justify-content: center; margin: 4px 0 14px; }
-  #qr img, #qr canvas { width: 260px !important; height: 260px !important; }
-  .nome { font-weight: 700; font-size: 18px; }
-  .info { color: var(--suave); font-size: 14px; margin-top: 4px; min-height: 20px; }
-  .densidade { font-size: 12.5px; margin-top: 12px; color: var(--suave); line-height: 1.45; }
-  .ok { color: #15803d; } .aviso { color: #b45309; } .mau { color: #be123c; }
-  button { width: 100%; margin-top: 12px; padding: 13px; font-size: 15px; font-weight: 700; font-family: inherit; color: #fff; background: var(--noite); border: 0; border-radius: 12px; cursor: pointer; }
-  button.seg { background: #fff; color: var(--noite); border: 1px solid var(--linha); margin-top: 8px; }
-  .mais { background: var(--noite); color: #fff; border-radius: 18px; padding: 22px; background-image: radial-gradient(120% 120% at 100% 0%, rgba(124,92,255,.55), transparent 60%); }
-  .mais h2 { margin: 0 0 8px; font-size: 18px; }
-  .mais ul { margin: 0 0 14px; padding-left: 18px; line-height: 1.7; font-size: 14px; color: #e4defc; }
-  .mais a { display: block; text-align: center; padding: 13px; border-radius: 12px; background: #fff; color: var(--noite); font-weight: 700; text-decoration: none; }
-  footer { text-align: center; color: var(--suave); font-size: 12.5px; padding: 0 20px 30px; }
-  .rc-tel .rc-pais { background: #fff; }
-  @media (max-width: 820px) { main { grid-template-columns: 1fr; margin-top: 20px; } .lado { position: static; } .grelha { grid-template-columns: 1fr; } }
+:root { --noite:#120a3a; --violeta:#6d4aff; --suave:#6b6785; --linha:#e6e3f0; --fundo:#f4f3f9; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--fundo); color: var(--noite); font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+header { display: flex; align-items: center; gap: 12px; padding: calc(18px + env(safe-area-inset-top)) 24px 18px; background: #fff; border-bottom: 1px solid var(--linha); }
+header a { display: flex; }
+header img { height: 24px; }
+header span { color: var(--suave); font-size: 14px; }
+main { max-width: 1000px; margin: 30px auto; padding: 0 20px 40px; display: grid; grid-template-columns: 1fr 360px; gap: 28px; align-items: start; }
+h1 { font-size: 28px; letter-spacing: -.02em; margin: 0 0 8px; }
+p.sub { color: var(--suave); margin: 0 0 22px; line-height: 1.55; font-size: 15.5px; }
+.caixa { background: #fff; border: 1px solid var(--linha); border-radius: 18px; padding: 20px; margin-bottom: 14px; }
+.grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.larga { grid-column: 1 / -1; }
+label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 600; color: #3b3757; }
+input { width: 100%; padding: 12px 13px; font-size: 16px; font-family: inherit; border: 1px solid var(--linha); border-radius: 11px; background: #fff; color: var(--noite); }
+input:focus { outline: 2px solid var(--violeta); border-color: transparent; }
+.lado { position: sticky; top: 18px; }
+.cartao { text-align: center; }
+#qr { display: flex; justify-content: center; margin: 4px 0 14px; }
+#qr img, #qr canvas { width: 260px !important; height: 260px !important; }
+.nome { font-weight: 700; font-size: 18px; }
+.info { color: var(--suave); font-size: 14px; margin-top: 4px; min-height: 20px; }
+.densidade { font-size: 12.5px; margin-top: 12px; color: var(--suave); line-height: 1.45; }
+.ok { color: #15803d; } .aviso { color: #b45309; } .mau { color: #be123c; }
+button { width: 100%; margin-top: 12px; padding: 13px; font-size: 15px; font-weight: 700; font-family: inherit; color: #fff; background: var(--noite); border: 0; border-radius: 12px; cursor: pointer; }
+button.seg { background: #fff; color: var(--noite); border: 1px solid var(--linha); margin-top: 8px; }
+.mais { background: var(--noite); color: #fff; border-radius: 18px; padding: 22px; background-image: radial-gradient(120% 120% at 100% 0%, rgba(124,92,255,.55), transparent 60%); }
+.mais h2 { margin: 0 0 8px; font-size: 18px; }
+.mais ul { margin: 0 0 14px; padding-left: 18px; line-height: 1.7; font-size: 14px; color: #e4defc; }
+.mais a { display: block; text-align: center; padding: 13px; border-radius: 12px; background: #fff; color: var(--noite); font-weight: 700; text-decoration: none; }
+footer { text-align: center; color: var(--suave); font-size: 12.5px; padding: 0 20px 30px; }
+.rc-tel .rc-pais { background: #fff; }
+@media (max-width: 820px) { main { grid-template-columns: 1fr; margin-top: 20px; } .lado { position: static; } .grelha { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -90,31 +90,6 @@
 </main>
 <footer>Os dados ficam só no seu telemóvel ou computador: este QR não passa por nenhum servidor.</footer>
 
-<script>
-(function () {
-  var campos = ['nome', 'apelido', 'cargo', 'empresa', 'telemovel', 'telefone', 'email', 'site', 'morada'];
-  var $ = function (id) { return document.getElementById(id); };
-  function dados() { var d = {}; campos.forEach(function (k) { d[k] = $(k).value.trim(); }); return d; }
-  function desenhar() {
-    var d = dados(), texto = RC.vcard(d);
-    RC.desenharQR($('qr'), texto, '#120a3a');
-    $('vNome').textContent = RC.nomeCompleto(d) || 'O seu nome';
-    $('vInfo').textContent = [d.cargo, d.empresa].filter(Boolean).join(' · ');
-    var n = new TextEncoder().encode(texto).length;
-    $('densidade').innerHTML = n <= 220 ? '<b class="ok">Leitura fácil</b>, mesmo num cartão pequeno.'
-      : n <= 330 ? '<b class="aviso">QR mais cheio</b>: imprima com pelo menos 2,5 cm de lado.'
-      : '<b class="mau">Informação a mais</b> para um cartão pequeno: tire um ou dois campos, ou peça o cartão com link.';
-  }
-  RC.telefones();
-  campos.forEach(function (k) { $(k).addEventListener('input', desenhar); });
-  function nomeFicheiro() { return RC.semAcentos(RC.nomeCompleto(dados())); }
-  $('baixar').onclick = function () { RC.descarregar(RC.pngQR($('qr')), 'QR-' + nomeFicheiro() + '.png'); };
-  $('baixarVcf').onclick = function () {
-    var url = URL.createObjectURL(new Blob([RC.vcard(dados())], { type: 'text/vcard;charset=utf-8' }));
-    RC.descarregar(url, nomeFicheiro() + '.vcf'); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-  };
-  desenhar();
-})();
-</script>
+<script>!function(){var e=["nome","apelido","cargo","empresa","telemovel","telefone","email","site","morada"],o=function(e){return document.getElementById(e)};function n(){var n={};return e.forEach(function(e){n[e]=o(e).value.trim()}),n}function a(){var e=n(),a=RC.vcard(e);RC.desenharQR(o("qr"),a,"#120a3a"),o("vNome").textContent=RC.nomeCompleto(e)||"O seu nome",o("vInfo").textContent=[e.cargo,e.empresa].filter(Boolean).join(" · ");var t=(new TextEncoder).encode(a).length;o("densidade").innerHTML=t<=220?'<b class="ok">Leitura fácil</b>, mesmo num cartão pequeno.':t<=330?'<b class="aviso">QR mais cheio</b>: imprima com pelo menos 2,5 cm de lado.':'<b class="mau">Informação a mais</b> para um cartão pequeno: tire um ou dois campos, ou peça o cartão com link.'}function t(){return RC.semAcentos(RC.nomeCompleto(n()))}RC.telefones(),e.forEach(function(e){o(e).addEventListener("input",a)}),o("baixar").onclick=function(){RC.descarregar(RC.pngQR(o("qr")),"QR-"+t()+".png")},o("baixarVcf").onclick=function(){var e=URL.createObjectURL(new Blob([RC.vcard(n())],{type:"text/vcard;charset=utf-8"}));RC.descarregar(e,t()+".vcf"),setTimeout(function(){URL.revokeObjectURL(e)},6e4)},a()}();</script>
 </body>
 </html>
