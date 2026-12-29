@@ -18,6 +18,10 @@
 <meta name="twitter:image" content="https://rastag.ao/assets/partilha.jpg">
 <meta name="theme-color" content="#07051a">
 <script>/[?&](e|convite|s|api)=/.test(location.search)&&location.replace("app/"+location.search+location.hash);</script>
+<link rel="alternate" hreflang="pt" href="https://rastag.ao/">
+<link rel="alternate" hreflang="en" href="https://rastag.ao/en/">
+<link rel="alternate" hreflang="es" href="https://rastag.ao/es/">
+<link rel="alternate" hreflang="fr" href="https://rastag.ao/fr/">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -155,7 +159,19 @@ nav .contentor { transition: height .35s; }
 nav.cheia { background: rgba(7,5,26,.74); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: 0 1px 0 rgba(255,255,255,.07); }
 nav.cheia .contentor { height: 68px; }
 section, header { scroll-margin-top: 68px; }
-@media (max-width: 560px) { .nav-accoes { gap: 12px; } .nav-link { font-size: 13.5px; } nav .botao { padding: 9px 13px; font-size: 13px; } nav img { height: 20px; } }
+.idioma { position: relative; font: 600 14px Inter, -apple-system, Arial, sans-serif; }
+.idioma summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); color: #fff; opacity: .9; }
+.idioma summary::-webkit-details-marker { display: none; }
+.idioma summary::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translateY(-2px); }
+.idioma div { position: absolute; right: 0; top: calc(100% + 8px); min-width: 150px; padding: 6px; border-radius: 16px; background: rgba(18,10,58,.97); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+.idioma a { display: block; padding: 9px 12px; border-radius: 10px; color: #fff; text-decoration: none; font-weight: 500; }
+.idioma a:hover, .idioma a.on { background: rgba(108,75,255,.25); }
+.idiomas-rodape { display: flex; gap: 14px; font-size: 14px; }
+.nav-link { white-space: nowrap; }
+@media (max-width: 480px) { html:not([lang="pt"]) .nav-link[href="#cartao"] { display: none; } }
+.idiomas-rodape a { color: inherit; opacity: .75; text-decoration: none; }
+.idiomas-rodape a.on { opacity: 1; font-weight: 600; }
+@media (max-width: 560px) { .nav-accoes { gap: 12px; } .idioma summary { padding: 6px 9px; font-size: 13px; } .nav-link { font-size: 13.5px; } nav .botao { padding: 9px 13px; font-size: 13px; } nav img { height: 20px; } }
 .botao { position: relative; overflow: hidden; transition: transform .25s, box-shadow .25s; }
 .botao:hover { transform: translateY(-2px); }
 .botao::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%); transform: translateX(-120%); transition: transform .8s; pointer-events: none; }
@@ -235,7 +251,8 @@ section, header { scroll-margin-top: 68px; }
 
 <nav><div class="contentor">
   <img src="assets/rastag-logo-branco.svg" alt="RASTAG">
-  <div class="nav-accoes"><a class="nav-link" href="#cartao">Cartão de visita</a><a class="nav-link" href="app/">Entrar</a><a class="botao" href="app/registo/">Experimentar grátis</a></div>
+  <div class="nav-accoes"><a class="nav-link" href="#cartao">Cartão de visita</a><a class="nav-link" href="app/">Entrar</a><a class="botao" href="app/registo/">Experimentar grátis</a>
+    <details class="idioma"><summary aria-label="Idioma">PT</summary><div><a class="on" href="./" hreflang="pt" lang="pt">Português</a><a href="en/" hreflang="en" lang="en">English</a><a href="es/" hreflang="es" lang="es">Español</a><a href="fr/" hreflang="fr" lang="fr">Français</a></div></details></div>
 </div></nav>
 
 <header class="heroi">
@@ -458,7 +475,7 @@ section, header { scroll-margin-top: 68px; }
 
     <div class="rot" style="margin-top:110px">Pacotes</div>
     <h2>Por evento, à medida do número de convidados.</h2>
-    <div class="gratis"><div><b>Comece grátis.</b> Crie a conta e teste com 5 convites. Quando quiser avançar, escolhe o pacote e nós activamos o mesmo evento, sem perder nada.</div><a class="botao violeta" href="app/registo/">Experimentar grátis</a></div>
+    <div class="gratis"><div><b>Comece grátis.</b> Crie a conta e teste com 5 convites. O evento de teste serve só para experimentar: quando escolher o pacote, cria o evento a sério.</div><a class="botao violeta" href="app/registo/">Experimentar grátis</a></div>
     <div class="pacotes">
       <div class="pacote"><h3>Essencial</h3><div class="para">Até 150 convidados</div>
         <ul><li>Evento com nome, data, hora e local</li><li>Convidados do Excel ou um a um: Nome, Empresa, VIP ou Convidado</li><li>Convite RASTAG com QR</li><li>1 coordenador e as portas que precisar</li><li>Aviso ao coordenador quando chega um VIP</li><li>App da porta, com e sem rede</li><li>Relatório em PDF</li></ul>
@@ -483,7 +500,7 @@ section, header { scroll-margin-top: 68px; }
       <details><summary>E se a rede falhar durante o evento?</summary><p>A porta continua a funcionar com a lista guardada no telemóvel. As entradas ficam numa fila e são enviadas quando a rede volta, com a hora em que cada pessoa entrou.</p></details>
       <details><summary>Alguém pode entrar duas vezes com o mesmo convite?</summary><p>Não. Com rede, a segunda leitura mostra "Já entrou", com a hora e a porta. Sem rede, cada telemóvel lembra-se de quem já passou por ele e também barra a segunda entrada. Só escapa o mesmo convite lido em duas portas diferentes, as duas sem rede ao mesmo tempo: quando a rede volta, a repetição fica registada e aparece à coordenação.</p></details>
       <details><summary>Quem pode ver a lista de convidados?</summary><p>Só quem tem acesso ao evento. Cada pessoa da equipa tem o seu PIN, com o papel certo: porta, coordenação ou administração. Depois de 4 PINs errados, o telemóvel fica bloqueado durante algum tempo.</p></details>
-      <details><summary>Posso experimentar antes de contratar?</summary><p>Sim. Crie a conta grátis e o seu primeiro evento, com 5 convites para testar. Depois activamos o pacote nesse mesmo evento.</p></details>
+      <details><summary>Posso experimentar antes de contratar?</summary><p>Sim. Crie a conta grátis e o seu primeiro evento, com 5 convites para testar. O evento de teste serve só para experimentar: quando passar a um pacote, cria o evento a sério.</p></details>
       <details><summary>Preciso de instalar outra app para cada evento?</summary><p>Não. Instale uma vez e a sua conta mostra todos os seus eventos, os actuais e os anteriores.</p></details>
       <details><summary>O convite pode ter a marca do meu evento?</summary><p>Sim. Logótipo, cores e textos são os do cliente. A RASTAG fica nos bastidores.</p></details>
     </div>
@@ -521,10 +538,11 @@ section, header { scroll-margin-top: 68px; }
 <footer><div class="contentor">
   <img src="assets/rastag-logo-branco.svg" alt="RASTAG">
   <a href="cartao/criar/" style="color:inherit;opacity:.75;font-size:14px;text-decoration:none">Cartão de contacto com QR</a>
+  <span class="idiomas-rodape"><a class="on" href="./" hreflang="pt" lang="pt">Português</a><a href="en/" hreflang="en" lang="en">English</a><a href="es/" hreflang="es" lang="es">Español</a><a href="fr/" hreflang="fr" lang="fr">Français</a></span>
   <span class="direitos">© <span id="ano">2026</span> RASTAG. Todos os direitos reservados.</span>
 </div></footer>
 
 <script>!function(){var e=document.querySelector("nav");function t(){e.classList.toggle("cheia",window.scrollY>30)}window.addEventListener("scroll",t,{passive:!0}),t()}(),function(){if("IntersectionObserver"in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("anima"),document.querySelectorAll("h1, h2").forEach(function(e){var t=0;!function e(n){Array.prototype.slice.call(n.childNodes).forEach(function(n){if(1===n.nodeType)return e(n);if(3===n.nodeType){var r=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(function(e){if(e)if(/^\s+$/.test(e))r.appendChild(document.createTextNode(e));else{var n=document.createElement("span"),o=document.createElement("span");n.className="pm",o.className="pi",o.textContent=e,o.style.transitionDelay=55*t+++"ms",n.appendChild(o),r.appendChild(n)}}),n.parentNode.replaceChild(r,n)}})}(e),e.classList.add("r","rp")}),document.querySelectorAll(".rot, .lead, .dores > div, .passos > div, .tel, .etiqueta, .email, .painel-img, .grelha3 > div, .publico > div, .pacote, .gratis, .faq details, .video-caixa, .heroi .accoes, .heroi .mini, .final img, .final .accoes").forEach(function(e){e.classList.add("r")}),document.querySelectorAll(".r:not(.rp)").forEach(function(e){var t=Array.prototype.filter.call(e.parentElement.children,function(e){return e.classList.contains("r")&&!e.classList.contains("rp")}).indexOf(e);t>0&&(e.style.transitionDelay=Math.min(110*t,660)+"ms")});var e={".heroi .lead":500,".heroi .accoes":680,".heroi .mini":820,".heroi .tel":300};Object.keys(e).forEach(function(t){var n=document.querySelector(t);n&&(n.style.transitionDelay=e[t]+"ms")});var t=new IntersectionObserver(function(e){e.forEach(function(e){e.isIntersecting&&(e.target.classList.add("v"),t.unobserve(e.target))})},{rootMargin:"0px 0px -8% 0px",threshold:.12});document.querySelectorAll(".r, .passos").forEach(function(e){t.observe(e)});var n=new IntersectionObserver(function(e){e.forEach(function(e){e.target.classList.toggle("fora",!e.isIntersecting)})});document.querySelectorAll("section, header").forEach(function(e){n.observe(e)})}}();</script>
-<script>document.getElementById("ano").textContent=(new Date).getFullYear();</script>
+<script>document.getElementById("ano").textContent=(new Date).getFullYear(),document.addEventListener("click",function(e){var t=document.querySelector(".idioma");t&&t.open&&!t.contains(e.target)&&(t.open=!1)});</script>
 </body>
 </html>
