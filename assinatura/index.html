@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>RASTAG: assinatura para o iPhone</title>
+
+<style>
+body { margin: 0; background: #f6f4ff; font-family: -apple-system, Arial, sans-serif; color: #120a3a; }
+.pagina { max-width: 520px; margin: 0 auto; padding: 22px 18px 40px; }
+h1 { font-size: 21px; margin: 0 0 6px; }
+.nota { font-size: 14px; color: #5d5880; line-height: 1.5; margin: 0 0 20px; }
+.nota ol { padding-left: 20px; margin: 8px 0 0; }
+.caixa { background: #fff; border: 1px solid #e6e2f5; border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+.caixa h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #a49dc8; margin: 0 0 14px; }
+button { display: block; width: 100%; margin-top: 16px; font: 600 16px -apple-system, Arial, sans-serif; background: #6c4bff; color: #fff; border: 0; border-radius: 12px; padding: 13px; }
+button.ok { background: #34d399; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Assinatura RASTAG para o iPhone</h1>
+  <div class="nota">
+    <ol>
+      <li>Toque em <b>Copiar</b> na assinatura que quer.</li>
+      <li>Abra <b>Definições &gt; Apps &gt; Mail &gt; Assinatura</b>, escolha "Por conta" e, na conta RASTAG, apague o texto que lá está.</li>
+      <li>Toque no campo e escolha <b>Colar</b>.</li>
+      <li>Se a cor e o logótipo desaparecerem, <b>abane o iPhone</b> e toque em <b>Desfazer</b> ("Desfazer alteração de atributos").</li>
+    </ol>
+  </div>
+
+  <div class="caixa">
+    <h2>Brayner Domingos</h2>
+    <div id="a-brayner"><div style="font-family:Arial,Helvetica,sans-serif;"><a href="https://rastag.ao" style="text-decoration:none;"><img src="https://rastag.ao/assets/assinatura/rastag-logo-animado.gif" width="130" height="27" alt="RASTAG" style="display:block;border:0;width:130px;height:27px;"></a><div style="font-size:15px;line-height:20px;font-weight:bold;color:#120a3a;padding-top:10px;">Brayner Domingos</div><div style="font-size:13px;line-height:18px;font-weight:bold;color:#6c4bff;">Director Geral, RASTAG</div><div style="font-size:13px;line-height:20px;color:#5d5880;padding-top:4px;"><a href="tel:+244928108378" style="color:#5d5880;text-decoration:none;">+244 928 108 378</a> <span style="color:#c4b5ff;">|</span> <a href="https://rastag.ao" style="color:#5d5880;text-decoration:none;">rastag.ao</a></div><div style="font-size:12px;line-height:17px;color:#a49dc8;padding-top:6px;">Validação de entradas e protocolo para eventos</div></div></div>
+    <button data-copiar="a-brayner">Copiar</button>
+  </div>
+
+  <div class="caixa">
+    <h2>Geral (sem nome)</h2>
+    <div id="a-geral"><div style="font-family:Arial,Helvetica,sans-serif;"><a href="https://rastag.ao" style="text-decoration:none;"><img src="https://rastag.ao/assets/assinatura/rastag-logo-animado.gif" width="130" height="27" alt="RASTAG" style="display:block;border:0;width:130px;height:27px;"></a><div style="font-size:13px;line-height:18px;font-weight:bold;color:#120a3a;padding-top:10px;">Validação de entradas e protocolo para eventos</div><div style="font-size:13px;line-height:20px;color:#5d5880;padding-top:3px;"><a href="mailto:geral@rastag.ao" style="color:#5d5880;text-decoration:none;">geral@rastag.ao</a> <span style="color:#c4b5ff;">|</span> <a href="https://rastag.ao" style="color:#6c4bff;text-decoration:none;font-weight:bold;">Experimente grátis em rastag.ao</a></div></div></div>
+    <button data-copiar="a-geral">Copiar</button>
+  </div>
+</div>
+<script>document.querySelectorAll("[data-copiar]").forEach(function(e){e.addEventListener("click",function(){var t=document.getElementById(e.getAttribute("data-copiar")),n=function(){e.textContent="Copiada. Agora cole no Mail",e.classList.add("ok"),setTimeout(function(){e.textContent="Copiar",e.classList.remove("ok")},3e3)},o=function(){var e=document.createRange();e.selectNodeContents(t);var o=getSelection();o.removeAllRanges(),o.addRange(e),document.execCommand("copy"),o.removeAllRanges(),n()};try{navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([t.innerHTML],{type:"text/html"}),"text/plain":new Blob([t.innerText],{type:"text/plain"})})]).then(n,o)}catch(e){o()}})});</script>
+</body>
+</html>
